@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAntiGravity - Security</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Manrope:wght@400;500;600;700&display=swap');
+
+        :root {
+            --accent: #f97316;
+            --bg: #020617;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Manrope', sans-serif;
+            background: #020617;
+            color: #e5e7eb;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3 { font-family: 'Space Grotesk', sans-serif; }
+
+        .navbar { display: flex; align-items: center; justify-content: space-between; padding: 20px 40px; background: rgba(15, 23, 42, 0.96); border-bottom: 1px solid rgba(15, 23, 42, 0.9); box-shadow: 0 10px 30px rgba(15, 23, 42, 0.9); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(14px); }
+        .navbar-brand { display: flex; align-items: center; gap: 12px; font-size: 1em; font-weight: 700; color: #f9fafb; text-decoration: none; }
+        .brand-icon { width: 40px; height: 40px; background: linear-gradient(135deg, #f97316 0%, #a855f7 100%); border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #0b1120; font-weight: 800; font-size: 1.2em; }
+        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .brand-title { font-size: 1.2em; font-weight: 700; }
+        .brand-subtitle { font-size: 0.75em; color: var(--accent); font-weight: 600; margin-top: 2px; }
+        .navbar-links { display: flex; gap: 24px; list-style: none; }
+        .navbar-link { color: #e5e7eb; text-decoration: none; font-weight: 500; position: relative; padding: 6px 0; }
+        .navbar-link:hover { color: var(--accent); }
+        .navbar-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 3px; background: linear-gradient(90deg, #f97316, #f97316, #a855f7); transition: width 0.25s ease; }
+        .navbar-link:hover::after { width: 100%; }
+        .cta-button { padding: 10px 20px; background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%); color: #0b1120; border-radius: 999px; font-weight: 600; text-decoration: none; box-shadow: 0 12px 30px rgba(236, 72, 153, 0.55); transition: all 0.3s ease; }
+        .cta-button:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 18px 40px rgba(236, 72, 153, 0.75); }
+
+        .header-section {
+            padding: 80px 40px 40px;
+            text-align: center;
+            background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.9), #020617 55%, #020617 100%);
+        }
+
+        .header-section h1 { font-size: 3em; margin-bottom: 20px; color: #f9fafb; }
+        .header-section p { max-width: 700px; margin: 0 auto; color: #9ca3af; font-size: 1.05em; }
+
+        .security-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto 80px;
+            padding: 0 40px;
+        }
+
+        .sec-card {
+            background: #020617;
+            border: 1px solid #1f2937;
+            padding: 26px;
+            border-radius: 12px;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+        }
+        .sec-card h3 { color: var(--accent); margin-bottom: 12px; font-size: 1.2em; }
+
+        .compliance-banner {
+            background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.18), transparent 60%);
+            padding: 60px 40px 70px;
+            text-align: center;
+            margin-bottom: 80px;
+            border-top: 1px solid #1f2937;
+            border-bottom: 1px solid #1f2937;
+        }
+        .badges { display: flex; justify-content: center; gap: 24px; margin-top: 32px; flex-wrap: wrap; }
+        .badge { background: #020617; padding: 10px 20px; border-radius: 999px; font-weight: 600; border: 1px solid #1f2937; color: #e5e7eb; }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/genantigravity/" class="navbar-brand">
+            <div class="brand-icon">G</div>
+            <div class="brand-text">
+                <div class="brand-title">GenAntiGravity</div>
+                <div class="brand-subtitle">AI-Powered DevOps</div>
+            </div>
+        </a>
+        <ul class="navbar-links">
+            <li><a href="/genantigravity/" class="navbar-link">Home</a></li>
+            <li><a href="/genantigravity/features.html" class="navbar-link">Features</a></li>
+                <li><a href="/genantigravity/pricing" class="navbar-link">Pricing</a></li>
+            <li><a href="/genantigravity/aws-services.html" class="navbar-link">AWS</a></li>
+            <li><a href="/genantigravity/gcp-services.html" class="navbar-link">GCP</a></li>
+            <li><a href="/genantigravity/azure-services.html" class="navbar-link">Azure</a></li>
+            <li><a href="/genantigravity/security.html" class="navbar-link">Security</a></li>
+            <li><a href="/genantigravity/blog.html" class="navbar-link">Blog</a></li>
+            <li><a href="/genantigravity/learning.html" class="navbar-link">Learning</a></li>
+            <li><a href="/genantigravity/about.html" class="navbar-link">About</a></li>
+        </ul>
+        <a href="/genantigravity/login" class="cta-button">Login</a>
+    </nav>
+
+    <section class="header-section">
+        <h1>Enterprise-Grade Security</h1>
+        <p>Your infrastructure is protected by industry-leading security protocols, AI-driven threat detection, and zero-trust architecture.</p>
+    </section>
+
+    <div class="security-grid">
+        <div class="sec-card">
+            <h3>IAM Governance</h3>
+            <p>Granular access controls with automated least-privilege policy generation to ensure tightly scoped permissions.</p>
+        </div>
+        <div class="sec-card">
+            <h3>Zero-Trust Access</h3>
+            <p>Secure identity-aware proxy that eliminates the need for VPNs while providing secure access to internal resources.</p>
+        </div>
+        <div class="sec-card">
+            <h3>Secrets Management</h3>
+            <p>Centralized encrypted storage for API keys, certificates, and credentials with automated rotation.</p>
+        </div>
+        <div class="sec-card">
+            <h3>Runtime Threat Detection</h3>
+            <p>AI models analyze system calls and network traffic to detect and block anomalies in real-time.</p>
+        </div>
+        <div class="sec-card">
+            <h3>Automated Compliance</h3>
+            <p>Continuous auditing against CIS benchmarks, providing one-click reports for auditors.</p>
+        </div>
+        <div class="sec-card">
+            <h3>AI Anomaly Detection</h3>
+            <p>Predictive behavioral analysis to identify potential security incidents before they become breaches.</p>
+        </div>
+    </div>
+
+    
+</body>
+</html>

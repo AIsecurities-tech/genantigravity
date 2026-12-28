@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAntiGravity - Blog</title>
+    <!-- AI4Bharat inspired styling (Clean, Light, Professional) -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
+
+        :root {
+            --primary: #f97316;
+            --text: #e5e7eb;
+            --light-bg: #020617;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Mukta', sans-serif;
+            color: var(--text);
+            background: #020617;
+            line-height: 1.6;
+        }
+
+        .navbar {
+            padding: 15px 40px;
+            background: rgba(15, 23, 42, 0.96);
+            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.9);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(14px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1em; color: #f9fafb; display: flex; align-items: center; gap: 10px; text-decoration: none; }
+        .brand-icon { width: 35px; height: 35px; background: linear-gradient(135deg, #f97316 0%, #a855f7 100%); color: #0b1120; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 800; }
+        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .brand-title { font-size: 1.2em; font-weight: 700; }
+        .brand-subtitle { font-size: 0.75em; color: var(--primary); font-weight: 600; margin-top: 2px; }
+        .navbar-links { display: flex; gap: 24px; list-style: none; }
+        .navbar-link { color: #e5e7eb; text-decoration: none; font-weight: 500; position: relative; padding: 6px 0; }
+        .navbar-link:hover { color: var(--primary); }
+        .navbar-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 3px; background: linear-gradient(90deg, #f97316, #f97316, #a855f7); transition: width 0.25s ease; }
+        .navbar-link:hover::after { width: 100%; }
+        .cta-button { padding: 10px 20px; background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%); color: #0b1120; border-radius: 999px; font-weight: 600; text-decoration: none; box-shadow: 0 12px 30px rgba(236, 72, 153, 0.55); transition: all 0.3s ease; }
+        .cta-button:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 18px 40px rgba(236, 72, 153, 0.75); }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 60px 20px; }
+
+        .blog-header { text-align: center; margin-bottom: 60px; }
+        .blog-header h1 { font-size: 3em; font-weight: 800; margin-bottom: 10px; color: #f9fafb; }
+        .blog-header p { font-size: 1.2em; color: #9ca3af; }
+
+        .blog-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+        }
+
+        .blog-card {
+            border-radius: 18px;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+            border: 1px solid #1f2937;
+            background: #020617;
+        }
+
+        .blog-card:hover { transform: translateY(-6px); box-shadow: 0 30px 80px rgba(15, 23, 42, 1); border-color: rgba(249, 115, 22, 0.8); }
+
+        .card-img { height: 200px; background: #0f172a; position: relative; }
+        .card-tag { position: absolute; bottom: 10px; left: 10px; background: var(--primary); color: #0b1120; padding: 4px 10px; font-size: 0.8em; border-radius: 999px; }
+
+        .card-content { padding: 25px; }
+        .card-title { font-size: 1.4em; font-weight: 700; margin-bottom: 10px; line-height: 1.3; color: #f9fafb; }
+        .card-excerpt { color: #9ca3af; font-size: 1em; margin-bottom: 20px; }
+        .read-more { color: var(--primary); text-decoration: none; font-weight: 600; }
+
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/genantigravity/" class="navbar-brand">
+            <div class="brand-icon">G</div>
+            <div class="brand-text">
+                <div class="brand-title">GenAntiGravity</div>
+                <div class="brand-subtitle">AI-Powered DevOps</div>
+            </div>
+        </a>
+        <ul class="navbar-links">
+            <li><a href="/genantigravity/" class="navbar-link">Home</a></li>
+            <li><a href="/genantigravity/features.html" class="navbar-link">Features</a></li>
+                <li><a href="/genantigravity/pricing" class="navbar-link">Pricing</a></li>
+            <li><a href="/genantigravity/aws-services.html" class="navbar-link">AWS</a></li>
+            <li><a href="/genantigravity/gcp-services.html" class="navbar-link">GCP</a></li>
+            <li><a href="/genantigravity/azure-services.html" class="navbar-link">Azure</a></li>
+            <li><a href="/genantigravity/security.html" class="navbar-link">Security</a></li>
+            <li><a href="/genantigravity/blog.html" class="navbar-link">Blog</a></li>
+            <li><a href="/genantigravity/learning.html" class="navbar-link">Learning</a></li>
+            <li><a href="/genantigravity/about.html" class="navbar-link">About</a></li>
+        </ul>
+        <a href="/genantigravity/login" class="cta-button">Login</a>
+    </nav>
+
+    <div class="container">
+        <div class="blog-header">
+            <h1>Latest Updates</h1>
+            <p>Insights into AI-driven DevOps, Infrastructure as Code, and Cloud Security.</p>
+        </div>
+
+        <div class="blog-grid">
+            <div class="blog-card">
+                <div class="card-img" style="background: linear-gradient(135deg, #FF6B35 0%, #ffcc00 100%);">
+                    <span class="card-tag">AI & DevOps</span>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">The Future of Infrastructure is Self-Healing</h3>
+                    <p class="card-excerpt">How machine learning models are evolving to predict and fix infrastructure incidents before they cause downtime.</p>
+                    <a href="#" class="read-more">Read Article →</a>
+                </div>
+            </div>
+
+            <div class="blog-card">
+                <div class="card-img" style="background: linear-gradient(135deg, #00d4ff 0%, #0055ff 100%);">
+                    <span class="card-tag">Security</span>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">Zero Trust Architecture in Multi-Cloud Environments</h3>
+                    <p class="card-excerpt">Implementing identity-aware access controls across AWS and GCP without hindering developer velocity.</p>
+                    <a href="#" class="read-more">Read Article →</a>
+                </div>
+            </div>
+
+            <div class="blog-card">
+                <div class="card-img" style="background: linear-gradient(135deg, #7a5bff 0%, #aa00ff 100%);">
+                    <span class="card-tag">Engineering</span>
+                </div>
+                <div class="card-content">
+                    <h3 class="card-title">Scaling Kubernetes Clusters with GenAntiGravity</h3>
+                    <p class="card-excerpt">A deep dive into how drift detection catches risky console changes before auditors do.</p>
+                    <a href="#" class="read-more">Read Article →</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

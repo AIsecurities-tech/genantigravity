@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Client Portal - GenAntiGravity</title>
+    <link rel="stylesheet" href="/genantigravity/assets/neo.css">
+    <link rel="stylesheet" href="/genantigravity/assets/portal.css">
+    <script src="/genantigravity/assets/config.js"></script>
+</head>
+<body class="portal">
+    <div class="shell">
+        <aside class="side">
+            <a href="/genantigravity/" class="navbar-brand"><div class="brand-icon">G</div>
+                <div class="brand-text"><div class="brand-title">GenAntiGravity</div><div class="brand-subtitle">Client Portal</div></div></a>
+            <div class="side-group">Workspace</div>
+            <a class="nav-item" href="/genantigravity/app" data-view="overview">📊 Overview</a>
+            <a class="nav-item" href="/genantigravity/app/architect" data-view="architect">🤖 AI Architect</a>
+            <a class="nav-item" href="/genantigravity/app/scanner" data-view="scanner">🔎 Brownfield Scanner</a>
+            <a class="nav-item" href="/genantigravity/app/resources" data-view="resources">🗂️ Resources</a>
+            <div class="side-group">Governance</div>
+            <a class="nav-item" href="/genantigravity/app/compliance" data-view="compliance">🧾 Compliance &amp; Evidence</a>
+            <a class="nav-item" href="/genantigravity/app/drift" data-view="drift">🧭 Drift &amp; Upgrades <span class="count" id="cDrift" hidden></span></a>
+            <a class="nav-item" href="/genantigravity/app/deployments" data-view="deployments">✅ Deployments <span class="count" id="cApprovals" hidden></span></a>
+            <div class="side-group">Configuration</div>
+            <a class="nav-item" href="/genantigravity/app/integrations" data-view="integrations">🔌 Integrations</a>
+            <a class="nav-item" href="/genantigravity/app/audit-logs" data-view="audit-logs">⛓️ Audit Logs</a>
+            <a class="nav-item" href="/genantigravity/app/settings" data-view="settings">⚙️ Settings &amp; RBAC</a>
+            <a class="nav-item" href="/genantigravity/admin" id="adminLink" hidden>🛡️ Super Admin</a>
+            <div class="side-foot"><div id="orgName">…</div><div class="small" id="orgMode"></div></div>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <h1 id="viewTitle">Overview</h1>
+                <span class="pill orange" id="modePill" hidden></span>
+                <span class="spacer"></span>
+                <div class="user-chip"><div class="avatar" id="avatar">?</div>
+                    <div><div id="userName" style="color:#f9fafb;font-weight:600"></div><div class="small muted" id="userRole"></div></div></div>
+                <button class="btn-secondary btn-sm" id="logoutBtn">Log out</button>
+            </header>
+            <main class="content" id="view"><div class="loading">Loading…</div></main>
+        </div>
+    </div>
+    <script src="/genantigravity/assets/portal-common.js"></script>
+    <script src="/genantigravity/assets/portal.js"></script>
+</body>
+</html>

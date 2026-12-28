@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAntiGravity - Documentation</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+        
+        body { margin: 0; padding: 0; background: #020617; color: #e5e7eb; font-family: 'Poppins', sans-serif; }
+
+        .navbar { display: flex; align-items: center; justify-content: space-between; padding: 16px 40px; background: rgba(15, 23, 42, 0.96); border-bottom: 1px solid #111827; box-shadow: 0 10px 30px rgba(15, 23, 42, 0.9); position: sticky; top: 0; z-index: 100; backdrop-filter: blur(14px); }
+        .navbar-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: #f9fafb; }
+        .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #f97316 0%, #a855f7 100%); display: flex; align-items: center; justify-content: center; color: #0b1120; font-weight: 800; font-size: 1em; }
+        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .brand-title { font-size: 1.1em; font-weight: 700; }
+        .brand-subtitle { font-size: 0.75em; color: #f97316; font-weight: 600; margin-top: 2px; }
+        .navbar-links { display: flex; gap: 22px; list-style: none; }
+        .navbar-link { color: #e5e7eb; text-decoration: none; font-weight: 500; position: relative; padding: 6px 0; font-size: 0.95em; }
+        .navbar-link:hover { color: #f97316; }
+        .navbar-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 3px; background: linear-gradient(90deg, #f97316, #f97316, #a855f7); transition: width 0.25s ease; }
+        .navbar-link:hover::after { width: 100%; }
+        .cta-button { padding: 8px 18px; background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%); color: #0b1120; border-radius: 999px; font-weight: 600; text-decoration: none; box-shadow: 0 12px 30px rgba(236, 72, 153, 0.55); font-size: 0.9em; }
+
+        .layout { display: flex; height: calc(100vh - 64px); }
+        
+        .sidebar { width: 280px; background: #020617; border-right: 1px solid #111827; padding: 30px; display: flex; flex-direction: column; }
+        .brand { display: flex; align-items: center; gap: 10px; color: #f9fafb; margin-bottom: 40px; text-decoration: none; }
+        .brand-icon { width: 32px; height: 32px; border-radius: 8px; background: linear-gradient(135deg, #f97316 0%, #a855f7 100%); display: flex; align-items: center; justify-content: center; color: #0b1120; font-weight: 800; font-size: 1em; }
+        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .brand-title { font-size: 1.1em; font-weight: 700; }
+        .brand-subtitle { font-size: 0.75em; color: #f97316; font-weight: 600; margin-top: 2px; }
+        .doc-nav { display: flex; flex-direction: column; gap: 10px; }
+        .doc-link { padding: 10px 12px; color: #9ca3af; text-decoration: none; border-radius: 6px; font-size: 0.95em; }
+        .doc-link:hover, .doc-link.active { background: rgba(249, 115, 22, 0.12); color: #f97316; }
+        
+        .content { flex: 1; padding: 60px; overflow-y: auto; background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.9), #020617 55%, #020617 100%); }
+        h1 { font-size: 2.4em; margin-bottom: 20px; color: #f9fafb; }
+        h2 { font-size: 1.4em; margin-top: 28px; margin-bottom: 10px; color: #e5e7eb; }
+        p { line-height: 1.7; color: #9ca3af; max-width: 800px; margin-bottom: 16px; }
+        
+        .code-block { background: #0b1120; padding: 18px; border-radius: 8px; font-family: monospace; color: #e5e7eb; margin: 20px 0; border: 1px solid rgba(15, 23, 42, 0.9); }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/genantigravity/" class="navbar-brand">
+            <div class="brand-icon">G</div>
+            <div class="brand-text">
+                <div class="brand-title">GenAntiGravity</div>
+                <div class="brand-subtitle">AI-Powered DevOps</div>
+            </div>
+        </a>
+        <ul class="navbar-links">
+            <li><a href="/genantigravity/" class="navbar-link">Home</a></li>
+            <li><a href="/genantigravity/features.html" class="navbar-link">Features</a></li>
+                <li><a href="/genantigravity/pricing" class="navbar-link">Pricing</a></li>
+            <li><a href="/genantigravity/aws-services.html" class="navbar-link">AWS</a></li>
+            <li><a href="/genantigravity/gcp-services.html" class="navbar-link">GCP</a></li>
+            <li><a href="/genantigravity/azure-services.html" class="navbar-link">Azure</a></li>
+            <li><a href="/genantigravity/security.html" class="navbar-link">Security</a></li>
+            <li><a href="/genantigravity/blog.html" class="navbar-link">Blog</a></li>
+            <li><a href="/genantigravity/learning.html" class="navbar-link">Learning</a></li>
+            <li><a href="/genantigravity/about.html" class="navbar-link">About</a></li>
+        </ul>
+        <a href="/genantigravity/login" class="cta-button">Login</a>
+    </nav>
+
+    <div class="layout">
+        <div class="sidebar">
+            <a href="/genantigravity/" class="brand">
+                <div class="brand-icon">G</div>
+                <div class="brand-text">
+                    <div class="brand-title">GenAntiGravity Docs</div>
+                    <div class="brand-subtitle">AI-Powered DevOps</div>
+                </div>
+            </a>
+            <nav class="doc-nav">
+                <a href="#" class="doc-link active">Platform Overview</a>
+                <a href="#" class="doc-link">Getting Started</a>
+                <a href="#" class="doc-link">API Reference</a>
+                <a href="#" class="doc-link">CLI Usage</a>
+                <a href="#" class="doc-link">Security Architecture</a>
+                <a href="#" class="doc-link">Deployment Guides</a>
+            </nav>
+        </div>
+        <div class="content">
+            <h1>Platform Overview</h1>
+            <p>GenAntiGravity is a unified cloud operations platform that leverages AI to automate infrastructure provisioning, security governance, and compliance evidence.</p>
+            
+            <h2>Installation (CLI)</h2>
+            <p>Get started with our command line interface to manage your stack directly from your terminal.</p>
+            <div class="code-block">
+                $ npm install -g genantigravity-cli<br>
+                $ gag login<br>
+                $ gag deploy --region us-east-1
+            </div>
+
+            <h2>Architecture</h2>
+            <p>Our platform sits between your DevOps team and your cloud providers (AWS, GCP, Azure), acting as an intelligent control plane that enforces policy and keeps every resource compliant before they are provisioned.</p>
+        </div>
+    </div>
+</body>
+</html>

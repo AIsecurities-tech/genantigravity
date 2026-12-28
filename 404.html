@@ -1,0 +1,7 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>GenAntiGravity</title>
+<script>
+  var base = '/genantigravity', p = location.pathname.slice(base.length);
+  var spa = /^\/(app|admin)(\/|$)/.exec(p);
+  if (spa) { sessionStorage.setItem('ga_redirect', location.pathname + location.search + location.hash); location.replace(base + '/' + spa[1] + '/'); }
+  else { location.replace(base + '/'); }
+</script></head><body></body></html>

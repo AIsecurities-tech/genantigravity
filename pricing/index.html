@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plans - GenAntiGravity</title>
+    <meta name="description" content="GenAntiGravity plans: Starter, Growth, Business and Enterprise. Monthly or annual billing in INR or USD.">
+    <link rel="stylesheet" href="/genantigravity/assets/neo.css">
+    <script src="/genantigravity/assets/config.js"></script>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/genantigravity/" class="navbar-brand">
+            <div class="brand-icon">G</div>
+            <div class="brand-text"><div class="brand-title">GenAntiGravity</div><div class="brand-subtitle">AI-Powered DevOps</div></div>
+        </a>
+        <ul class="navbar-links">
+            <li><a href="/genantigravity/" class="navbar-link">Home</a></li>
+            <li><a href="/genantigravity/features.html" class="navbar-link">Features</a></li>
+            <li><a href="/genantigravity/pricing" class="navbar-link active">Pricing</a></li>
+            <li><a href="/genantigravity/aws-services.html" class="navbar-link">AWS</a></li>
+            <li><a href="/genantigravity/gcp-services.html" class="navbar-link">GCP</a></li>
+            <li><a href="/genantigravity/azure-services.html" class="navbar-link">Azure</a></li>
+            <li><a href="/genantigravity/security.html" class="navbar-link">Security</a></li>
+            <li><a href="/genantigravity/documentation.html" class="navbar-link">Docs</a></li>
+        </ul>
+        <a href="/genantigravity/login" class="cta-button" id="navLoginBtn">Login</a>
+    </nav>
+
+    <section class="section" style="background: radial-gradient(circle at 80% 0%, rgba(244, 114, 182, 0.2) 0%, transparent 55%), radial-gradient(circle at 0% 0%, rgba(248, 250, 252, 0.1) 0%, transparent 55%), #020617;">
+        <div class="section-title">
+            <span class="section-eyebrow">Plans</span>
+            <h1>Secure, compliant cloud<br><span class="gradient-text">from day one</span></h1>
+            <p>Four plans, monthly or annual, billed in INR or USD. Every plan includes the AI Architect, Golden Modules and policy gates.</p>
+            <div class="plan-switches">
+                <div class="billing-switch" data-switch="currency">
+                    <button class="active" data-currency="inr">₹ INR</button>
+                    <button data-currency="usd">$ USD</button>
+                </div>
+                <div class="billing-switch" data-switch="cycle">
+                    <button class="active" data-cycle="m">Monthly</button>
+                    <button data-cycle="y">Annual <span class="save">save 20%</span></button>
+                </div>
+            </div>
+        </div>
+
+        <div class="plans-grid four" data-plans></div>
+        <ul class="plan-facts"><li>No free plan</li><li>No free trial</li><li>Billed in INR or USD</li><li>Annual billing saves 20%</li></ul>
+    </section>
+
+    <section class="section" style="padding-top:20px">
+        <div class="section-title"><span class="section-eyebrow">Compare</span><h2>Every feature, side by side</h2></div>
+        <div class="compare-wrap">
+            <table class="compare">
+                <thead><tr><th>Feature</th><th>Starter</th><th>Growth</th><th>Business</th><th>Enterprise</th></tr></thead>
+                <tbody>
+                    <tr class="grp"><td colspan="5">Workspace</td></tr>
+                    <tr><td>Users</td><td>3</td><td>10</td><td>25</td><td>Unlimited</td></tr>
+                    <tr><td>Connected cloud accounts</td><td>1</td><td>5</td><td>15</td><td>Unlimited</td></tr>
+                    <tr><td>Clouds</td><td>AWS, GCP, Azure</td><td>AWS, GCP, Azure</td><td>AWS, GCP, Azure</td><td>+ OCI, DigitalOcean</td></tr>
+                    <tr class="grp"><td colspan="5">AI Architect</td></tr>
+                    <tr><td>Plain-English + package.json / Dockerfile / compose intake</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>Live topology canvas + node inspector</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>Export Code Only (.zip)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>Export as GitHub / GitLab pull request</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr class="grp"><td colspan="5">Security &amp; compliance</td></tr>
+                    <tr><td>Read-only Brownfield Scanner</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>Compliance frameworks</td><td>SOC 2</td><td>All 5</td><td>All 5</td><td>All 5 + custom</td></tr>
+                    <tr><td>Auditor evidence pack (PDF / CSV)</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>Drift detection</td><td class="no">—</td><td>Daily</td><td>Hourly</td><td>Hourly</td></tr>
+                    <tr><td>Golden Module Day-2 upgrades</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr class="grp"><td colspan="5">Deployments</td></tr>
+                    <tr><td>Scoped Role Deployment via ephemeral runners</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>Approval gate, streaming logs, rollback</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>Dual-approval production destroy</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>Dedicated runners</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+                    <tr class="grp"><td colspan="5">Identity &amp; governance</td></tr>
+                    <tr><td>Email / Google / GitHub / Microsoft login</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>MFA (mandatory for Tech Lead / Admin)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
+                    <tr><td>Enterprise SAML SSO</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
+                    <tr><td>Integrations</td><td>—</td><td>Slack, Teams, GitHub</td><td>+ GitLab, Jira, PagerDuty</td><td>All + custom</td></tr>
+                    <tr><td>Immutable audit log retention</td><td>30 days</td><td>1 year</td><td>3 years</td><td>7 years</td></tr>
+                    <tr><td>Support</td><td>Email</td><td>Email, 1 business day</td><td>Priority, 4 hours</td><td>Dedicated + SLA</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section" style="padding-top:10px">
+        <div class="section-title"><span class="section-eyebrow">FAQ</span><h2>Plan questions</h2></div>
+        <div class="faq-list">
+            <details><summary>Can I try it before paying?</summary><p>There is no free plan or trial period. Every workspace is on a paid plan from day one. Talk to us if you'd like a guided walkthrough before you subscribe.</p></details>
+            <details><summary>Which currencies can I pay in?</summary><p>Indian Rupees (INR) or US Dollars (USD). Pick the currency at checkout; the plan features are identical.</p></details>
+            <details><summary>How does annual billing work?</summary><p>Annual plans are billed once a year at the price shown, which is 20% lower than paying monthly.</p></details>
+            <details><summary>Can I switch plans later?</summary><p>Yes. Upgrade or downgrade at any time; your scans, evidence packs and audit log stay intact.</p></details>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section"><h4>Product</h4><ul><li><a href="/genantigravity/#features">Features</a></li><li><a href="/genantigravity/pricing">Pricing</a></li><li><a href="/genantigravity/#live-demo">Live Demo</a></li><li><a href="/genantigravity/security.html">Security</a></li></ul></div>
+            <div class="footer-section"><h4>Company</h4><ul><li><a href="/genantigravity/about.html">About Us</a></li><li><a href="/genantigravity/blog.html">Blog</a></li></ul></div>
+            <div class="footer-section"><h4>Resources</h4><ul><li><a href="/genantigravity/learning.html">Learning Center</a></li><li><a href="/genantigravity/documentation.html">Documentation</a></li></ul></div>
+            <div class="footer-section"><h4>Account</h4><ul><li><a href="/genantigravity/login">Log in</a></li><li><a href="/genantigravity/signup">Sign up</a></li><li><a href="/genantigravity/app">Client Portal</a></li></ul></div>
+        </div>
+        <div class="footer-bottom"><p>&copy; 2026 GenAntiGravity. All rights reserved.</p></div>
+    </footer>
+    <script src="/genantigravity/assets/home-demo.js"></script>
+</body>
+</html>

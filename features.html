@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GenAntiGravity - Platform Features</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #020617;
+            color: #e5e7eb;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Navigation (shared with home) */
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            background: rgba(15, 23, 42, 0.92);
+            -webkit-backdrop-filter: blur(14px);
+            backdrop-filter: blur(14px);
+            box-shadow: 0 2px 14px rgba(15, 23, 42, 0.6);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: #f9fafb;
+        }
+
+        .brand-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 800;
+            font-size: 1.2em;
+        }
+
+        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+        .brand-title { font-size: 1.2em; font-weight: 700; }
+        .brand-subtitle { font-size: 0.7em; color: #FF6B35; margin-top: 2px; font-weight: 600; }
+
+        .navbar-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .navbar-link {
+            text-decoration: none;
+            color: #e5e7eb;
+            font-weight: 500;
+            transition: color 0.3s ease;
+            position: relative;
+        }
+
+        .navbar-link:hover { color: #FF6B35; }
+
+        .navbar-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #f97316, #f97316, #a855f7);
+            transition: width 0.3s ease;
+        }
+
+        .navbar-link:hover::after { width: 100%; }
+
+        .cta-button {
+            padding: 12px 24px;
+            background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%);
+            color: #0b1120;
+            border: none;
+            border-radius: 999px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            box-shadow: 0 12px 30px rgba(236, 72, 153, 0.55);
+        }
+
+        .cta-button:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 18px 40px rgba(236, 72, 153, 0.75);
+        }
+
+        /* Page shell */
+        .page-hero {
+            padding: 80px 40px 40px;
+            background:
+                radial-gradient(circle at 0% 0%, rgba(248, 250, 252, 0.14) 0%, transparent 55%),
+                radial-gradient(circle at 80% 0%, rgba(244, 114, 182, 0.22) 0%, transparent 55%),
+                #020617;
+        }
+
+        .page-hero-layout {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
+            gap: 60px;
+            align-items: center;
+        }
+
+        .page-hero-copy {}
+
+        .page-hero-visual {
+            justify-self: center;
+            background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), #020617 70%);
+            border-radius: 26px;
+            padding: 18px;
+            border: 1px solid #1f2937;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+            max-width: 420px;
+        }
+
+        .feature-gif-frame {
+            position: relative;
+            border-radius: 22px;
+            overflow: hidden;
+            background: radial-gradient(circle at 0% 0%, rgba(249, 115, 22, 0.18), transparent 55%);
+        }
+
+        .feature-gif-frame::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at bottom right, rgba(37, 99, 235, 0.2), transparent 55%);
+            mix-blend-mode: screen;
+            pointer-events: none;
+        }
+
+        .feature-gif {
+            position: relative;
+            padding: 26px 22px 26px;
+        }
+
+        .feature-orbit {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 4 / 3;
+            border-radius: 18px;
+            background: radial-gradient(circle at 10% 0%, rgba(249, 115, 22, 0.18), transparent 60%),
+                        radial-gradient(circle at 90% 100%, rgba(56, 189, 248, 0.16), transparent 60%),
+                        rgba(15, 23, 42, 0.98);
+            overflow: hidden;
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            box-shadow: 0 18px 45px rgba(15, 23, 42, 1);
+        }
+
+        .orbit-center {
+            position: absolute;
+            inset: 50% auto auto 50%;
+            transform: translate(-50%, -50%);
+            width: 64px;
+            height: 64px;
+            border-radius: 24px;
+            background: radial-gradient(circle at 0% 0%, #f97316, #a855f7);
+            box-shadow: 0 0 40px rgba(249, 115, 22, 0.75);
+        }
+
+        .orbit-ring {
+            position: absolute;
+            inset: 50% auto auto 50%;
+            border-radius: 999px;
+            border: 1px dashed rgba(148, 163, 184, 0.4);
+            transform-origin: center;
+            animation: orbit-spin 16s linear infinite;
+        }
+
+        .orbit-ring-1 { width: 160px; height: 160px; margin: -80px 0 0 -80px; }
+        .orbit-ring-2 { width: 230px; height: 230px; margin: -115px 0 0 -115px; animation-duration: 22s; opacity: 0.8; }
+        .orbit-ring-3 { width: 300px; height: 300px; margin: -150px 0 0 -150px; animation-duration: 30s; opacity: 0.6; }
+
+        .orbit-node {
+            position: absolute;
+            width: 14px;
+            height: 14px;
+            border-radius: 999px;
+            background: #f97316;
+            box-shadow: 0 0 18px rgba(249, 115, 22, 0.9);
+        }
+
+        .orbit-node-1 { top: 8%; left: 62%; }
+        .orbit-node-2 { top: 60%; left: 8%; background: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.9); }
+        .orbit-node-3 { top: 82%; left: 76%; background: #a855f7; box-shadow: 0 0 18px rgba(168, 85, 247, 0.9); }
+
+        .orbit-label {
+            position: absolute;
+            padding: 4px 10px;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.96);
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            font-size: 0.7em;
+            color: #e5e7eb;
+            white-space: nowrap;
+        }
+
+        .orbit-label-plan { top: 16%; left: 15%; }
+        .orbit-label-deploy { top: 18%; right: 10%; }
+        .orbit-label-observe { bottom: 16%; left: 18%; }
+        .orbit-label-improve { bottom: 14%; right: 12%; }
+
+        .orbit-trace {
+            position: absolute;
+            inset: 18% 18% 40% 18%;
+            border-radius: 14px;
+            border: 1px solid rgba(55, 65, 81, 0.8);
+            background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(17, 24, 39, 0.95));
+            overflow: hidden;
+        }
+
+        .trace-line {
+            position: absolute;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #f97316, transparent);
+            opacity: 0.7;
+            animation: trace-sweep 4s linear infinite;
+        }
+
+        .trace-line-1 { top: 25%; animation-delay: 0s; }
+        .trace-line-2 { top: 50%; animation-delay: 0.4s; }
+        .trace-line-3 { top: 75%; animation-delay: 0.8s; }
+
+        @keyframes orbit-spin {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes trace-sweep {
+            from { left: -40%; width: 10%; }
+            50% { left: 20%; width: 60%; }
+            to { left: 110%; width: 10%; }
+        }
+
+        .feature-gif-caption {
+            margin-top: 14px;
+            font-size: 0.85em;
+            color: #9ca3af;
+            text-align: center;
+        }
+
+        .page-eyebrow {
+            font-size: 0.85em;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            color: #a5b4fc;
+            margin-bottom: 12px;
+        }
+
+        .page-title {
+            font-size: 2.8em;
+            font-weight: 700;
+            color: #f9fafb;
+            margin-bottom: 16px;
+            max-width: 720px;
+        }
+
+        .page-title span {
+            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .page-subtitle {
+            font-size: 1.05em;
+            color: #cbd5f5;
+            max-width: 640px;
+        }
+
+        .hero-meta {
+            display: flex;
+            gap: 20px;
+            margin-top: 24px;
+            flex-wrap: wrap;
+            color: #9ca3af;
+            font-size: 0.95em;
+        }
+
+        .hero-meta span {
+            padding: 6px 14px;
+            border-radius: 999px;
+            border: 1px solid #1f2937;
+            background: rgba(15, 23, 42, 0.9);
+        }
+
+        .content-section {
+            padding: 40px 40px 70px;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+
+        .section-title h2 {
+            font-size: 2.1em;
+            color: #f9fafb;
+            margin-bottom: 12px;
+        }
+
+        .section-title p {
+            font-size: 1.02em;
+            color: #9ca3af;
+            max-width: 640px;
+            margin: 0 auto;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 30px;
+            max-width: 1200px;
+            margin: 0 auto 60px;
+        }
+
+        .feature-card {
+            background: #020617;
+            border: 1px solid #1f2937;
+            border-radius: 16px;
+            padding: 32px 26px;
+            transition: all 0.28s ease;
+            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            inset: -40%;
+            background: radial-gradient(circle at 0% 0%, rgba(249, 115, 22, 0.2), transparent 55%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .feature-card:hover {
+            border-color: rgba(249, 115, 22, 0.9);
+            transform: translateY(-6px);
+            box-shadow: 0 30px 80px rgba(15, 23, 42, 1);
+        }
+
+        .feature-card:hover::before { opacity: 1; }
+
+        .feature-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: radial-gradient(circle at 0% 0%, rgba(249, 115, 22, 0.3), rgba(168, 85, 247, 0.18));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            font-size: 1.8em;
+        }
+
+        .feature-title {
+            font-size: 1.2em;
+            font-weight: 600;
+            color: #f9fafb;
+            margin-bottom: 8px;
+        }
+
+        .feature-tagline {
+            font-size: 0.9em;
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            color: #f97316;
+            margin-bottom: 10px;
+        }
+
+        .feature-body { color: #9ca3af; font-size: 0.95em; }
+
+        .feature-meta {
+            margin-top: 16px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            font-size: 0.8em;
+        }
+
+        .feature-pill {
+            padding: 4px 10px;
+            border-radius: 999px;
+            border: 1px solid #1f2937;
+            background: rgba(15, 23, 42, 0.92);
+            color: #9ca3af;
+        }
+
+        .how-it-works {
+            max-width: 1100px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 2fr 3fr;
+            gap: 40px;
+            align-items: center;
+        }
+
+        .how-copy h3 { font-size: 1.6em; margin-bottom: 10px; color: #f9fafb; }
+        .how-copy p { color: #9ca3af; margin-bottom: 12px; }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .step {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .step-number {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 0% 0%, #f97316, #a855f7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.85em;
+            font-weight: 700;
+            color: #0b1120;
+            box-shadow: 0 10px 25px rgba(236, 72, 153, 0.7);
+            flex-shrink: 0;
+        }
+
+        .step-content h4 { font-size: 1em; color: #e5e7eb; margin-bottom: 4px; }
+        .step-content p { font-size: 0.9em; color: #9ca3af; }
+
+        .bottom-cta {
+            margin-top: 40px;
+            display: flex;
+            gap: 16px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .subtle-link {
+            font-size: 0.9em;
+            color: #9ca3af;
+            text-decoration: none;
+        }
+
+        .subtle-link span { color: #f97316; }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .features-grid { grid-template-columns: repeat(2, 1fr); }
+            .page-hero { padding-inline: 24px; }
+            .page-hero-layout { grid-template-columns: 1fr; gap: 40px; }
+            .page-hero-visual { max-width: 100%; }
+            .content-section { padding-inline: 24px; }
+        }
+
+        @media (max-width: 640px) {
+            .navbar { flex-wrap: wrap; padding-inline: 20px; gap: 12px; }
+            .navbar-links { flex-wrap: wrap; justify-content: center; gap: 14px; font-size: 0.9em; }
+            .features-grid { grid-template-columns: 1fr; }
+            .how-it-works { grid-template-columns: 1fr; }
+            .cta-button { padding: 10px 18px; font-size: 0.9em; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/genantigravity/" class="navbar-brand">
+            <div class="brand-icon">G</div>
+            <div class="brand-text">
+                <div class="brand-title">GenAntiGravity</div>
+                <div class="brand-subtitle">AI-Powered DevOps</div>
+            </div>
+        </a>
+        <ul class="navbar-links">
+            <li><a href="/genantigravity/" class="navbar-link">Home</a></li>
+            <li><a href="/genantigravity/features.html" class="navbar-link">Features</a></li>
+            <li><a href="/genantigravity/pricing" class="navbar-link">Pricing</a></li>
+            <li><a href="/genantigravity/aws-services.html" class="navbar-link">AWS</a></li>
+            <li><a href="/genantigravity/gcp-services.html" class="navbar-link">GCP</a></li>
+            <li><a href="/genantigravity/azure-services.html" class="navbar-link">Azure</a></li>
+            <li><a href="/genantigravity/security.html" class="navbar-link">Security</a></li>
+            <li><a href="/genantigravity/blog.html" class="navbar-link">Blog</a></li>
+            <li><a href="/genantigravity/learning.html" class="navbar-link">Learning</a></li>
+            <li><a href="/genantigravity/about.html" class="navbar-link">About</a></li>
+        </ul>
+        <a href="/genantigravity/login" class="cta-button">Login</a>
+    </nav>
+
+    <section class="page-hero">
+        <div class="page-hero-layout">
+            <div class="page-hero-copy">
+                <div class="page-eyebrow">Platform capabilities</div>
+                <h1 class="page-title">All the features you need to <span>ship safer, faster</span>.</h1>
+                <p class="page-subtitle">GenAntiGravity combines AI-generated blueprints, multi-cloud orchestration, and built-in guardrails so your team can focus on outcomes, not YAML.</p>
+                <div class="hero-meta">
+                    <span>Multi-cloud (AWS, GCP, Azure)</span>
+                    <span>AI-generated infrastructure plans</span>
+                    <span>Security &amp; compliance guardrails</span>
+                </div>
+            </div>
+            <div class="page-hero-visual">
+                <div class="feature-gif-frame">
+                    <div class="feature-gif">
+                        <div class="feature-orbit">
+                            <div class="orbit-center"></div>
+                            <div class="orbit-ring orbit-ring-1"></div>
+                            <div class="orbit-ring orbit-ring-2"></div>
+                            <div class="orbit-ring orbit-ring-3"></div>
+
+                            <div class="orbit-node orbit-node-1"></div>
+                            <div class="orbit-node orbit-node-2"></div>
+                            <div class="orbit-node orbit-node-3"></div>
+
+                            <div class="orbit-label orbit-label-plan">Plan</div>
+                            <div class="orbit-label orbit-label-deploy">Deploy</div>
+                            <div class="orbit-label orbit-label-observe">Observe</div>
+                            <div class="orbit-label orbit-label-improve">Improve</div>
+
+                            <div class="orbit-trace">
+                                <div class="trace-line trace-line-1"></div>
+                                <div class="trace-line trace-line-2"></div>
+                                <div class="trace-line trace-line-3"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="feature-gif-caption">A continuous loop of planning, deploying, observing, and improving your infrastructure.</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="content-section">
+        <div class="section-title">
+            <h2>What you get out of the box</h2>
+            <p>Opinionated defaults that work in production from day one—no assembly required.</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">⚙️</div>
+                <div class="feature-tagline">AI BLUEPRINTS</div>
+                <div class="feature-title">Production-ready templates</div>
+                <p class="feature-body">Spin up secure VPCs, Kubernetes clusters, CI/CD pipelines, and observability stacks using pre-tuned patterns that follow cloud best practices.</p>
+                <div class="feature-meta">
+                    <span class="feature-pill">AWS / GCP / Azure</span>
+                    <span class="feature-pill">Zero-to-prod in hours</span>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔁</div>
+                <div class="feature-tagline">MULTI-CLOUD</div>
+                <div class="feature-title">Unified orchestration</div>
+                <p class="feature-body">Manage workloads across AWS, GCP, and Azure from a single control plane with consistent policies, tagging, and access management.</p>
+                <div class="feature-meta">
+                    <span class="feature-pill">Cross-cloud tagging</span>
+                    <span class="feature-pill">One policy engine</span>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🛡️</div>
+                <div class="feature-tagline">GUARDRAILS</div>
+                <div class="feature-title">Policy-as-code safety net</div>
+                <p class="feature-body">Block risky changes before they hit production with policy-as-code checks for security baselines, networking, and data protection.</p>
+                <div class="feature-meta">
+                    <span class="feature-pill">Pre-flight checks</span>
+                    <span class="feature-pill">Drift detection</span>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🧾</div>
+                <div class="feature-tagline">AUDITOR EVIDENCE</div>
+                <div class="feature-title">One-click evidence packs</div>
+                <p class="feature-body">Export timestamped, hash-signed PDF/CSV evidence for SOC2, ISO 27001, HIPAA, GDPR and the India DPDP Act straight from live resource state.</p>
+                <div class="feature-meta">
+                    <span class="feature-pill">Framework scorecards</span>
+                    <span class="feature-pill">Immutable audit log</span>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <div class="feature-tagline">OBSERVABILITY</div>
+                <div class="feature-title">Deep runtime visibility</div>
+                <p class="feature-body">Ship with dashboards, alerts, and traces wired in—from infrastructure to services—so you can debug issues in minutes, not hours.</p>
+                <div class="feature-meta">
+                    <span class="feature-pill">Dashboards by default</span>
+                    <span class="feature-pill">SLO-aware alerts</span>
+                </div>
+            </div>
+
+            <div class="feature-card">
+                <div class="feature-icon">🔗</div>
+                <div class="feature-tagline">INTEGRATIONS</div>
+                <div class="feature-title">Plays nicely with your stack</div>
+                <p class="feature-body">Connect your existing CI, Git provider, ticketing, and secrets managers so GenAntiGravity fits into how your team already ships.</p>
+                <div class="feature-meta">
+                    <span class="feature-pill">Git-native workflows</span>
+                    <span class="feature-pill">API-first design</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="how-it-works">
+            <div class="how-copy">
+                <h3>How teams use GenAntiGravity</h3>
+                <p>From first cluster to multi-region rollouts, the platform guides you through every step with opinionated defaults and AI assistance.</p>
+                <div class="steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Describe your target state</h4>
+                            <p>Tell the assistant what you want to deploy—stack, environment, and scale—and get a reviewable plan in minutes.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Review guardrails &amp; policies</h4>
+                            <p>See exactly which security, networking, and compliance checks will be enforced before anything touches your cloud account.</p>
+                        </div>
+                    </div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Deploy and iterate safely</h4>
+                            <p>Roll out changes with confidence using previews, automatic rollbacks, and real-time telemetry wired into every release.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="bottom-cta">
+                    <a href="/genantigravity/pricing" class="cta-button">See plans</a>
+                    <a href="/genantigravity/documentation.html" class="subtle-link">Prefer docs first? <span>Read the guide →</span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+</body>
+</html>

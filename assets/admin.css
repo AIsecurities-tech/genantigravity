@@ -1,0 +1,58 @@
+/* Platform administration extends the existing neo-dark portal shell. */
+.admin [hidden] { display: none !important; }
+.admin #menu { display: none; }
+.admin #queue { display: grid; gap: 16px; }
+.admin .main { grid-column: 2; }
+.admin .scope, .admin .notice { padding: 10px 26px; background: #101729; border-left: 3px solid #a855f7; color: #cbd5f5; overflow-wrap: anywhere; }
+.admin .scope { display: flex; flex-wrap: wrap; gap: 5px 20px; font-size: .85em; }
+.admin .scope strong, .admin a:not(.nav-item):not(.navbar-brand) { color: #d8b4fe; }
+.admin .content > section { display: grid; gap: 16px; }
+.admin .card, .admin .side, .admin .topbar { min-width: 0; overflow-wrap: anywhere; }
+.admin .view-head { margin: 0; }
+.admin h2, .admin .record strong { color: #f9fafb; }
+.admin label.field { display: grid; gap: 5px; margin: 10px 0; }
+.admin .field textarea { min-height: 5em; font: inherit; }
+.admin .records { padding: 0 18px; }
+.admin .record { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 18px; padding: 15px 0; border-bottom: 1px solid #253044; }
+.admin .record:last-child { border: 0; }
+.admin .record > div { min-width: 0; }
+.admin .ident { display: block; color: #c4b5fd; font: .9em Consolas, monospace; overflow-wrap: anywhere; }
+.admin .notice, .admin .meta, .admin .muted { font-size: .88em; }
+.admin .notice a { margin-left: 8px; }
+.admin .error { border-left-color: #fb7185; }
+.admin dialog { position: fixed; inset: 0; margin: auto; width: min(540px, calc(100% - 24px)); max-height: 90dvh; overflow: auto; color: #cbd5f5; }
+.admin dialog::backdrop { background: rgba(2,6,23,.82); }
+.admin dl { display: grid; grid-template-columns: minmax(80px, 1fr) 2fr; gap: 7px 14px; margin: 14px 0; }
+.admin dt { color: #aab6c8; }
+.admin dd { margin: 0; white-space: pre-line; }
+.admin dialog p, .admin dialog .row { margin: 14px 0 4px; }
+.admin :focus-visible { outline: 3px solid #fdba74; outline-offset: 2px; }
+.admin .empty { color: #aab6c8; padding: 20px; }
+.admin .table-wrap { max-width: 100%; }
+@media (min-width: 801px) {
+  .admin .content > section, .admin #queue { grid-template-columns: minmax(0, 1fr); }
+  .admin .table-wrap { overflow-x: auto; }
+  .admin .table-wrap table { min-width: 50rem; }
+  .admin .table-wrap th { white-space: nowrap; }
+}
+.admin .toolbar { align-items: flex-end; }
+.admin .toolbar .field { flex: 1 1 180px; margin: 0; }
+.admin .version { padding: 8px 0; border-top: 1px solid #253044; }
+.admin :disabled { opacity: .65; cursor: not-allowed; }
+@media (max-width:800px) {
+  .admin .shell { display: block; height: auto; }
+  .admin #menu:not([hidden]) { display: inline-flex; margin: 8px 14px; }
+  .admin #platformNav.open { display: flex; max-height: 60dvh; }
+  .admin .topbar { padding: 10px 14px; flex-wrap: wrap; gap: 8px; }
+  .admin .topbar h1 { width: 100%; }
+  .admin .topbar .spacer { display: none; }
+  .admin .scope, .admin .notice { padding: 9px 12px; }
+  .admin .content { padding: 14px; overflow: visible; }
+  .admin .card { padding: 14px; }
+  .admin .records { padding: 0 12px; }
+  .admin .record { display: grid; }
+  .admin table.t tr { display: block; border-bottom: 1px solid #334155; padding: 8px 0; }
+  .admin table.t thead { position: absolute; clip-path: inset(100%); }
+  .admin table.t td { display: grid; grid-template-columns: 5.5rem minmax(0,1fr); gap: 8px; padding: 4px 0; border: 0; }
+  .admin table.t td::before { content: attr(data-label); color: #aab6c8; }
+}

@@ -3,113 +3,205 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Set up your workspace - GenAntiGravity</title>
+    <title>Workspace setup - GenAntiGravity</title>
     <link rel="stylesheet" href="/genantigravity/assets/neo.css">
     <link rel="stylesheet" href="/genantigravity/assets/portal.css">
     <script src="/genantigravity/assets/config.js"></script>
+    <script src="/genantigravity/assets/portal-common.js"></script>
+    <style>
+        body { background: radial-gradient(circle at 80% 0%, rgba(244,114,182,.18), transparent 55%), #020617; min-height: 100vh; }
+        html { scroll-behavior: auto; }
+        [hidden] { display: none !important; }
+        .onb { overflow-wrap: anywhere; }
+        .onb header { margin-bottom: 24px; }
+        .onb h1 { font-size: clamp(1.65rem, 5vw, 2.1rem); }
+        .onb fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+        .onb legend, .onb h2 { font-size: 1.12rem; font-weight: 600; margin-bottom: 12px; }
+        .onb .stepper { flex-wrap: wrap; justify-content: flex-start; gap: 6px; margin-bottom: 16px; }
+        .onb .row { margin-top: 18px; gap: 12px; flex-wrap: wrap; }
+        .onb .opt:has(input:checked) { border-color: #f97316; }
+        :focus-visible, .opt:focus-within { outline: 2px solid #fdba74; outline-offset: 3px; }
+        #err { color: #fda4af; margin-top: 12px; }
+        #logout { min-height: 44px; }
+        .navbar-brand { max-width: 100%; overflow-wrap: anywhere; }
+        .brand-icon { flex-shrink: 0; }
+        @media (max-width: 560px), (max-height: 480px) { .navbar { position: static; } }
+        .onb .hint { color: #cbd5e1; margin: 8px 0 16px; }
+        @media (max-width: 560px) { .onb { margin: 28px auto; padding: 0 14px; } .navbar { padding: 12px 14px; gap: 10px; } .onb .card { padding: 16px; } }
+    </style>
 </head>
-<body style="background: radial-gradient(circle at 80% 0%, rgba(244, 114, 182, 0.18) 0%, transparent 55%), #020617; min-height: 100vh;">
-    <nav class="navbar">
-        <a href="/genantigravity/" class="navbar-brand"><div class="brand-icon">G</div>
-            <div class="brand-text"><div class="brand-title">GenAntiGravity</div><div class="brand-subtitle">Workspace setup</div></div></a>
-        <a href="#" class="btn-secondary btn-sm" id="logout">Log out</a>
+<body>
+    <nav class="navbar" aria-label="Account">
+        <a href="/genantigravity/" class="navbar-brand"><div class="brand-icon">G</div><div class="brand-text"><div class="brand-title">GenAntiGravity</div><div class="brand-subtitle">Workspace setup</div></div></a>
+        <button type="button" class="btn-secondary btn-sm" id="logout">Log out</button>
     </nav>
-
-    <div class="onb">
-        <div class="section-title" style="margin-bottom:26px">
-            <span class="section-eyebrow">3 quick steps</span>
-            <h1 style="font-size:2.1em">Set up your <span class="gradient-text">secure workspace</span></h1>
-            <p id="hello">Choose your clouds, frameworks and how much access the portal gets.</p>
+    <main class="onb">
+        <header><p class="muted small" id="identity"></p><h1 id="title" tabindex="-1">Workspace setup</h1><p id="status" class="hint" role="status">Checking your session…</p></header>
+        <div class="row" id="entry" hidden>
+            <a id="open" class="btn-primary" hidden></a>
+            <a id="platform" class="btn-secondary" hidden>Open platform admin</a>
+            <button id="edit" class="btn-secondary" hidden>Review setup choices</button>
+            <button id="retry" class="btn-secondary" hidden>Try again</button>
         </div>
-        <div class="stepper"><span id="s1" class="on">1 · Organization &amp; clouds</span><span id="s2">2 · Compliance</span><span id="s3">3 · Access mode</span></div>
-
-        <div class="card" id="step1">
-            <div class="field"><label>Organization name</label><input class="input" id="orgName" placeholder="Acme Inc."></div>
-            <div class="field"><label>Which clouds do you use?</label></div>
-            <div class="pick" id="clouds"></div>
-        </div>
-
-        <div class="card" id="step2" style="display:none">
-            <div class="field"><label>Which compliance frameworks apply? (pick any, or none)</label></div>
-            <div class="pick" id="frameworks"></div>
-        </div>
-
-        <div class="card" id="step3" style="display:none">
-            <div class="field"><label>How should GenAntiGravity access your cloud?</label></div>
-            <div class="pick" id="modes">
-                <label class="opt on"><input type="radio" name="mode" value="read_only" checked>
-                    <div><div class="ttl">👁️ Read-Only Audit Mode <span class="pill green">Recommended</span></div>
-                    <div class="dsc">Connect a SecurityAudit-scoped role. Run the Brownfield Scanner, see compliance scores and export evidence. No writes, ever.</div></div></label>
-                <label class="opt"><input type="radio" name="mode" value="scoped_deploy">
-                    <div><div class="ttl">🚀 Scoped Role Deployment</div>
-                    <div class="dsc">A permission-boundary role lets ephemeral runners apply approved Golden Modules. Every apply needs human approval.</div></div></label>
-                <label class="opt"><input type="radio" name="mode" value="export_only">
-                    <div><div class="ttl">📦 Export Code Only Mode</div>
-                    <div class="dsc">No cloud access at all. Design with the AI Architect and download compliant OpenTofu code or receive a pull request.</div></div></label>
+        <form id="setup" hidden novalidate>
+            <div class="stepper" aria-label="Setup progress"><span>1 · Organization</span><span>2 · Compliance</span><span>3 · Access mode</span></div>
+            <div class="card" id="step1">
+                <h2 tabindex="-1">Organization and clouds</h2>
+                <div class="field"><label for="orgName">Organization name</label><input class="input" id="orgName" autocomplete="organization" required></div>
+                <fieldset><legend>Which clouds do you use?</legend><p class="hint">Select at least one. This records your cloud choices without connecting an account.</p><div class="pick" id="clouds"></div></fieldset>
             </div>
-        </div>
-
-        <div class="row" style="justify-content:space-between;margin-top:20px">
-            <button class="btn-secondary" id="back" style="visibility:hidden">← Back</button>
-            <span class="muted small" id="err" style="color:#fb7185"></span>
-            <button class="btn-primary" id="next">Continue →</button>
-        </div>
-    </div>
-
+            <div class="card" id="step2" hidden>
+                <h2 tabindex="-1">Compliance frameworks</h2>
+                <fieldset><legend>Which frameworks apply?</legend><p class="hint">You can continue without selecting a framework. Selecting one does not certify compliance.</p><div class="pick" id="frameworks"></div></fieldset>
+            </div>
+            <div class="card" id="step3" hidden>
+                <h2 tabindex="-1">Review workspace access</h2><p id="review" class="hint"></p>
+                <fieldset><legend>Access mode for this organization</legend><div class="pick" id="modes">
+                    <label class="opt"><input type="radio" name="mode" value="read_only" checked><span><strong class="ttl">Read-only audit</strong><br><span class="dsc">Review inventory and findings. Deployment proposals are unavailable.</span></span></label>
+                    <label class="opt"><input type="radio" name="mode" value="scoped_deploy"><span><strong class="ttl">Scoped deployment</strong><br><span class="dsc">Proposals require a matching scoped connection and approval before a simulated run.</span></span></label>
+                    <label class="opt"><input type="radio" name="mode" value="export_only"><span><strong class="ttl">Export code only</strong><br><span class="dsc">Design and export code with the appropriate role. No cloud connection is needed.</span></span></label>
+                </div></fieldset><p class="hint">Saving sets workspace preferences. It does not verify provider access, scan an account or deploy resources.</p>
+            </div>
+            <p id="err" role="alert" tabindex="-1"></p>
+            <div class="row"><button type="button" class="btn-secondary" id="back" hidden>Back</button><button class="btn-primary" id="next" type="submit">Continue</button></div>
+        </form>
+    </main>
     <script>
-        const token = localStorage.getItem('authToken');
-        if (!token) location.href = GA_PATH('/login?next=') + encodeURIComponent(GA_PATH('/onboarding'));
-        const H = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` };
-        const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-        let step = 1;
+        const byId = (id) => document.getElementById(id);
+        const requested = new URLSearchParams(location.search).get('next');
+        const modes = { read_only: 'Read-only audit', scoped_deploy: 'Scoped deployment', export_only: 'Export code only' };
+        const views = { '': 'read', overview: 'read', architect: 'architect', scanner: 'read', resources: 'read', compliance: 'read', drift: 'read', deployments: 'read', integrations: 'read', 'audit-logs': 'audit', settings: 'read' };
+        let me, step = 1, saving = false;
 
-        function bindPick(root) {
-            root.addEventListener('change', () => root.querySelectorAll('label.opt').forEach((l) => l.classList.toggle('on', l.querySelector('input').checked)));
+        function requestedRoute() {
+            if (!requested || !requested.startsWith('/') || requested.startsWith('//') || requested.includes('\\')) return null;
+            const url = new URL(requested, location.origin);
+            if (url.origin !== location.origin) return null;
+            const base = window.GA_CONFIG.base;
+            const path = base && url.pathname.startsWith(base + '/') ? url.pathname.slice(base.length) : url.pathname;
+            const match = /^\/(admin|app)(?:\/([a-z-]+))?\/?$/.exec(path);
+            if (!match) return null;
+            const view = match[2] || '';
+            if (match[1] === 'admin' ? !['', 'overview', 'tenants', 'modules', 'policies', 'ai', 'runners', 'audit'].includes(view) : !Object.hasOwn(views, view)) return null;
+            return { path: GA_PATH(path) + url.search + url.hash, admin: match[1] === 'admin', permission: match[1] === 'admin' ? 'admin' : views[view] };
         }
-        (async function init() {
-            const me = await fetch('/api/auth/me', { headers: H });
-            if (!me.ok) { localStorage.removeItem('authToken'); location.href = GA_PATH('/login?next=') + encodeURIComponent(GA_PATH('/onboarding')); return; }
-            const { user } = await me.json();
-            document.getElementById('hello').textContent = `Welcome ${user.firstName || ''}! Choose your clouds, frameworks and how much access the portal gets.`;
-            if (user.organization) document.getElementById('orgName').value = user.organization;
-            if (user.onboarded && user.role !== 'tech_lead' && user.role !== 'super_admin') { location.href = GA_PATH('/app'); return; }
-            const meta = await (await fetch('/api/v1/app/meta')).json();
-            document.getElementById('clouds').innerHTML = Object.entries(meta.clouds).map(([k, c], i) =>
-                `<label class="opt ${i === 0 ? 'on' : ''}"><input type="checkbox" value="${k}" ${i === 0 ? 'checked' : ''}>
-                 <div><div class="ttl">${esc(c.name)} ${c.status === 'preview' ? '<span class="pill purple">Preview</span>' : ''}</div>
-                 <div class="dsc">Identity: ${esc(c.identity)}</div></div></label>`).join('');
-            document.getElementById('frameworks').innerHTML = Object.entries(meta.frameworks).map(([k, f]) =>
-                `<label class="opt"><input type="checkbox" value="${k}"><div><div class="ttl">${esc(f.name)}</div><div class="dsc">${esc(f.summary)}</div></div></label>`).join('');
-            ['clouds', 'frameworks', 'modes'].forEach((id) => bindPick(document.getElementById(id)));
-        })();
-
-        function show() {
-            [1, 2, 3].forEach((i) => {
-                document.getElementById('step' + i).style.display = i === step ? 'block' : 'none';
-                document.getElementById('s' + i).className = i === step ? 'on' : (i < step ? 'done' : '');
+        function signIn() {
+            const dest = requestedRoute()?.path || GA_PATH('/onboarding');
+            localStorage.removeItem('authToken'); localStorage.removeItem('user');
+            location.replace(GA_PATH('/login') + '?next=' + encodeURIComponent(dest));
+        }
+        async function request(path, body) {
+            const options = { headers: { Authorization: `Bearer ${GA.token()}` } };
+            if (body) { options.method = 'POST'; options.headers['Content-Type'] = 'application/json'; options.body = JSON.stringify(body); }
+            const r = await fetch(path, options);
+            if (r.status === 401) { signIn(); throw new Error('Sign in again to continue.'); }
+            if (!r.ok) {
+                const detail = (await r.json().catch(() => ({}))).detail;
+                throw new Error(typeof detail === 'string' ? detail : `Workspace request failed (${r.status}).`);
+            }
+            return r.json();
+        }
+        function showEntry(title, text) {
+            byId('setup').hidden = true; byId('entry').hidden = false;
+            for (const id of ['open', 'platform', 'edit', 'retry']) byId(id).hidden = true;
+            byId('title').textContent = title; byId('status').textContent = text;
+        }
+        function link(id, path, label) {
+            const el = byId(id); el.href = path; el.hidden = false; el.textContent = label;
+        }
+        function renderEntry(saved = false) {
+            const u = me.user, admin = me.permissions.includes('admin');
+            const dest = requestedRoute();
+            const allowed = dest && me.permissions.includes(dest.permission) && (dest.admin || (u.orgId && u.onboarded && !u.suspended));
+            byId('identity').textContent = `${GA.roleLabel(u.role)} · ${u.email}`;
+            if (allowed && !saved) { location.replace(dest.path); return; }
+            if (admin && !u.orgId) {
+                showEntry('Platform administration', 'This account has platform access and no client workspace membership. Open the admin panel to manage tenants.');
+            } else if (u.suspended) {
+                showEntry('Workspace suspended', `${u.organization || 'Your organization'} cannot be opened. Contact your platform administrator about reactivation.`);
+            } else if (u.orgId && u.onboarded) {
+                showEntry(saved ? 'Workspace setup saved' : 'Your workspace is ready', `${u.organization} · ${modes[u.mode] || 'Access mode unavailable'}.`);
+                link('open', allowed ? dest.path : GA_PATH('/app'), allowed ? 'Continue to requested page' : 'Open workspace');
+                if (me.permissions.includes('settings')) byId('edit').hidden = false;
+            } else if (u.orgId && !me.permissions.includes('settings')) {
+                showEntry('Workspace setup pending', `A Tech Lead must finish setting up ${u.organization || 'your organization'} before you can enter.`);
+            } else { return startSetup(); }
+            if (admin) link('platform', GA_PATH('/admin'), 'Open platform admin');
+            byId('title').focus();
+        }
+        async function init(saved = false) {
+            if (!GA.token()) { signIn(); return; }
+            try {
+                me = await request('/api/auth/me');
+                if (me.scope !== 'full') { signIn(); return; }
+                await renderEntry(saved);
+            } catch (e) { failed(e); }
+        }
+        function failed(e) {
+            showEntry('Workspace setup unavailable', `${e.message} Try again to reload your workspace details.`);
+            byId('retry').hidden = false; byId('retry').focus();
+        }
+        function options(id, entries, current) {
+            byId(id).innerHTML = Object.entries(entries).map(([key, item]) => `<label class="opt"><input type="checkbox" value="${GA.esc(key)}" ${current.includes(key) ? 'checked' : ''}><span><strong class="ttl">${GA.esc(item.name)}${item.status === 'preview' ? ' (preview)' : ''}</strong><br><span class="dsc">${GA.esc(item.summary || item.identity || '')}</span></span></label>`).join('');
+        }
+        async function startSetup() {
+            showEntry('Workspace setup', 'Loading organization choices…');
+            try {
+                const [meta, settings] = await Promise.all([request('/api/v1/app/meta'), me.user.orgId ? request('/api/v1/app/settings') : null]);
+                const org = settings?.org;
+                if (!Object.keys(meta.clouds).length) throw new Error('No clouds are available for setup.');
+                byId('orgName').value = org?.name || ''; byId('orgName').readOnly = !!org;
+                options('clouds', meta.clouds, org?.clouds || []); options('frameworks', meta.frameworks, org?.frameworks || []);
+                if (!Object.keys(meta.frameworks).length) byId('frameworks').textContent = 'No frameworks are available. Continue to access mode.';
+                const mode = org?.mode || 'read_only';
+                document.querySelectorAll('#modes input').forEach((input) => input.checked = input.value === mode);
+                byId('status').textContent = org ? `These choices apply to everyone in ${org.name}.` : 'Create a client workspace. Choose the clouds and frameworks your team uses.';
+                byId('entry').hidden = true; byId('setup').hidden = false; step = 1; showStep();
+            } catch (e) { failed(e); }
+        }
+        const checked = (id) => Array.from(document.querySelectorAll(`#${id} input:checked`), (i) => i.value);
+        function showStep() {
+            byId('err').textContent = ''; byId('back').parentElement.before(byId('err')); byId('back').hidden = step === 1;
+            byId('next').textContent = step < 3 ? 'Continue' : (me.user.orgId ? 'Save workspace setup' : 'Create workspace');
+            document.querySelectorAll('.stepper span').forEach((el, n) => {
+                const current = n + 1 === step;
+                byId('step' + (n + 1)).hidden = !current;
+                el.className = current ? 'on' : n + 1 < step ? 'done' : '';
+                if (current) el.setAttribute('aria-current', 'step'); else el.removeAttribute('aria-current');
             });
-            document.getElementById('back').style.visibility = step > 1 ? 'visible' : 'hidden';
-            document.getElementById('next').textContent = step === 3 ? 'Create workspace ✓' : 'Continue →';
+            if (step === 3) {
+                const names = (id) => Array.from(document.querySelectorAll(`#${id} input:checked`), (i) => i.closest('label').querySelector('strong').textContent).join(', ');
+                byId('review').textContent = `${byId('orgName').value.trim()} · Clouds: ${names('clouds')} · Frameworks: ${names('frameworks') || 'None selected'}`;
+            }
+            byId('step' + step).querySelector('h2').focus();
         }
-        const checked = (id) => [...document.querySelectorAll(`#${id} input:checked`)].map((i) => i.value);
-        document.getElementById('back').onclick = () => { step--; show(); };
-        document.getElementById('next').onclick = async () => {
-            const err = document.getElementById('err');
-            err.textContent = '';
-            if (step === 1 && (!document.getElementById('orgName').value.trim() || !checked('clouds').length)) { err.textContent = 'Enter an organization and pick at least one cloud'; return; }
-            if (step < 3) { step++; show(); return; }
-            const body = { organization: document.getElementById('orgName').value.trim(), clouds: checked('clouds'), frameworks: checked('frameworks'), mode: checked('modes')[0] };
-            const r = await fetch('/api/v1/app/onboarding', { method: 'POST', headers: H, body: JSON.stringify(body) });
-            const d = await r.json();
-            if (!r.ok) { err.textContent = d.detail || 'Could not save'; return; }
-            localStorage.setItem('user', JSON.stringify(d.user));
-            location.href = GA_PATH(body.mode === 'export_only' ? '/app/architect' : (body.mode === 'read_only' ? '/app/integrations' : '/app'));
+        function invalid(message, input) {
+            const err = byId('err');
+            (input.closest('.pick') || input).before(err);
+            err.textContent = message; input.focus(); err.scrollIntoView({ block: 'center' });
+        }
+        byId('back').onclick = () => { step--; showStep(); };
+        byId('setup').onsubmit = async (e) => {
+            e.preventDefault(); if (saving) return;
+            const organization = byId('orgName').value.trim(), clouds = checked('clouds');
+            if (!organization) return invalid('Enter the organization name.', byId('orgName'));
+            if (!clouds.length) return invalid('Select at least one cloud.', byId('clouds').querySelector('input'));
+            if (step < 3) { step++; showStep(); return; }
+            const mode = checked('modes')[0];
+            if (!mode) return invalid('Select an access mode.', byId('modes').querySelector('input'));
+            const actionLabel = byId('next').textContent;
+            saving = true; byId('back').disabled = byId('next').disabled = true; byId('next').textContent = 'Saving…'; byId('err').textContent = '';
+            try {
+                const data = await request('/api/v1/app/onboarding', { organization, clouds, frameworks: checked('frameworks'), mode });
+                localStorage.setItem('user', JSON.stringify(data.user));
+                await init(true);
+            } catch (e) { byId('err').textContent = `${e.message} Reload to check the saved workspace before retrying.`; byId('err').focus(); }
+            finally { saving = false; byId('next').disabled = byId('back').disabled = false; byId('next').textContent = actionLabel; }
         };
-        document.getElementById('logout').onclick = async (e) => {
-            e.preventDefault();
-            await fetch('/api/auth/logout', { method: 'POST', headers: H }).catch(() => {});
-            localStorage.removeItem('authToken'); localStorage.removeItem('user'); location.href = GA_PATH('/');
-        };
+        byId('retry').onclick = () => { showEntry('Workspace setup', 'Checking your session…'); init(); };
+        byId('edit').onclick = startSetup;
+        byId('logout').onclick = GA.logout;
+        init();
     </script>
 </body>
 </html>

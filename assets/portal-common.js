@@ -18,7 +18,7 @@ window.GA = (function () {
   function toLogin() {
     localStorage.removeItem('authToken');
     localStorage.removeItem('user');
-    location.href = GA_PATH('/login') + '?next=' + encodeURIComponent(location.pathname);
+    location.href = GA_PATH('/login') + '?next=' + encodeURIComponent(GA_REL(location.pathname) + location.search + location.hash);
   }
 
   async function api(path, opts = {}) {
@@ -65,31 +65,67 @@ window.GA = (function () {
     setTimeout(() => el.remove(), kind === 'err' ? 6000 : 3500);
   }
 
+  let modalOpener = null;
+  let modalBackground = [];
+
+  function closeModal() {
+    const bg = $('#modalBg.open');
+    if (!bg) return;
+    bg.classList.remove('open');
+    modalBackground.forEach(el => { el.inert = false; });
+    modalBackground = [];
+    let target = modalOpener;
+    // Refreshing the drift list replaces the original patch button.
+    if (target && !target.isConnected && target.dataset.pr) {
+      target = $(`button[data-pr="${CSS.escape(target.dataset.pr)}"]`) || $('#detect');
+    }
+    modalOpener = null;
+    target?.focus();
+  }
+
   function modal(title, html, onMount) {
     let bg = $('#modalBg');
     if (!bg) {
       bg = document.createElement('div'); bg.id = 'modalBg'; bg.className = 'modal-bg';
-      bg.innerHTML = '<div class="card modal"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h3 id="modalTitle" style="margin:0"></h3><button class="x" id="modalX">×</button></div><div id="modalBody"></div></div>';
+      bg.innerHTML = '<div class="card modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle"><div class="row" style="justify-content:space-between;margin-bottom:14px"><h3 id="modalTitle" style="margin:0"></h3><button type="button" class="x" id="modalX" aria-label="Close dialog">×</button></div><div id="modalBody"></div></div>';
       document.body.appendChild(bg);
-      bg.addEventListener('click', (e) => { if (e.target === bg) close(); });
-      $('#modalX').onclick = close;
+      bg.addEventListener('click', (e) => { if (e.target === bg) closeModal(); });
+      $('#modalX').onclick = closeModal;
+      bg.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closeModal(); }
+        if (e.key !== 'Tab') return;
+        const stops = $$('button, a[href], input, select, textarea, [tabindex]', bg)
+          .filter(el => el.tabIndex >= 0 && !el.matches(':disabled') && el.getClientRects().length);
+        const first = stops[0], last = stops[stops.length - 1];
+        if (document.activeElement === (e.shiftKey ? first : last)) {
+          e.preventDefault(); (e.shiftKey ? last : first).focus();
+        }
+      });
+    }
+    if (!bg.classList.contains('open')) {
+      modalOpener = document.activeElement;
+      modalBackground = Array.from(document.body.children).filter(el => el !== bg && !el.inert);
+      modalBackground.forEach(el => { el.inert = true; });
     }
     $('#modalTitle').textContent = title;
-    $('#modalBody').innerHTML = html;
+    const body = $('#modalBody');
+    body.innerHTML = html;
     bg.classList.add('open');
-    if (onMount) onMount($('#modalBody'));
-    function close() { bg.classList.remove('open'); }
-    return close;
+    if (onMount) onMount(body);
+    if (bg.classList.contains('open')) {
+      const field = $$('input, select, textarea', body).find(el => !el.disabled && el.getClientRects().length);
+      (field || $('#modalX')).focus();
+    }
+    return closeModal;
   }
-  const closeModal = () => { const bg = $('#modalBg'); if (bg) bg.classList.remove('open'); };
 
-  async function session() {
+  async function session({ reportErrors = false } = {}) {
     if (!token()) { toLogin(); return null; }
     try {
       const me = await api('/api/auth/me');
       if (me.scope !== 'full') { toLogin(); return null; }
       return me;
-    } catch (e) { return null; }
+    } catch (e) { if (reportErrors && token()) throw e; return null; }
   }
 
   async function logout() {

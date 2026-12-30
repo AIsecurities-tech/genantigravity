@@ -159,3 +159,42 @@ pre.code { background: #020617; border: 1px solid #1f2937; border-radius: 10px; 
   .main { height: auto; }
   .g2, .g3 { grid-template-columns: 1fr; }
 }
+
+/* Tenant workspace only: keep platform and onboarding shells independent. */
+.tenant [hidden] { display:none !important; }
+.tenant:not([data-session="ready"]) .side-group,
+.tenant:not([data-session="ready"]) .side a[data-view], .tenant #navToggle { display:none; }
+.tenant :focus-visible { outline: 2px solid #fdba74; outline-offset: 3px; }
+.tenant .card { min-width:0; overflow-x:auto; }
+.tenant .user-chip { min-width:0; max-width:100%; }
+.tenant .user-chip > .avatar { flex:none; }
+.tenant .user-chip > div:last-child { min-width:0; overflow-wrap:anywhere; }
+.tenant .topbar > button { flex:none; }
+.tenant .msg, .tenant .upload-name { overflow-wrap:anywhere; }
+.tenant .view-head > .row { max-width:100%; }
+.tenant .fnode { max-width:min(15rem, 100%); overflow-wrap:anywhere; font-family:inherit; text-align:start; touch-action:none; }
+.tenant .fnode .t, .tenant .fnode .s { display:block; }
+.tenant .drawer { max-width:100%; }
+.tenant .drawer-head strong, .tenant #modalTitle { flex:1; min-width:0; overflow-wrap:anywhere; }
+.tenant .x { flex:none; min-width:32px; min-height:32px; }
+.tenant .role-entry { border-left:3px solid #f97316; margin-bottom:18px; }
+.tenant .role-entry p { margin:6px 0 15px; max-width:75ch; color:#cbd5f5; }
+.tenant .empty { color:#9ca3af; }
+.tenant .score-row { grid-template-columns:minmax(5em,1.3fr) minmax(2em,1fr) auto; }
+.tenant .proposal-link { color:#fdba74; text-underline-offset:3px; }
+@media (max-width:800px) {
+  .tenant .shell { display:flex; flex-direction:column; height:auto; }
+  .tenant .side { order:0; max-height:55vh; }
+  .tenant.nav-open .side { display:flex; }
+  .tenant .main { order:1; }
+  .tenant #navToggle { display:inline-block; }
+  .tenant .topbar { padding:12px; gap:8px; flex-wrap:wrap; }
+  .tenant .topbar h1 { flex:1; font-size:1em; }
+  .tenant .topbar .spacer { display:none; }
+  .tenant .content { padding:14px; overflow:visible; }
+  .tenant .side .nav-item { min-height:44px; }
+  .tenant .row > .input { max-width:100%; }
+  .tenant .arch { grid-template-columns:minmax(0,1fr); }
+  .tenant .toast { left:12px; right:12px; }
+}
+@media (prefers-reduced-motion:reduce) { .tenant *, .tenant *::before, .tenant *::after { animation:none!important; transition:none!important; } }

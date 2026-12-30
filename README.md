@@ -1,6 +1,6 @@
 # GenAntiGravity website
 
-AI-native security, compliance and Well-Architected provisioning for AWS, GCP, Azure, OCI and DigitalOcean.
+Explore cloud architecture proposals, policy checks and workspace evidence. The public demo does not provision infrastructure.
 
 Live: https://aisecurities-tech.github.io/genantigravity/
 

@@ -1,0 +1,43 @@
+/* Page-scoped styles for the Cloud infrastructure provisioning section of features.html.
+   Status badges (.cap-status) are styled in neo.css; this file only lays them out. */
+.pv .fx-head p .cap-status { vertical-align: 0.08em; }
+
+/* one-click rail */
+.pv-flow { margin-bottom: 36px; }
+.pv-flow h3, .pv-group h3 { color: #f9fafb; font-size: 1.08rem; line-height: 1.35; margin-bottom: 16px; }
+.pv-rail { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; counter-reset: pv; }
+.pv-rail li { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 10px; min-width: 0; padding: 24px;
+    border: 1px solid #29364d; border-radius: 18px; background: linear-gradient(150deg, #152039, #0b1120 75%);
+    box-shadow: 0 14px 30px rgba(2,6,23,.24); }
+.pv-rail li::before { counter-increment: pv; content: '0' counter(pv); display: grid; place-items: center; width: 46px; height: 46px;
+    border-radius: 14px; font-weight: 700; font-size: 1rem; color: #ffbc8f; background: rgba(249,115,22,.12); border: 1px solid rgba(249,115,22,.3); }
+.pv-rail li:nth-child(even)::before { color: #e9d5ff; background: rgba(168,85,247,.13); border-color: rgba(168,85,247,.32); }
+.pv-rail-name { color: #f9fafb; font-weight: 600; font-size: 1rem; line-height: 1.4; }
+.pv-rail-text { color: #b7c4d7; font-size: 0.9rem; line-height: 1.65; }
+
+/* provider row */
+.pv-clouds { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 40px; padding: 18px 0; border-block: 1px solid var(--line, #1f2937); }
+.pv-clouds li { display: inline-flex; align-items: center; gap: 10px; padding: 8px 10px 8px 16px; border-radius: 999px; background: var(--panel, #0b1120); border: 1px solid var(--line, #1f2937); max-width: 100%; flex-wrap: wrap; }
+.pv-clouds a { color: #f9fafb; font-weight: 600; font-size: 0.92rem; text-decoration: none; }
+.pv-clouds a:hover { color: #ffab72; text-decoration: underline; text-underline-offset: 0.18em; }
+
+/* capability cards */
+.pv-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.pv-group { min-width: 0; padding: 24px; border: 1px solid #26344c; border-radius: 20px;
+    background: linear-gradient(150deg, rgba(25,36,58,.92), rgba(11,17,32,.96)); }
+.pv-group h3 { padding-bottom: 14px; border-bottom: 1px solid #2a3851; }
+.pv-items { list-style: none; padding: 0; display: grid; gap: 8px; }
+.pv-items li { display: flex; align-items: flex-start; gap: 10px; min-width: 0; padding: 9px 10px; border-radius: 10px; background: rgba(2,6,23,.3); }
+.pv-items li::before { content: ''; width: 6px; height: 6px; margin-top: .55em; flex: none; border-radius: 50%; background: #fb923c; }
+.pv-item { color: #e5e7eb; font-size: 0.93rem; line-height: 1.5; min-width: 0; overflow-wrap: anywhere; }
+.pv-item small { display: block; color: #aab9cf; font-size: 0.84rem; line-height: 1.55; margin-top: 3px; }
+.pv .public-note { margin-top: 36px; }
+
+@media (max-width: 900px) {
+    .pv-groups { grid-template-columns: minmax(0, 1fr); }
+    .pv-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+    .pv-rail { grid-template-columns: minmax(0, 1fr); }
+    .pv-rail li, .pv-group { padding: 20px; }
+}

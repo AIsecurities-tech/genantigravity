@@ -3,149 +3,192 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GenAntiGravity - Blog</title>
-    <!-- AI4Bharat inspired styling (Clean, Light, Professional) -->
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Mukta:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600&display=swap');
-
-        :root {
-            --primary: #f97316;
-            --text: #e5e7eb;
-            --light-bg: #020617;
-        }
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Mukta', sans-serif;
-            color: var(--text);
-            background: #020617;
-            line-height: 1.6;
-        }
-
-        .navbar {
-            padding: 15px 40px;
-            background: rgba(15, 23, 42, 0.96);
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.9);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            backdrop-filter: blur(14px);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .navbar-brand { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 1em; color: #f9fafb; display: flex; align-items: center; gap: 10px; text-decoration: none; }
-        .brand-icon { width: 35px; height: 35px; background: linear-gradient(135deg, #f97316 0%, #a855f7 100%); color: #0b1120; display: flex; align-items: center; justify-content: center; border-radius: 8px; font-weight: 800; }
-        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-        .brand-title { font-size: 1.2em; font-weight: 700; }
-        .brand-subtitle { font-size: 0.75em; color: var(--primary); font-weight: 600; margin-top: 2px; }
-        .navbar-links { display: flex; gap: 24px; list-style: none; }
-        .navbar-link { color: #e5e7eb; text-decoration: none; font-weight: 500; position: relative; padding: 6px 0; }
-        .navbar-link:hover { color: var(--primary); }
-        .navbar-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 3px; background: linear-gradient(90deg, #f97316, #f97316, #a855f7); transition: width 0.25s ease; }
-        .navbar-link:hover::after { width: 100%; }
-        .cta-button { padding: 10px 20px; background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%); color: #0b1120; border-radius: 999px; font-weight: 600; text-decoration: none; box-shadow: 0 12px 30px rgba(236, 72, 153, 0.55); transition: all 0.3s ease; }
-        .cta-button:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 18px 40px rgba(236, 72, 153, 0.75); }
-
-        .container { max-width: 1200px; margin: 0 auto; padding: 60px 20px; }
-
-        .blog-header { text-align: center; margin-bottom: 60px; }
-        .blog-header h1 { font-size: 3em; font-weight: 800; margin-bottom: 10px; color: #f9fafb; }
-        .blog-header p { font-size: 1.2em; color: #9ca3af; }
-
-        .blog-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-            gap: 40px;
-        }
-
-        .blog-card {
-            border-radius: 18px;
-            overflow: hidden;
-            transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
-            border: 1px solid #1f2937;
-            background: #020617;
-        }
-
-        .blog-card:hover { transform: translateY(-6px); box-shadow: 0 30px 80px rgba(15, 23, 42, 1); border-color: rgba(249, 115, 22, 0.8); }
-
-        .card-img { height: 200px; background: #0f172a; position: relative; }
-        .card-tag { position: absolute; bottom: 10px; left: 10px; background: var(--primary); color: #0b1120; padding: 4px 10px; font-size: 0.8em; border-radius: 999px; }
-
-        .card-content { padding: 25px; }
-        .card-title { font-size: 1.4em; font-weight: 700; margin-bottom: 10px; line-height: 1.3; color: #f9fafb; }
-        .card-excerpt { color: #9ca3af; font-size: 1em; margin-bottom: 20px; }
-        .read-more { color: var(--primary); text-decoration: none; font-weight: 600; }
-
-    </style>
+    <title>Product notes: policy gates, drift, evidence packs and scans | GenAntiGravity</title>
+    <meta name="description" content="Articles on how GenAntiGravity works: what the 15 policy gates check, how drift detection compares stored settings, what an evidence pack contains and how to read a brownfield scan.">
+    <link rel="canonical" href="https://aisecurities-tech.github.io/genantigravity/blog.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="GenAntiGravity">
+    <meta property="og:title" content="GenAntiGravity product notes">
+    <meta property="og:description" content="How the policy gates, drift detection, evidence packs and Brownfield Scanner work, with examples from the sample inventory.">
+    <meta property="og:url" content="https://aisecurities-tech.github.io/genantigravity/blog.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="GenAntiGravity product notes">
+    <meta name="twitter:description" content="How the policy gates, drift detection, evidence packs and Brownfield Scanner work, with examples from the sample inventory.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f97316'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23111827'%3EG%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/genantigravity/assets/neo.css">
+    <link rel="stylesheet" href="/genantigravity/assets/info.css">
+    <script src="/genantigravity/assets/config.js" defer></script>
+    <script defer src="/genantigravity/assets/home-demo.js"></script>
 </head>
-<body>
-    <nav class="navbar">
-        <a href="/genantigravity/" class="navbar-brand">
-            <div class="brand-icon">G</div>
-            <div class="brand-text">
-                <div class="brand-title">GenAntiGravity</div>
-                <div class="brand-subtitle">AI-Powered DevOps</div>
-            </div>
-        </a>
-        <ul class="navbar-links">
-            <li><a href="/genantigravity/" class="navbar-link">Home</a></li>
-            <li><a href="/genantigravity/features.html" class="navbar-link">Features</a></li>
-                <li><a href="/genantigravity/pricing" class="navbar-link">Pricing</a></li>
-            <li><a href="/genantigravity/aws-services.html" class="navbar-link">AWS</a></li>
-            <li><a href="/genantigravity/gcp-services.html" class="navbar-link">GCP</a></li>
-            <li><a href="/genantigravity/azure-services.html" class="navbar-link">Azure</a></li>
-            <li><a href="/genantigravity/security.html" class="navbar-link">Security</a></li>
-            <li><a href="/genantigravity/blog.html" class="navbar-link">Blog</a></li>
-            <li><a href="/genantigravity/learning.html" class="navbar-link">Learning</a></li>
-            <li><a href="/genantigravity/about.html" class="navbar-link">About</a></li>
-        </ul>
-        <a href="/genantigravity/login" class="cta-button">Login</a>
+<body class="info-page open-ui">
+    <nav class="navbar" data-public-nav aria-label="Primary">
+        <a class="navbar-brand" href="/genantigravity/">GenAntiGravity</a>
+        <a href="/genantigravity/features.html">Features</a>
+        <a href="/genantigravity/aws-services.html">AWS</a>
+        <a href="/genantigravity/azure-services.html">Microsoft Azure</a>
+        <a href="/genantigravity/gcp-services.html">Google Cloud</a>
+        <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a>
+        <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a>
+        <a href="/genantigravity/security.html">Security</a>
+        <a href="/genantigravity/pricing">Pricing</a>
+        <a href="/genantigravity/about.html">About</a>
+        <a href="/genantigravity/blog.html" aria-current="page">Blog</a>
+        <a href="/genantigravity/learning.html">Learning center</a>
+        <a href="/genantigravity/documentation.html">Documentation</a>
+        <a href="/genantigravity/login">Log in</a>
     </nav>
+    <main id="main" class="public-main">
+        <header class="public-hero info-hero">
+            <div class="info-hero-copy">
+                <p class="info-kicker">Product notes</p>
+                <h1>How the checks behind each finding actually work</h1>
+                <p>Short articles written by the team that builds GenAntiGravity. Each one explains a part of the product using output you can reproduce with the built-in sample inventory. These are explainers, not release news, and they describe the product as it works today.</p>
+                <div class="public-actions"><a class="btn-primary" href="#policy-gates">Start with policy gates</a><a class="btn-secondary" href="/genantigravity/learning.html">Prefer a hands-on lab?</a></div>
+            </div>
+            <figure class="info-result" aria-label="Sample scan summary">
+                <div class="info-result-head"><span><strong>Sample inventory</strong> on AWS</span><span>Score 41.0%</span></div>
+                <div class="info-row"><code>NET-001</code><span>orders-db has a public endpoint</span><span class="info-sev critical">critical</span></div>
+                <div class="info-row"><code>STO-001</code><span>customer-uploads allows public access</span><span class="info-sev critical">critical</span></div>
+                <div class="info-row"><code>IAM-001</code><span>api-service uses static access keys</span><span class="info-sev critical">critical</span></div>
+                <div class="info-row"><code>DEL-001</code><span>app-logs has no deletion protection</span><span class="info-sev medium">medium</span></div>
+                <figcaption class="info-diagram-caption" style="position:static">Four of the 23 findings from a scan of the sample inventory with no framework filter.</figcaption>
+            </figure>
+        </header>
 
-    <div class="container">
-        <div class="blog-header">
-            <h1>Latest Updates</h1>
-            <p>Insights into AI-driven DevOps, Infrastructure as Code, and Cloud Security.</p>
+        <section class="public-section" aria-labelledby="all-notes">
+            <h2 id="all-notes">All articles</h2>
+            <div class="info-cards">
+                <a class="info-card info-card-link" href="#policy-gates"><span class="tag orange">Policy gates</span><h3>What the 15 policy gates check</h3><p>Encryption, network exposure, identity, secrets, residency and resilience, and how a check decides it applies.</p><span class="more">Read the article</span></a>
+                <a class="info-card info-card-link" href="#scan-score"><span class="tag">Brownfield scans</span><h3>A scan score can hide a public database</h3><p>Why 41% tells you less than one critical finding, using the sample <code>orders-db</code>.</p><span class="more">Read the article</span></a>
+                <a class="info-card info-card-link" href="#drift"><span class="tag green">Drift</span><h3>Drift detection compares stored settings</h3><p>What expected and observed values mean in the workspace, and when codifying a change is blocked.</p><span class="more">Read the article</span></a>
+                <a class="info-card info-card-link" href="#evidence-pack"><span class="tag orange">Evidence</span><h3>What is inside an evidence pack</h3><p>The PDF, CSV and JSON formats, their columns, the audit chain status and the SHA-256 digest.</p><span class="more">Read the article</span></a>
+                <a class="info-card info-card-link" href="#architect-export"><span class="tag">Export</span><h3>What to read first in an Architect export</h3><p>A file-by-file tour of the ZIP and the checks to run before anyone uses it.</p><span class="more">Read the article</span></a>
+                <a class="info-card info-card-link" href="#no-raw-code"><span class="tag gray">Design</span><h3>Why the Architect never writes code by hand</h3><p>The five steps it runs, in order, and what that rules out.</p><span class="more">Read the article</span></a>
+            </div>
+        </section>
+
+        <div class="info-split">
+            <nav class="info-toc" aria-label="Articles on this page">
+                <h2>On this page</h2>
+                <ol>
+                    <li><a href="#policy-gates">Policy gates</a></li>
+                    <li><a href="#scan-score">Reading a scan score</a></li>
+                    <li><a href="#drift">Drift detection</a></li>
+                    <li><a href="#evidence-pack">Evidence packs</a></li>
+                    <li><a href="#architect-export">Architect exports</a></li>
+                    <li><a href="#no-raw-code">No hand-written code</a></li>
+                </ol>
+            </nav>
+            <div class="info-prose">
+                <article id="policy-gates" aria-labelledby="policy-gates-h">
+                    <div class="info-meta"><span>Policy gates</span><span>5 min read</span></div>
+                    <h2 id="policy-gates-h">What the 15 policy gates check</h2>
+                    <p>Every design the Architect produces, every proposal and every brownfield scan runs through the same list of 15 policy gates. A gate has an ID, a severity, the resource types it applies to and the frameworks it is tagged with. It checks one setting, or a small group of related settings, and returns pass or fail.</p>
+                    <p>The gates fall into six groups:</p>
+                    <div class="fx-cards">
+<article class="fx-card"><span class="fx-k">Encryption</span><p class="fx-v"><code>ENC-001</code> <code>ENC-002</code></p><ul><li><strong>What fails it:</strong> Encryption at rest is off, or TLS is not required on connections</li></ul></article>
+<article class="fx-card"><span class="fx-k">Network exposure</span><p class="fx-v"><code>NET-001</code> <code>NET-002</code> <code>NET-003</code> <code>K8S-001</code></p><ul><li><strong>What fails it:</strong> A database or cache is public, SSH/RDP is open to 0.0.0.0/0, a workload sits outside a VPC/VNet, or a Kubernetes API endpoint is public</li></ul></article>
+<article class="fx-card"><span class="fx-k">Storage</span><p class="fx-v"><code>STO-001</code> <code>STO-002</code></p><ul><li><strong>What fails it:</strong> A bucket allows public access or has versioning off</li></ul></article>
+<article class="fx-card"><span class="fx-k">Identity and secrets</span><p class="fx-v"><code>IAM-001</code> <code>SEC-001</code></p><ul><li><strong>What fails it:</strong> Wildcard IAM or static access keys, or a plaintext secret instead of a secret-manager reference</li></ul></article>
+<article class="fx-card"><span class="fx-k">Residency</span><p class="fx-v"><code>RES-001</code></p><ul><li><strong>What fails it:</strong> Personal data stored outside an EU region when GDPR is selected, or outside an Indian region when India DPDP is selected</li></ul></article>
+<article class="fx-card"><span class="fx-k">Resilience and logging</span><p class="fx-v"><code>LOG-001</code> <code>BKP-001</code> <code>HA-001</code> <code>DEL-001</code></p><ul><li><strong>What fails it:</strong> No audit or access logs, backups kept under 7 days, no high availability for production data stores, or no deletion protection</li></ul></article>
+</div>
+                    <h3>When a gate applies</h3>
+                    <p>A gate only runs on the resource types it lists. <code>BKP-001</code> applies to PostgreSQL only, so a Redis cache never fails it. When you choose frameworks, the scan keeps only gates tagged with at least one of them. <code>RES-001</code> is tagged with GDPR and India DPDP only; a scan run for SOC 2 alone does not evaluate residency at all.</p>
+                    <h3>What the framework tags mean</h3>
+                    <p>The tags group checks under SOC 2, ISO 27001, HIPAA, GDPR and India DPDP so you can see evidence per framework. They are presets for collecting evidence. Passing every gate tagged with SOC 2 does not make an organization SOC 2 compliant, and GenAntiGravity itself is not SOC 2 or ISO 27001 certified.</p>
+                    <p>A super admin can turn individual gates off or change their severity for the platform. Those overrides apply to every later evaluation, so record them alongside any evidence you share.</p>
+                </article>
+
+                <article id="scan-score" aria-labelledby="scan-score-h">
+                    <div class="info-meta"><span>Brownfield scans</span><span>4 min read</span></div>
+                    <h2 id="scan-score-h">A scan score can hide a public database</h2>
+                    <p>The scanner score is the share of applicable checks that passed. Scan the built-in sample inventory on AWS with no framework filter and you get five resources, 39 applicable checks, 16 passes, 23 findings and a score of 41.0%. Four findings are critical, nine are high and ten are medium.</p>
+                    <div class="info-result" aria-label="Per-resource results of the sample scan">
+                        <div class="info-result-head"><span><strong>Per resource</strong></span><span>checks passed</span></div>
+                        <div class="info-row"><code>postgres</code><span>orders-db</span><span>2 of 10</span></div>
+                        <div class="info-row"><code>storage</code><span>customer-uploads</span><span>2 of 8</span></div>
+                        <div class="info-row"><code>container</code><span>api-service</span><span>2 of 6</span></div>
+                        <div class="info-row"><code>redis</code><span>session-cache</span><span>3 of 7</span></div>
+                        <div class="info-row"><code>storage</code><span>app-logs</span><span>7 of 8</span></div>
+                    </div>
+                    <p>The well-configured <code>app-logs</code> bucket contributes seven passes. Those passes raise the score, but they say nothing about <code>orders-db</code>, which has a public endpoint in a public subnet. Fix all ten medium findings and the score rises to 66.7%, while that database stays reachable from the internet.</p>
+                    <h3>Read severity first</h3>
+                    <p>Start with the critical findings: <code>NET-001</code> on <code>orders-db</code>, <code>STO-001</code> on <code>customer-uploads</code>, and <code>NET-002</code> plus <code>IAM-001</code> on <code>api-service</code>. Turning on encryption for <code>orders-db</code> fixes <code>ENC-001</code> but leaves the access path open. Network exposure and encryption are separate gates on purpose.</p>
+                    <h3>Share the source with the result</h3>
+                    <p>Each scan record says whether it came from the sample inventory or from uploaded inventory. When you pass a result on, include the resource name, the policy ID and that source. The next reviewer then knows whether to look for a real database or open the same sample. A scan never contacts a cloud account and never changes the resource it describes.</p>
+                    <p><a href="/genantigravity/learning.html#lab-finding">Work through NET-001 in the learning lab</a></p>
+                </article>
+
+                <article id="drift" aria-labelledby="drift-h">
+                    <div class="info-meta"><span>Drift</span><span>4 min read</span></div>
+                    <h2 id="drift-h">Drift detection compares stored settings</h2>
+                    <p>Each managed resource in the workspace inventory has two sets of settings: <em>expected</em>, which is what the approved design says, and <em>live</em>, which is the last observed state stored in the workspace. Drift detection compares those two stored records field by field and opens a drift event for every resource where they differ.</p>
+                    <p>The observed side changes when a deployment runs or when you press <strong>Simulate drift</strong> on a managed resource, which mimics a risky console change. For a database or cache that means public access is turned on; for a bucket, versioning is turned off; for a network or workload, SSH is opened to 0.0.0.0/0. Logging is switched off in every case.</p>
+                    <h3>Two ways to resolve an event</h3>
+                    <div class="info-cards two">
+                        <div class="info-card"><h3>Revert</h3><p>Copies the expected settings back over the observed ones and marks the event reverted. The audit log records who did it.</p></div>
+                        <div class="info-card"><h3>Codify as a pull request</h3><p>Re-runs the policy gates with the observed settings. If any gate fails, codifying is blocked and you are told to revert. If they pass and a GitHub integration with a token is configured, a pull request is opened; otherwise you get the patch to apply yourself.</p></div>
+                    </div>
+                    <p>The same view lists module upgrades: when a resource uses an older published building-block version, you see the release notes for every newer version before proposing the upgrade.</p>
+                </article>
+
+                <article id="evidence-pack" aria-labelledby="evidence-pack-h">
+                    <div class="info-meta"><span>Evidence</span><span>3 min read</span></div>
+                    <h2 id="evidence-pack-h">What is inside an evidence pack</h2>
+                    <p>The Compliance view exports an evidence pack for the whole workspace inventory, or for one framework. It evaluates every resource against every applicable gate and writes one row per gate, per framework tag. Three formats are available, and Tech Leads and Security Auditors can download them.</p>
+                    <div class="info-cards">
+                        <div class="info-card"><span class="tag orange">CSV</span><h3>For spreadsheets</h3><p>A header line with organization, time and exporter, then columns for framework, policy, title, severity, resource, type, cloud, region, managed, status, provenance, scan ID, scan time and last update.</p></div>
+                        <div class="info-card"><span class="tag">PDF</span><h3>For auditors</h3><p>Framework scorecards, the audit chain status (valid or broken, with the entry count) and every control row with its source. It states that the pack covers inventory only, with no cloud collection or certification.</p></div>
+                        <div class="info-card"><span class="tag green">JSON</span><h3>For tooling</h3><p>Scorecards, evidence rows and the audit chain verification result in one document you can feed to other systems.</p></div>
+                    </div>
+                    <p>Every download is hashed with SHA-256. The digest is returned in the <code>X-Evidence-SHA256</code> header, shown in the workspace and written to the audit log with the row count. If someone edits the file later, the hash no longer matches the logged one.</p>
+                    <p>The provenance column matters. A row from the sample inventory says so, and a row from a deployment is marked with its source. Keep that column when you share the file.</p>
+                </article>
+
+                <article id="architect-export" aria-labelledby="architect-export-h">
+                    <div class="info-meta"><span>Export</span><span>4 min read</span></div>
+                    <h2 id="architect-export-h">What to read first in an Architect export</h2>
+                    <p>Suppose the brief is "Node API with Postgres and Redis on AWS production for SOC 2". The Architect proposes four resources: a VPC network, a container service, PostgreSQL and Redis, in <code>us-east-1</code>. Export Code downloads a ZIP with these files:</p>
+                    <pre class="info-code"><span class="c"># contents of the exported ZIP</span>
+architecture.json        <span class="c"># the plan: cloud, region, environment, resources</span>
+infrastructure code      <span class="c"># one block per resource, with its settings</span>
+inputs and tags          <span class="c"># region and tags (ManagedBy, Environment, Compliance)</span>
+building blocks          <span class="c"># one folder per approved building block used</span>
+compliance-report.json   <span class="c"># gate results at export time</span>
+README.md                <span class="c"># usage notes</span></pre>
+                    <h3>Check the spec against the brief</h3>
+                    <p>Open <code>architecture.json</code> first. Compare the cloud, region, environment and resource list with what was asked for. Then find the PostgreSQL block in the infrastructure code: its comment names the building block and version, and its <code>settings</code> map holds the values the gates checked. A private database in the topology is a design decision; these settings are what a reviewer needs to confirm.</p>
+                    <h3>Validate before you use it</h3>
+                    <p>Validate the bundle in your own pipeline before planning anything. We have not validated the exported bundle for every building block and cloud combination, so treat validation errors as expected review work. Downloading the ZIP does not change a cloud account, and the compliance report describes the design, not what is running anywhere.</p>
+                    <p><a href="/genantigravity/#live-demo">See a topology in the public demo</a></p>
+                </article>
+
+                <article id="no-raw-code" aria-labelledby="no-raw-code-h">
+                    <div class="info-meta"><span>Design</span><span>3 min read</span></div>
+                    <h2 id="no-raw-code-h">Why the Architect never writes code by hand</h2>
+                    <p>The Architect is rule-based. It reads the brief for a cloud, environment, components and frameworks, and asks for whatever is missing. Once it has enough, it runs five steps in a fixed order:</p>
+                    <ol class="info-steps flow-steps">
+                        <li><h3>Approved building blocks</h3><p>Lists the approved building blocks for the chosen cloud.</p></li>
+                        <li><h3>Plan validated</h3><p>Checks region, environment, building-block ownership and that every version is published.</p></li>
+                        <li><h3>Policy checks</h3><p>Runs the gates and applies the secure value for any failing setting, then checks again.</p></li>
+                        <li><h3>Topology</h3><p>Draws nodes and edges with a badge per resource.</p></li>
+                        <li><h3>Approval request</h3><p>Only when you ask: sends the plan for human approval.</p></li>
+                    </ol>
+                    <p>Because the output is always a set of approved building blocks with settings, there is nothing for the Architect to invent. It cannot add a resource type the catalog does not have, and it cannot write infrastructure code by hand. It also refuses two kinds of message: anything that looks like a password, key or token, and a fixed set of off-topic requests. Both get a standard reply instead of a design.</p>
+                </article>
+            </div>
         </div>
 
-        <div class="blog-grid">
-            <div class="blog-card">
-                <div class="card-img" style="background: linear-gradient(135deg, #FF6B35 0%, #ffcc00 100%);">
-                    <span class="card-tag">AI & DevOps</span>
-                </div>
-                <div class="card-content">
-                    <h3 class="card-title">The Future of Infrastructure is Self-Healing</h3>
-                    <p class="card-excerpt">How machine learning models are evolving to predict and fix infrastructure incidents before they cause downtime.</p>
-                    <a href="#" class="read-more">Read Article →</a>
-                </div>
+        <section class="public-section" aria-labelledby="next">
+            <div class="info-band">
+                <div><h2 id="next">Try it on the sample inventory</h2><p>Every number on this page comes from the built-in sample. The learning center walks through the same scan step by step.</p></div>
+                <div class="public-actions"><a class="btn-primary" href="/genantigravity/learning.html">Open the learning center</a><a class="btn-secondary" href="/genantigravity/documentation.html">Read the docs</a></div>
             </div>
-
-            <div class="blog-card">
-                <div class="card-img" style="background: linear-gradient(135deg, #00d4ff 0%, #0055ff 100%);">
-                    <span class="card-tag">Security</span>
-                </div>
-                <div class="card-content">
-                    <h3 class="card-title">Zero Trust Architecture in Multi-Cloud Environments</h3>
-                    <p class="card-excerpt">Implementing identity-aware access controls across AWS and GCP without hindering developer velocity.</p>
-                    <a href="#" class="read-more">Read Article →</a>
-                </div>
-            </div>
-
-            <div class="blog-card">
-                <div class="card-img" style="background: linear-gradient(135deg, #7a5bff 0%, #aa00ff 100%);">
-                    <span class="card-tag">Engineering</span>
-                </div>
-                <div class="card-content">
-                    <h3 class="card-title">Scaling Kubernetes Clusters with GenAntiGravity</h3>
-                    <p class="card-excerpt">A deep dive into how drift detection catches risky console changes before auditors do.</p>
-                    <a href="#" class="read-more">Read Article →</a>
-                </div>
-            </div>
-        </div>
-    </div>
+        </section>
+    </main>
+    <footer class="footer" data-public-footer>
+        <a href="/genantigravity/">GenAntiGravity</a> &middot; <a href="/genantigravity/features.html">Features</a> &middot; <a href="/genantigravity/aws-services.html">AWS</a> &middot; <a href="/genantigravity/azure-services.html">Microsoft Azure</a> &middot; <a href="/genantigravity/gcp-services.html">Google Cloud</a> &middot; <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a> &middot; <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a> &middot; <a href="/genantigravity/security.html">Security</a> &middot; <a href="/genantigravity/pricing">Pricing</a> &middot; <a href="/genantigravity/about.html">About</a> &middot; <a href="/genantigravity/blog.html">Blog</a> &middot; <a href="/genantigravity/learning.html">Learning center</a> &middot; <a href="/genantigravity/documentation.html">Documentation</a> &middot; <a href="/genantigravity/login">Log in</a>
+    </footer>
 </body>
 </html>

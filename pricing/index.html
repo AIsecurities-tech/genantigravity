@@ -3,107 +3,326 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Plans - GenAntiGravity</title>
-    <meta name="description" content="GenAntiGravity plans: Starter, Growth, Business and Enterprise. Monthly or annual billing in INR or USD.">
+    <title>Workspace pricing in INR and USD | GenAntiGravity</title>
+    <meta name="description" content="Compare Starter, Growth, Business and Enterprise workspace plans. View monthly and annual prices in INR or USD before creating an account.">
     <link rel="stylesheet" href="/genantigravity/assets/neo.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        .pricing-page { font-family: 'Poppins', sans-serif; color: #e5e7eb; }
+        .pricing-page h2, .pricing-page h3 { color: #f9fafb; }
+        .pricing-page a:not(.btn-primary):not(.btn-secondary) { color: #ffab72; text-underline-offset: 3px; }
+
+        /* Hero: one glow behind the plan switches and cards */
+        .pr-hero { position: relative; isolation: isolate; padding-bottom: 56px; }
+        .pr-hero::before {
+            content: ''; position: absolute; inset: 0 0 auto; height: 620px; z-index: -1; pointer-events: none;
+            background:
+                radial-gradient(ellipse 50% 60% at 22% 8%, rgba(249, 115, 22, 0.18), transparent 70%),
+                radial-gradient(ellipse 45% 55% at 80% 18%, rgba(168, 85, 247, 0.20), transparent 70%);
+        }
+        .pr-hero .section-title { margin-bottom: 40px; }
+        .pr-hero h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.15; letter-spacing: -0.02em; }
+        .pr-hero .section-title p { max-width: 640px; }
+        .pr-hero .plan-switches { margin-top: 28px; }
+
+        /* Plan cards re-render on every switch: a short stagger shows which figures changed */
+        .pricing-page [data-plans] .plan-card { animation: prCardIn .45s cubic-bezier(.2,.7,.2,1) both; }
+        .pricing-page [data-plans] .plan-card:nth-child(2) { animation-delay: .06s; }
+        .pricing-page [data-plans] .plan-card:nth-child(3) { animation-delay: .12s; }
+        .pricing-page [data-plans] .plan-card:nth-child(4) { animation-delay: .18s; border-color: rgba(168, 85, 247, 0.55); }
+        @keyframes prCardIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+        .pr-status {
+            max-width: 760px; margin: 28px auto 0; padding: 14px 20px; border-radius: 14px;
+            border: 1px solid rgba(249, 115, 22, 0.35); background: rgba(249, 115, 22, 0.07);
+            color: #fed7aa; font-size: .92rem; text-align: center;
+        }
+
+        /* Shared section rhythm */
+        .pr-block { max-width: 1160px; margin: 0 auto; padding: 72px 24px; }
+        .pr-block + .pr-block { border-top: 1px solid #1e293b; }
+        .pr-head { max-width: 720px; margin-bottom: 36px; }
+        .pr-head h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; margin-bottom: 12px; }
+        .pr-head p { color: #b6c2d6; }
+
+        /* Included capabilities */
+        .pr-included { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .pr-cap {
+            position: relative; padding: 26px 24px; border-radius: 18px; background: #0b1120;
+            border: 1px solid #1f2937; overflow: hidden; transition: border-color .25s ease, transform .25s ease;
+        }
+        .pr-cap::after {
+            content: ''; position: absolute; inset: auto 0 0; height: 3px;
+            background: linear-gradient(90deg, #f97316, #a855f7); opacity: 0; transition: opacity .25s ease;
+        }
+        .pr-cap:hover { border-color: #334155; transform: translateY(-3px); }
+        .pr-cap:hover::after { opacity: 1; }
+        .pr-cap h3 { font-size: 1.08rem; margin-bottom: 8px; }
+        .pr-cap p { color: #aebbd0; font-size: .93rem; line-height: 1.65; }
+        .pr-cap ul { margin-top: 12px; padding-left: 1.1em; color: #cbd5e1; font-size: .88rem; line-height: 1.7; }
+        .pr-cap .pr-tag { display: inline-block; margin-bottom: 12px; padding: 3px 10px; border-radius: 999px; font-size: .74rem; font-weight: 600; color: #e9d5ff; background: rgba(168, 85, 247, 0.16); }
+        .pr-cap .pr-tag.sim { color: #fed7aa; background: rgba(249, 115, 22, 0.14); }
+
+        /* Comparison table */
+        .pricing-page .compare-wrap { max-width: none; }
+        .pricing-page table.compare caption { caption-side: bottom; padding: 14px 18px; text-align: left; color: #94a3b8; font-size: .85rem; }
+        .pricing-page table.compare tbody th { text-align: left; font-weight: 500; color: #e5e7eb; padding: 14px 18px; border-bottom: 1px solid #1f2937; }
+        .pricing-page table.compare td small { display: block; color: #64748b; font-size: .78rem; }
+
+        /* Onboarding modes */
+        .pr-modes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .pr-mode { padding: 26px 24px; border-radius: 18px; border: 1px solid #1f2937; background: linear-gradient(180deg, #0b1120, #020617); }
+        .pr-mode h3 { font-size: 1.05rem; margin-bottom: 6px; }
+        .pr-mode .pr-mode-sub { color: #f9a26b; font-size: .82rem; margin-bottom: 12px; }
+        .pr-mode p { color: #aebbd0; font-size: .92rem; line-height: 1.65; }
+
+        /* Roles */
+        .pr-roles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+        .pr-role { padding: 24px; border-radius: 16px; border: 1px solid #1f2937; background: #0b1120; }
+        .pr-role h3 { font-size: 1rem; margin-bottom: 4px; }
+        .pr-role code { color: #c4b5fd; font-size: .8rem; }
+        .pr-role ul { list-style: none; margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+        .pr-role li { padding: 3px 10px; border-radius: 999px; border: 1px solid #334155; color: #cbd5e1; font-size: .78rem; }
+        .pr-role p { margin-top: 12px; color: #94a3b8; font-size: .86rem; }
+
+        /* After you choose: a real sequence */
+        .pr-steps { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+        .pr-steps li { counter-increment: step; position: relative; padding: 56px 22px 24px; border-radius: 16px; background: #0b1120; border: 1px solid #1f2937; }
+        .pr-steps li::before {
+            content: counter(step); position: absolute; top: 18px; left: 22px; width: 28px; height: 28px; border-radius: 50%;
+            display: grid; place-items: center; font-weight: 700; font-size: .85rem; color: #0b1120;
+            background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%);
+        }
+        .pr-steps h3 { font-size: 1rem; margin-bottom: 6px; }
+        .pr-steps p { color: #aebbd0; font-size: .9rem; line-height: 1.6; }
+
+        /* Not yet available */
+        .pr-limits { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 32px; align-items: start; }
+        .pr-limits ul { list-style: none; display: grid; gap: 10px; }
+        .pr-limits li { padding: 14px 18px; border-radius: 12px; background: #0b1120; border: 1px solid #1f2937; color: #cbd5e1; font-size: .92rem; }
+        .pr-limits li strong { color: #f9fafb; font-weight: 600; }
+
+        /* FAQ and closing call to action */
+        .pricing-page .faq-list { max-width: 860px; }
+        .pr-cta {
+            max-width: 1000px; margin: 0 auto 80px; padding: 48px 32px; border-radius: 24px; text-align: center;
+            background: radial-gradient(circle at 0% 0%, rgba(249, 115, 22, 0.20), transparent 55%), radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.24), transparent 55%), #0b1120;
+            border: 1px solid #2a354b;
+        }
+        .pr-cta h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); margin-bottom: 10px; }
+        .pr-cta p { color: #b6c2d6; max-width: 600px; margin: 0 auto 24px; }
+        .pr-cta .pr-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+        .pr-cta .btn-secondary { text-decoration: none; display: inline-block; }
+
+        @media (max-width: 1000px) {
+            .pr-included, .pr-modes, .pr-roles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .pr-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .pr-limits { grid-template-columns: 1fr; }
+        }
+        @media (max-width: 640px) {
+            .pr-included, .pr-modes, .pr-roles, .pr-steps { grid-template-columns: 1fr; }
+            .pr-block { padding: 52px 18px; }
+            .pr-cta { margin-inline: 16px; padding: 36px 20px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .pricing-page [data-plans] .plan-card { animation: none; }
+            .pr-cap, .pr-cap::after { transition: none; }
+            .pr-cap:hover { transform: none; }
+        }
+    </style>
     <script src="/genantigravity/assets/config.js"></script>
 </head>
-<body>
-    <nav class="navbar">
-        <a href="/genantigravity/" class="navbar-brand">
-            <div class="brand-icon">G</div>
-            <div class="brand-text"><div class="brand-title">GenAntiGravity</div><div class="brand-subtitle">AI-Powered DevOps</div></div>
-        </a>
-        <ul class="navbar-links">
-            <li><a href="/genantigravity/" class="navbar-link">Home</a></li>
-            <li><a href="/genantigravity/features.html" class="navbar-link">Features</a></li>
-            <li><a href="/genantigravity/pricing" class="navbar-link active">Pricing</a></li>
-            <li><a href="/genantigravity/aws-services.html" class="navbar-link">AWS</a></li>
-            <li><a href="/genantigravity/gcp-services.html" class="navbar-link">GCP</a></li>
-            <li><a href="/genantigravity/azure-services.html" class="navbar-link">Azure</a></li>
-            <li><a href="/genantigravity/security.html" class="navbar-link">Security</a></li>
-            <li><a href="/genantigravity/documentation.html" class="navbar-link">Docs</a></li>
-        </ul>
-        <a href="/genantigravity/login" class="cta-button" id="navLoginBtn">Login</a>
+<body class="open-ui">
+    <nav class="navbar" data-public-nav aria-label="Primary">
+        <a class="navbar-brand" href="/genantigravity/">GenAntiGravity</a>
+        <a href="/genantigravity/features.html">Features</a>
+        <a href="/genantigravity/aws-services.html">AWS</a>
+        <a href="/genantigravity/azure-services.html">Microsoft Azure</a>
+        <a href="/genantigravity/gcp-services.html">Google Cloud</a>
+        <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a>
+        <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a>
+        <a href="/genantigravity/security.html">Security</a>
+        <a href="/genantigravity/pricing" aria-current="page">Pricing</a>
+        <a href="/genantigravity/about.html">About</a>
+        <a href="/genantigravity/blog.html">Blog</a>
+        <a href="/genantigravity/learning.html">Learning center</a>
+        <a href="/genantigravity/documentation.html">Documentation</a>
+        <a href="/genantigravity/login">Log in</a>
     </nav>
-
-    <section class="section" style="background: radial-gradient(circle at 80% 0%, rgba(244, 114, 182, 0.2) 0%, transparent 55%), radial-gradient(circle at 0% 0%, rgba(248, 250, 252, 0.1) 0%, transparent 55%), #020617;">
-        <div class="section-title">
-            <span class="section-eyebrow">Plans</span>
-            <h1>Secure, compliant cloud<br><span class="gradient-text">from day one</span></h1>
-            <p>Four plans, monthly or annual, billed in INR or USD. Every plan includes the AI Architect, Golden Modules and policy gates.</p>
-            <div class="plan-switches">
-                <div class="billing-switch" data-switch="currency">
-                    <button class="active" data-currency="inr">₹ INR</button>
-                    <button data-currency="usd">$ USD</button>
-                </div>
-                <div class="billing-switch" data-switch="cycle">
-                    <button class="active" data-cycle="m">Monthly</button>
-                    <button data-cycle="y">Annual <span class="save">save 20%</span></button>
+    <main class="pricing-page">
+        <section class="section pr-hero" aria-labelledby="pricing-title">
+            <div class="section-title">
+                <span class="section-eyebrow">Workspace pricing</span>
+                <h1 id="pricing-title">Choose a plan for your team</h1>
+                <p>Every plan opens the same workspace: the AI Architect, policy gates, brownfield scans, drift review and evidence packs. Plans differ by how many people review your infrastructure and how many cloud accounts they look after.</p>
+                <div class="plan-switches">
+                    <div class="billing-switch" data-switch="currency" role="group" aria-label="Price currency">
+                        <button class="active" data-currency="inr" aria-pressed="true">₹ INR</button><button data-currency="usd" aria-pressed="false">$ USD</button>
+                    </div>
+                    <div class="billing-switch" data-switch="cycle" role="group" aria-label="Billing period">
+                        <button class="active" data-cycle="m" aria-pressed="true">Monthly</button><button data-cycle="y" aria-pressed="false">Annual <span class="save">20% lower</span></button>
+                    </div>
                 </div>
             </div>
-        </div>
+            <div class="plans-grid four" data-plans></div>
+            <noscript><p>Enable JavaScript to compare plan prices and choose a billing period.</p></noscript>
+            <ul class="plan-facts"><li>Paid plans only</li><li>No free plan · No free trial</li><li>Pay monthly or annually</li><li>No payment collected at signup</li></ul>
+            <p class="pr-status">Checkout is not live yet. Choosing a plan opens registration only. No card is requested, no payment is taken and no paid subscription starts.</p>
+        </section>
 
-        <div class="plans-grid four" data-plans></div>
-        <ul class="plan-facts"><li>No free plan</li><li>No free trial</li><li>Billed in INR or USD</li><li>Annual billing saves 20%</li></ul>
-    </section>
+        <section class="pr-block" aria-labelledby="included-title">
+            <div class="pr-head">
+                <h2 id="included-title">Included in every plan</h2>
+                <p>GenAntiGravity is a compliance-first workspace for planning secure infrastructure on AWS, Microsoft Azure, Google Cloud, Oracle Cloud (OCI) and Alibaba Cloud. These are the parts of the product you get on Starter, Growth, Business and Enterprise alike.</p>
+            </div>
+            <div class="pr-included">
+                <article class="pr-cap">
+                    <span class="pr-tag">Design</span>
+                    <h3>AI Architect</h3>
+                    <p>Describe an app or upload a docker-compose file. The rule-based Architect picks approved, pre-audited building blocks and fills in checked settings. It never writes code by hand.</p>
+                    <ul><li>Networks, containers, Kubernetes, Postgres, Redis and object storage</li><li>AWS, Microsoft Azure and Google Cloud targets</li></ul>
+                </article>
+                <article class="pr-cap">
+                    <span class="pr-tag">Check</span>
+                    <h3>15 policy gates</h3>
+                    <p>Every proposal runs through checks for encryption, private networking, public storage, logging, backups, data residency, access keys, secrets and deletion protection.</p>
+                    <ul><li>Presets for SOC 2, ISO 27001, HIPAA, GDPR and India DPDP</li><li>Each failed check shows the setting to change</li></ul>
+                </article>
+                <article class="pr-cap">
+                    <span class="pr-tag">Review</span>
+                    <h3>Topology and code export</h3>
+                    <p>See the proposal as a topology graph with building-block versions, then download the infrastructure-as-code bundle as a ZIP to review in your own pipeline.</p>
+                    <ul><li>Export Code Only keeps all changes in your hands</li><li>Proposals wait for human approval</li></ul>
+                </article>
+                <article class="pr-cap">
+                    <span class="pr-tag sim">Inventory you supply</span>
+                    <h3>Brownfield Scanner</h3>
+                    <p>Run the same policy gates against existing resources. Scans read sample inventory or inventory you upload, in read-only mode, and list findings per resource.</p>
+                </article>
+                <article class="pr-cap">
+                    <span class="pr-tag sim">Stored values</span>
+                    <h3>Drift review</h3>
+                    <p>Compare the approved configuration with the stored inventory, see which settings changed and prepare a revert. Drift is checked against stored values, not a live account.</p>
+                </article>
+                <article class="pr-cap">
+                    <span class="pr-tag">Evidence</span>
+                    <h3>Evidence packs and audit log</h3>
+                    <p>Export evidence as PDF, CSV or JSON for an auditor. Workspace actions are written to a hash-chained audit log, so a removed or edited entry breaks the chain.</p>
+                </article>
+            </div>
+        </section>
 
-    <section class="section" style="padding-top:20px">
-        <div class="section-title"><span class="section-eyebrow">Compare</span><h2>Every feature, side by side</h2></div>
-        <div class="compare-wrap">
-            <table class="compare">
-                <thead><tr><th>Feature</th><th>Starter</th><th>Growth</th><th>Business</th><th>Enterprise</th></tr></thead>
-                <tbody>
-                    <tr class="grp"><td colspan="5">Workspace</td></tr>
-                    <tr><td>Users</td><td>3</td><td>10</td><td>25</td><td>Unlimited</td></tr>
-                    <tr><td>Connected cloud accounts</td><td>1</td><td>5</td><td>15</td><td>Unlimited</td></tr>
-                    <tr><td>Clouds</td><td>AWS, GCP, Azure</td><td>AWS, GCP, Azure</td><td>AWS, GCP, Azure</td><td>+ OCI, DigitalOcean</td></tr>
-                    <tr class="grp"><td colspan="5">AI Architect</td></tr>
-                    <tr><td>Plain-English + package.json / Dockerfile / compose intake</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>Live topology canvas + node inspector</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>Export Code Only (.zip)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>Export as GitHub / GitLab pull request</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr class="grp"><td colspan="5">Security &amp; compliance</td></tr>
-                    <tr><td>Read-only Brownfield Scanner</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>Compliance frameworks</td><td>SOC 2</td><td>All 5</td><td>All 5</td><td>All 5 + custom</td></tr>
-                    <tr><td>Auditor evidence pack (PDF / CSV)</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>Drift detection</td><td class="no">—</td><td>Daily</td><td>Hourly</td><td>Hourly</td></tr>
-                    <tr><td>Golden Module Day-2 upgrades</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr class="grp"><td colspan="5">Deployments</td></tr>
-                    <tr><td>Scoped Role Deployment via ephemeral runners</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>Approval gate, streaming logs, rollback</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>Dual-approval production destroy</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>Dedicated runners</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-                    <tr class="grp"><td colspan="5">Identity &amp; governance</td></tr>
-                    <tr><td>Email / Google / GitHub / Microsoft login</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>MFA (mandatory for Tech Lead / Admin)</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td><td class="yes">✓</td></tr>
-                    <tr><td>Enterprise SAML SSO</td><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="yes">✓</td></tr>
-                    <tr><td>Integrations</td><td>—</td><td>Slack, Teams, GitHub</td><td>+ GitLab, Jira, PagerDuty</td><td>All + custom</td></tr>
-                    <tr><td>Immutable audit log retention</td><td>30 days</td><td>1 year</td><td>3 years</td><td>7 years</td></tr>
-                    <tr><td>Support</td><td>Email</td><td>Email, 1 business day</td><td>Priority, 4 hours</td><td>Dedicated + SLA</td></tr>
-                </tbody>
-            </table>
-        </div>
-    </section>
+        <section class="pr-block" aria-labelledby="compare-title">
+            <div class="pr-head">
+                <h2 id="compare-title">Compare plans</h2>
+                <p>The only differences between plans are team size and the number of cloud accounts. Everything else in the workspace is the same on every plan.</p>
+            </div>
+            <p class="public-note">Users and cloud accounts are the plan allowances.</p><div class="fx-cards fx-grid-glow"><article class="fx-card"><h3>Starter</h3><p><span class="fx-k">Users</span> <span class="fx-v">3</span></p><p><span class="fx-k">Cloud accounts</span> <span class="fx-v">1</span></p><p><span class="fx-k">Best suited to</span> <span class="fx-v">A first account review</span></p><p><span class="fx-k">Support</span> <span class="fx-v">Email</span></p></article><article class="fx-card"><h3>Growth</h3><p><span class="fx-k">Users</span> <span class="fx-v">10</span></p><p><span class="fx-k">Cloud accounts</span> <span class="fx-v">5</span></p><p><span class="fx-k">Best suited to</span> <span class="fx-v">Separate dev, staging and prod</span></p><p><span class="fx-k">Support</span> <span class="fx-v">Email</span></p></article><article class="fx-card"><h3>Business</h3><p><span class="fx-k">Users</span> <span class="fx-v">25</span></p><p><span class="fx-k">Cloud accounts</span> <span class="fx-v">15</span></p><p><span class="fx-k">Best suited to</span> <span class="fx-v">Reviewers across teams</span></p><p><span class="fx-k">Support</span> <span class="fx-v">Email</span></p></article><article class="fx-card"><h3>Enterprise</h3><p><span class="fx-k">Users</span> <span class="fx-v">Unlimited</span></p><p><span class="fx-k">Cloud accounts</span> <span class="fx-v">Unlimited</span></p><p><span class="fx-k">Best suited to</span> <span class="fx-v">Many accounts and teams</span></p><p><span class="fx-k">Support</span> <span class="fx-v">Email</span></p></article></div><div class="fx-cards" style="margin-top:20px"><article class="fx-card"><span class="fx-k">On every plan</span><h3>Design and checks</h3><ul><li>AI Architect with approved building blocks</li><li>15 policy gates with framework presets</li><li>Topology graph</li><li>Infrastructure-as-code bundle export</li></ul></article><article class="fx-card"><span class="fx-k">On every plan</span><h3>Existing infrastructure</h3><ul><li>Brownfield scans of supplied inventory</li><li>Drift review against stored values</li></ul></article><article class="fx-card"><span class="fx-k">On every plan</span><h3>Governance and access</h3><ul><li>Human approval for proposals</li><li>Dual approval before a production destroy</li><li>Evidence packs (PDF, CSV, JSON)</li><li>Hash-chained audit log</li><li>Role-based access and MFA</li><li>SAML SSO, set up per organisation with your identity provider</li></ul></article></div>
+        </section>
 
-    <section class="section" style="padding-top:10px">
-        <div class="section-title"><span class="section-eyebrow">FAQ</span><h2>Plan questions</h2></div>
-        <div class="faq-list">
-            <details><summary>Can I try it before paying?</summary><p>There is no free plan or trial period. Every workspace is on a paid plan from day one. Talk to us if you'd like a guided walkthrough before you subscribe.</p></details>
-            <details><summary>Which currencies can I pay in?</summary><p>Indian Rupees (INR) or US Dollars (USD). Pick the currency at checkout; the plan features are identical.</p></details>
-            <details><summary>How does annual billing work?</summary><p>Annual plans are billed once a year at the price shown, which is 20% lower than paying monthly.</p></details>
-            <details><summary>Can I switch plans later?</summary><p>Yes. Upgrade or downgrade at any time; your scans, evidence packs and audit log stay intact.</p></details>
-        </div>
-    </section>
+        <section class="pr-block" aria-labelledby="modes-title">
+            <div class="pr-head">
+                <h2 id="modes-title">Pick how much access to give</h2>
+                <p>During onboarding each workspace chooses one of three modes. Read-only comes first, and no plan asks for static access keys.</p>
+            </div>
+            <div class="pr-modes">
+                <article class="pr-mode">
+                    <h3>Read-Only Audit Mode</h3>
+                    <p class="pr-mode-sub">Start here</p>
+                    <p>Scan existing resources and collect evidence without write access. For a first pilot, this means reviewing cleaned-up inventory you supply, with no cloud credentials at all.</p>
+                </article>
+                <article class="pr-mode">
+                    <h3>Export Code Only Mode</h3>
+                    <p class="pr-mode-sub">You run the changes</p>
+                    <p>Design and check proposals in the workspace, then download the infrastructure-as-code bundle and run plan and apply in your own pipeline. GenAntiGravity never touches your account.</p>
+                </article>
+                <article class="pr-mode">
+                    <h3>Scoped Role Deployment</h3>
+                    <p class="pr-mode-sub">Approvals and runs</p>
+                    <p>Approved proposals go to a runner that uses a scoped role with an external ID, and every change is recorded in the workspace inventory.</p>
+                </article>
+            </div>
+        </section>
 
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-section"><h4>Product</h4><ul><li><a href="/genantigravity/#features">Features</a></li><li><a href="/genantigravity/pricing">Pricing</a></li><li><a href="/genantigravity/#live-demo">Live Demo</a></li><li><a href="/genantigravity/security.html">Security</a></li></ul></div>
-            <div class="footer-section"><h4>Company</h4><ul><li><a href="/genantigravity/about.html">About Us</a></li><li><a href="/genantigravity/blog.html">Blog</a></li></ul></div>
-            <div class="footer-section"><h4>Resources</h4><ul><li><a href="/genantigravity/learning.html">Learning Center</a></li><li><a href="/genantigravity/documentation.html">Documentation</a></li></ul></div>
-            <div class="footer-section"><h4>Account</h4><ul><li><a href="/genantigravity/login">Log in</a></li><li><a href="/genantigravity/signup">Sign up</a></li><li><a href="/genantigravity/app">Client Portal</a></li></ul></div>
-        </div>
-        <div class="footer-bottom"><p>&copy; 2026 GenAntiGravity. All rights reserved.</p></div>
+        <section class="pr-block" aria-labelledby="roles-title">
+            <div class="pr-head">
+                <h2 id="roles-title">Who uses the seats</h2>
+                <p>Each user in a plan has one role. Roles decide what a person can do, and MFA is mandatory for tech leads.</p>
+            </div>
+            <div class="pr-roles">
+                <article class="pr-role">
+                    <h3>Developer</h3>
+                    <code>developer</code>
+                    <ul><li>Read</li><li>Use the Architect</li><li>Create proposals</li><li>Export code</li><li>Run scans</li></ul>
+                    <p>Designs and checks infrastructure but cannot approve it.</p>
+                </article>
+                <article class="pr-role">
+                    <h3>Tech lead</h3>
+                    <code>tech_lead</code>
+                    <ul><li>Everything a developer can do</li><li>Approve</li><li>Deploy</li><li>Remediate</li><li>Manage users</li><li>Evidence and audit</li><li>Settings</li></ul>
+                    <p>Owns approvals and workspace settings. MFA required.</p>
+                </article>
+                <article class="pr-role">
+                    <h3>Security auditor</h3>
+                    <code>security_auditor</code>
+                    <ul><li>Read</li><li>Evidence packs</li><li>Audit log</li></ul>
+                    <p>Reviews evidence and history without changing anything.</p>
+                </article>
+            </div>
+        </section>
+
+        <section class="pr-block" aria-labelledby="steps-title">
+            <div class="pr-head">
+                <h2 id="steps-title">What happens after you choose</h2>
+                <p>Choosing a plan starts a short setup in the workspace. None of these steps takes a payment.</p>
+            </div>
+            <ol class="pr-steps flow-steps">
+                <li><h3>Create your account</h3><p>The signup form opens with the plan, currency and period you picked. The plan is not yet saved to the workspace.</p></li>
+                <li><h3>Choose an onboarding mode</h3><p>Pick Read-Only Audit, Export Code Only or Scoped Role Deployment for your organisation.</p></li>
+                <li><h3>Run a first scan</h3><p>Scan sample inventory or inventory you upload and review the policy findings for each resource.</p></li>
+                <li><h3>Export evidence</h3><p>Download an evidence pack as PDF, CSV or JSON and share it with your security or compliance lead.</p></li>
+            </ol>
+        </section>
+
+        <section class="pr-block" aria-labelledby="limits-title">
+            <div class="pr-limits">
+                <div class="pr-head">
+                    <h2 id="limits-title">Not in any plan yet</h2>
+                    <p>GenAntiGravity is a supervised demo today. We would rather you know these gaps before choosing a plan than find them later.</p>
+                    <p class="public-note">Compliance presets help you collect evidence. They do not certify your organisation, and GenAntiGravity itself is not SOC 2 or ISO 27001 certified.</p>
+                </div>
+                <ul>
+                    <li><strong>Checkout and payments.</strong> No payment provider is connected, so plans cannot be bought online yet.</li>
+                    <li><strong>Seat limits and invite emails.</strong> Plan allowances are listed but not enforced, and invitations are not emailed.</li>
+                    <li><strong>A command-line tool.</strong> There is no CLI package. Everything runs in the web workspace.</li>
+                </ul>
+            </div>
+        </section>
+
+        <section class="pr-block" id="faq" aria-labelledby="faq-title">
+            <div class="section-title"><h2 id="faq-title">Pricing questions</h2><p>Short answers about plans, the switches above and what signup does.</p></div>
+            <div class="faq-list">
+                <details open><summary>How do I read the annual price?</summary><p>The large figure is the monthly equivalent. The line below it shows the yearly total: twelve times that rate, in the currency you selected. Annual rates are 20% lower than monthly rates.</p></details>
+                <details><summary>Can I try the workspace before paying?</summary><p>No. Starter, Growth, Business and Enterprise are all paid plans, and there is no trial period. The <a href="/genantigravity/#live-demo">architecture demo</a> on the home page is open to everyone without an account.</p></details>
+                <details><summary>What happens after I choose a plan?</summary><p>Signup displays your selected plan, currency and billing period. Creating an account does not process a payment or activate a paid subscription, because checkout is not live yet.</p></details>
+                <details><summary>Should I pick INR or USD?</summary><p>The switch changes which price list you see. Each plan has a fixed INR and a fixed USD price, and signup records the currency you selected. Prices are shown without tax. How GST applies will be confirmed when checkout opens.</p></details>
+                <details><summary>What counts as a cloud account?</summary><p>One AWS account, Google Cloud project or Azure subscription that your workspace reviews. Starter covers one, Growth five, Business fifteen and Enterprise has no stated limit.</p></details>
+                <details><summary>Do higher plans unlock more features?</summary><p>No. Every plan includes the Architect, all 15 policy gates, scans, drift review, evidence packs, the audit log, MFA and SAML SSO setup. Higher plans add users and cloud accounts.</p></details>
+                <details><summary>Does a plan selection connect my tools?</summary><p>No. Signup does not enable a cloud connector, identity provider or delivery integration. Marking an account as connected does not yet verify its role. See the <a href="/genantigravity/features.html">feature guide</a> for what is available.</p></details>
+                <details><summary>Will the compliance presets certify my organisation?</summary><p>No. The SOC 2, ISO 27001, HIPAA, GDPR and India DPDP presets map policy checks to controls so you can collect evidence. An auditor still decides on certification. Read more on the <a href="/genantigravity/security.html">security page</a>.</p></details>
+            </div>
+        </section>
+
+        <section class="pr-cta" aria-labelledby="cta-title">
+            <h2 id="cta-title">See the workspace before you pick</h2>
+            <p>Model a sample app in the public demo or read the workspace guide. Neither connects a cloud account or deploys anything.</p>
+            <div class="pr-actions">
+                <a href="/genantigravity/#live-demo" class="btn-primary">Try the architecture demo</a>
+                <a href="/genantigravity/documentation.html" class="btn-secondary">Read the workspace guide</a>
+            </div>
+        </section>
+    </main>
+    <footer class="footer" data-public-footer>
+        <a href="/genantigravity/">GenAntiGravity</a> &middot; <a href="/genantigravity/features.html">Features</a> &middot; <a href="/genantigravity/aws-services.html">AWS</a> &middot; <a href="/genantigravity/azure-services.html">Microsoft Azure</a> &middot; <a href="/genantigravity/gcp-services.html">Google Cloud</a> &middot; <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a> &middot; <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a> &middot; <a href="/genantigravity/security.html">Security</a> &middot; <a href="/genantigravity/pricing">Pricing</a> &middot; <a href="/genantigravity/about.html">About</a> &middot; <a href="/genantigravity/blog.html">Blog</a> &middot; <a href="/genantigravity/learning.html">Learning center</a> &middot; <a href="/genantigravity/documentation.html">Documentation</a> &middot; <a href="/genantigravity/login">Log in</a>
     </footer>
     <script src="/genantigravity/assets/home-demo.js"></script>
 </body>

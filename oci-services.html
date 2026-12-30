@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Oracle Cloud (OCI) infrastructure provisioning: OKE, VCN, Object Storage | GenAntiGravity</title>
+    <meta name="description" content="Plan secure Oracle Cloud Infrastructure in one guided click: OKE, Container Instances, VCN, Object Storage, OCI Database with PostgreSQL and OCI Cache, checked against encryption, network and IAM policies.">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="GenAntiGravity">
+    <meta property="og:title" content="Oracle Cloud (OCI) infrastructure provisioning | GenAntiGravity">
+    <meta property="og:description" content="One guided click builds a policy-checked OCI plan with OKE, VCN, Object Storage, PostgreSQL and OCI Cache. Every change waits for human approval.">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="Oracle Cloud (OCI) infrastructure provisioning | GenAntiGravity">
+    <meta name="twitter:description" content="Policy-checked OCI plans with encryption, private networking, least-privilege IAM and audit logging.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f97316'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23020617'%3EG%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/genantigravity/assets/neo.css">
+    <style>
+        /* Cloud guide layout (page-scoped; same rules on the AWS, Google Cloud and Azure guides) */
+        .cg-page { --panel: #0b1120; --line: #1f2937; --line2: #334155; --or: #f97316; --pu: #a855f7; --mu: #9ca3af; --ok: #4ade80; --crit: #fb7185; --high: #fdba74; --med: #d8b4fe; overflow-wrap: anywhere; }
+        .cg { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+        .cg-band { padding-block: clamp(48px, 7vw, 92px); border-bottom: 1px solid #111827; }
+        .cg-band.alt { background: radial-gradient(circle at 15% 0%, rgba(168, 85, 247, .12), transparent 55%), #020617; }
+        .cg-page h1 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.12; letter-spacing: -.03em; color: #f9fafb; max-width: 19ch; }
+        .cg-page h2 { font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.2; letter-spacing: -.02em; color: #f9fafb; margin-bottom: 12px; max-width: 28ch; }
+        .cg-page h3 { color: #f9fafb; font-size: 1.06rem; line-height: 1.35; margin-bottom: 6px; }
+        .cg-page p { color: #bfccdf; max-width: 68ch; }
+        .cg-page p + p { margin-top: 12px; }
+        .cg-page a:not([class]) { color: #ffab72; text-underline-offset: .18em; }
+        .cg-page code { font-size: .88em; color: #fdba74; }
+        .cg-intro { margin-bottom: 34px; }
+        .cg-lede { font-size: 1.07rem; margin-top: 18px; }
+        .cg-hero-band { background: radial-gradient(circle at 0% 0%, rgba(249, 115, 22, .16), transparent 50%), radial-gradient(circle at 95% 10%, rgba(168, 85, 247, .2), transparent 55%), #020617; }
+        .cg-hero { display: grid; grid-template-columns: 1.02fr .98fr; gap: clamp(28px, 5vw, 64px); align-items: center; }
+        .cg-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+        .cg-note { margin-top: 26px; padding: 14px 18px; border-inline-start: 3px solid var(--pu); border-radius: 0 12px 12px 0; background: #101529; color: #d1d9eb; font-size: .93rem; max-width: 62ch; }
+
+        /* reference stack diagram */
+        .cg-map { padding: 20px; border-radius: 22px; background: var(--panel); border: 1px solid var(--line); box-shadow: 0 30px 70px rgba(2, 6, 23, .85); }
+        .cg-map-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+        .cg-map-head p { font-size: .82rem; color: var(--mu); }
+        .cg-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid var(--line); background: #020617; }
+        .cg-switch button { border: 0; background: transparent; color: var(--mu); padding: 7px 14px; border-radius: 999px; font: 600 .8rem Poppins, sans-serif; cursor: pointer; min-height: 36px; }
+        .cg-switch button[aria-pressed="true"] { background: var(--or); color: #0b1120; }
+        .cg-edge { width: fit-content; margin: 0 auto; padding: 5px 12px; border-radius: 999px; font-size: .76rem; color: #e5e7eb; border: 1px solid var(--line2); background: #020617; }
+        .cg-wire { width: 2px; height: 26px; margin: 0 auto; background: repeating-linear-gradient(to bottom, var(--or) 0 5px, transparent 5px 10px); background-size: 2px 20px; animation: cgFlow 1.1s linear infinite; }
+        .cg-net { position: relative; padding: 26px 14px 14px; border: 1.5px dashed rgba(249, 115, 22, .55); border-radius: 16px; background-color: #020617; background-image: radial-gradient(rgba(148, 163, 184, .13) 1px, transparent 1px); background-size: 18px 18px; }
+        .cg-net-label { position: absolute; top: -11px; left: 14px; padding: 0 8px; background: var(--panel); color: var(--high); font: .74rem Consolas, monospace; }
+        .cg-tier { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        .cg-tier.out { margin-top: 14px; }
+        .cg-node { position: relative; padding: 10px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line2); font-size: .78rem; color: #cbd5e1; box-shadow: 0 12px 30px rgba(2, 6, 23, .8); animation: cgIn .5s cubic-bezier(.2, .9, .3, 1.2) both; animation-delay: var(--d, 0s); }
+        .cg-node b { display: block; color: #f9fafb; font-size: .9rem; }
+        .cg-node code { display: block; color: #94a3b8; font-size: .9em; margin-bottom: 4px; }
+        .cg-badge { position: absolute; top: -10px; right: -8px; padding: 1px 8px; border-radius: 999px; font-size: .7rem; font-weight: 700; }
+        .cg-map .when-sample { display: none; }
+        .cg-map[data-state="sample"] .when-sample { display: revert; }
+        .cg-map[data-state="sample"] .when-defaults { display: none; }
+        .cg-map[data-state="sample"] .cg-node.has-findings { border-color: rgba(251, 113, 133, .75); }
+        .cg-badge.when-defaults { background: rgba(74, 222, 128, .15); color: var(--ok); border: 1px solid rgba(74, 222, 128, .4); }
+        .cg-badge.when-sample { background: rgba(244, 63, 94, .18); color: var(--crit); border: 1px solid rgba(244, 63, 94, .45); }
+        .cg-map-foot { margin-top: 14px; font-size: .8rem; color: var(--mu); }
+        @keyframes cgFlow { to { background-position: 0 20px; } }
+        @keyframes cgIn { from { opacity: 0; transform: translateY(8px) scale(.96); } to { opacity: 1; transform: none; } }
+
+        /* module cards */
+        .cg-mods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+        .cg-mod { padding: 24px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); display: flex; flex-direction: column; transition: border-color .25s ease, transform .25s ease; }
+        .cg-mod:hover { border-color: rgba(249, 115, 22, .75); transform: translateY(-3px); }
+        .cg-mod-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 4px; }
+        .cg-ver { flex-shrink: 0; font: .74rem Consolas, monospace; color: var(--med); background: rgba(168, 85, 247, .12); border: 1px solid rgba(168, 85, 247, .3); padding: 2px 7px; border-radius: 6px; }
+        .cg-mod > code { display: block; margin-bottom: 14px; color: var(--high); font-size: .8rem; }
+        .cg-mod ul { list-style: none; display: grid; gap: 8px; }
+        .cg-mod li { display: flex; gap: 9px; color: #cbd5e1; font-size: .88rem; line-height: 1.5; }
+        .cg-mod li::before { content: '✓'; color: var(--ok); font-weight: 700; }
+
+        /* worked example */
+        .cg-split { display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); gap: 22px; align-items: start; }
+        .cg-split.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        .cg-hero > *, .cg-split > *, .cg-two > * { min-width: 0; }
+        .cg-panel { padding: 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); min-width: 0; }
+        .cg-panel h3 { margin-bottom: 12px; }
+        .cg-code { margin: 0; padding: 14px 0; border-radius: 12px; background: #020617; border: 1px solid var(--line); overflow-x: auto; font: .82rem/1.75 Consolas, 'JetBrains Mono', monospace; color: #cbd5e1; white-space: normal; }
+        .cg-code span { display: block; padding-inline: 16px; white-space: pre; }
+        .cg-code .bad { background: rgba(244, 63, 94, .1); box-shadow: inset 3px 0 0 var(--crit); }
+        .cg-code .bad::after { content: attr(data-why); color: var(--crit); padding-left: 14px; font-size: .9em; }
+        .cg-code .dim { color: #64748b; }
+        .cg-pols { display: grid; gap: 8px; }
+        .cg-pol { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 10px; background: #020617; border: 1px solid var(--line); font-size: .86rem; color: #e5e7eb; }
+        .cg-pol code { color: #fb923c; }
+        .cg-sev { font-size: .7rem; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+        .cg-sev.critical { background: rgba(244, 63, 94, .15); color: var(--crit); }
+        .cg-sev.high { background: rgba(249, 115, 22, .15); color: var(--high); }
+        .cg-sev.medium { background: rgba(168, 85, 247, .15); color: var(--med); }
+        .cg-sev.pass { background: rgba(74, 222, 128, .12); color: var(--ok); }
+        .cg-small { margin-top: 14px; font-size: .86rem; color: var(--mu) !important; }
+
+        /* steps (a real sequence) */
+        .cg-steps { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; margin-top: 30px; counter-reset: cgstep; }
+        .cg-steps li { counter-increment: cgstep; padding: 22px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+        .cg-steps li::before { content: counter(cgstep); display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 999px; font-weight: 700; color: #0b1120; background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%); }
+        .cg-steps p { font-size: .9rem; }
+
+        /* scan summary */
+        .cg-sevbar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; margin: 18px 0 10px; border: 1px solid var(--line); }
+        .cg-sevbar span { display: block; }
+        .cg-sevkey { display: flex; flex-wrap: wrap; gap: 18px; font-size: .84rem; color: #cbd5e1; margin-bottom: 26px; }
+        .cg-sevkey i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; }
+        .cg-page table.compare td { color: #cbd5e1; }
+        .cg-page table.compare td code { color: #fb923c; }
+        .cg-page table.compare td.fail { color: #fb7185; font-weight: 600; }
+        .cg-page table.compare caption { caption-side: bottom; padding: 12px 18px; text-align: left; font-size: .84rem; color: var(--mu); }
+
+        /* chips, file tree, limits */
+        .cg-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin-top: 18px; }
+        .cg-chips li { padding: 7px 12px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); font: .84rem Consolas, monospace; color: #e5e7eb; }
+        .cg-chips li.eu { border-color: rgba(168, 85, 247, .6); }
+        .cg-chips li.in { border-color: rgba(249, 115, 22, .7); }
+        .cg-chips small { font-family: Poppins, sans-serif; color: var(--mu); margin-left: 6px; }
+        .cg-tree { list-style: none; display: grid; gap: 2px; padding: 14px; border-radius: 12px; background: #020617; border: 1px solid var(--line); }
+        .cg-tree li { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 14px; padding: 7px 6px; border-bottom: 1px solid #111827; font-size: .86rem; color: #cbd5e1; }
+        .cg-tree li:last-child { border-bottom: 0; }
+        .cg-tree code { color: var(--high); }
+        .cg-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+        .cg-list { list-style: none; display: grid; gap: 10px; margin-top: 10px; }
+        .cg-list li { display: flex; gap: 10px; color: #cbd5e1; font-size: .92rem; }
+        .cg-list.yes li::before { content: '✓'; color: var(--ok); font-weight: 700; }
+        .cg-list.no li::before { content: '–'; color: var(--crit); font-weight: 700; }
+        .cg-page .faq-list details p { max-width: none; }
+
+        /* closing */
+        .cg-next { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 28px; }
+        .cg-next a { display: block; padding: 22px; border-radius: 18px; background: var(--panel); border: 1px solid var(--line); text-decoration: none; transition: border-color .25s ease; }
+        .cg-next a:hover { border-color: var(--or); }
+        .cg-next a:hover h3 { color: #ffae77; text-decoration: underline; text-underline-offset: .18em; }
+        .cg-next p { font-size: .9rem; }
+        .cg-cta { text-align: center; padding: 52px 28px; border-radius: 24px; border: 1px solid var(--line); background: radial-gradient(circle at 50% 0%, rgba(249, 115, 22, .2), transparent 60%), radial-gradient(circle at 80% 100%, rgba(168, 85, 247, .2), transparent 60%), var(--panel); }
+        .cg-cta h2, .cg-cta p { margin-inline: auto; }
+        .cg-cta .cg-actions { justify-content: center; }
+
+        @media (max-width: 1000px) {
+            .cg-hero, .cg-split, .cg-split.even { grid-template-columns: minmax(0, 1fr); }
+            .cg-mods, .cg-next { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            .cg-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+        @media (max-width: 640px) {
+            .cg-mods, .cg-next, .cg-steps, .cg-two, .cg-tier { grid-template-columns: minmax(0, 1fr); }
+            .cg-pol { grid-template-columns: 1fr auto; }
+            .cg-pol code { grid-column: 1 / -1; }
+            .cg-tree li { grid-template-columns: 1fr; gap: 2px; }
+            .cg-code .bad::after { display: block; padding-left: 0; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .cg-wire, .cg-node { animation: none; }
+            .cg-mod, .cg-next a { transition: none; }
+            .cg-mod:hover { transform: none; }
+        }
+    
+    </style>
+    <script defer src="/genantigravity/assets/config.js"></script>
+    <script defer src="/genantigravity/assets/home-demo.js"></script>
+</head>
+<body class="public-page open-ui">
+    <nav class="navbar" data-public-nav aria-label="Primary">
+        <a class="navbar-brand" href="/genantigravity/">GenAntiGravity</a>
+        <a href="/genantigravity/features.html">Features</a>
+        <a href="/genantigravity/aws-services.html">AWS</a>
+        <a href="/genantigravity/azure-services.html">Microsoft Azure</a>
+        <a href="/genantigravity/gcp-services.html">Google Cloud</a>
+        <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a>
+        <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a>
+        <a href="/genantigravity/security.html">Security</a>
+        <a href="/genantigravity/pricing">Pricing</a>
+        <a href="/genantigravity/about.html">About</a>
+        <a href="/genantigravity/blog.html">Blog</a>
+        <a href="/genantigravity/learning.html">Learning center</a>
+        <a href="/genantigravity/documentation.html">Documentation</a>
+        <a href="/genantigravity/login">Log in</a>
+    </nav>
+    <main id="main-content" class="cg-page">
+
+        <section class="cg-band cg-hero-band" aria-labelledby="page-heading">
+            <div class="cg cg-hero">
+                <div>
+                    <span class="section-eyebrow">Oracle Cloud (OCI) <span class="cap-status cap-status--preview">Preview</span></span>
+                    <h1 id="page-heading">Secure Oracle Cloud infrastructure, planned in one guided click</h1>
+                    <p class="cg-lede">Describe the workload and one click builds an OCI plan: a VCN with private subnets, OKE or Container Instances, OCI Database with PostgreSQL, OCI Cache and Object Storage. The same encryption, network and least-privilege checks used on AWS, Azure and Google Cloud run on every OCI plan.</p>
+                    <p>Plan, check and review OCI architectures with the same guided flow your team uses on every other cloud.</p>
+                    <div class="cg-actions">
+                        <a class="btn-primary" href="/genantigravity/#live-demo">Try the one-click plan</a>
+                        <a class="btn-secondary" href="/genantigravity/signup">Create a workspace</a>
+                    </div>
+                    <p class="cg-note">Plans, topology and policy checks work for OCI, and nothing changes in your tenancy until a teammate approves the plan.</p>
+                </div>
+
+                <figure class="cg-map" data-cg-map data-state="defaults" aria-labelledby="map-caption">
+                    <div class="cg-map-head">
+                        <p id="map-caption">Reference OCI plan in us-ashburn-1</p>
+                    </div>
+                    <div class="cg-edge">Ingress: private endpoints only</div>
+                    <div class="cg-wire" aria-hidden="true"></div>
+                    <div class="cg-net">
+                        <span class="cg-net-label">VCN, private subnets</span>
+                        <div class="cg-node" style="--d:.15s">
+                            <b>api-service</b><code>OCI Container Instances</code>
+                            <span>Private subnet, secrets from OCI Vault by reference</span>
+                        </div>
+                        <div class="cg-wire" aria-hidden="true"></div>
+                        <div class="cg-tier">
+                            <div class="cg-node" style="--d:.3s">
+                                <b>orders-db</b><code>OCI Database with PostgreSQL</code>
+                                <span>Private endpoint, encrypted, backups on</span>
+                            </div>
+                            <div class="cg-node" style="--d:.4s">
+                                <b>session-cache</b><code>OCI Cache</code>
+                                <span>Private endpoint, TLS in transit</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="cg-tier out">
+                        <div class="cg-node" style="--d:.5s">
+                            <b>customer-uploads</b><code>OCI Object Storage</code>
+                            <span>No public access, versioning, encryption</span>
+                        </div>
+                        <div class="cg-node" style="--d:.6s">
+                            <b>platform</b><code>OKE cluster</code>
+                            <span>Private API endpoint, private worker nodes</span>
+                        </div>
+                    </div>
+                    <p class="cg-map-foot">The settings a checked OCI plan asks for. The policy engine flags any resource that drifts from them.</p>
+                </figure>
+            </div>
+        </section>
+
+        <section class="cg-band" aria-labelledby="services-heading">
+            <div class="cg">
+                <div class="cg-intro">
+                    <h2 id="services-heading">OCI services you can plan</h2>
+                    <p>OCI plans use the same six building block types as the other providers. Each one appears in plans, the topology and policy checks today. Its deployable body is still being written.</p>
+                </div>
+                <div class="cg-mods">
+                    <article class="cg-mod">
+                        <div class="cg-mod-top"><h3>Virtual Cloud Network (VCN)</h3></div>
+                        <code>Networking</code>
+                        <ul>
+                            <li>Private subnets for data stores and workloads</li>
+                            <li>Checked by NET-001 and NET-003</li>
+                            <li>No public SSH or RDP ports (NET-002)</li>
+                        </ul>
+                    </article>
+                    <article class="cg-mod">
+                        <div class="cg-mod-top"><h3>Container Instances</h3></div>
+                        <code>Containers</code>
+                        <ul>
+                            <li>Runs inside the plan's VCN</li>
+                            <li>Secrets passed by reference (SEC-001)</li>
+                            <li>No wildcard IAM or static keys (IAM-001)</li>
+                        </ul>
+                    </article>
+                    <article class="cg-mod">
+                        <div class="cg-mod-top"><h3>OKE</h3></div>
+                        <code>Oracle Kubernetes Engine</code>
+                        <ul>
+                            <li>Kubernetes clusters in the plan topology</li>
+                            <li>Checked by K8S-001 and the network rules</li>
+                            <li>Private networking expected by default</li>
+                        </ul>
+                    </article>
+                    <article class="cg-mod">
+                        <div class="cg-mod-top"><h3>OCI Database with PostgreSQL</h3></div>
+                        <code>Managed database</code>
+                        <ul>
+                            <li>Encryption at rest and TLS (ENC-001, ENC-002)</li>
+                            <li>Backups kept at least 7 days (BKP-001)</li>
+                            <li>High availability and deletion protection in production</li>
+                        </ul>
+                    </article>
+                    <article class="cg-mod">
+                        <div class="cg-mod-top"><h3>OCI Cache</h3></div>
+                        <code>Managed Redis-compatible cache</code>
+                        <ul>
+                            <li>Private endpoint inside the VCN</li>
+                            <li>TLS in transit (ENC-002)</li>
+                            <li>High availability for production plans</li>
+                        </ul>
+                    </article>
+                    <article class="cg-mod">
+                        <div class="cg-mod-top"><h3>Object Storage</h3></div>
+                        <code>Object storage</code>
+                        <ul>
+                            <li>Public access blocked (STO-001)</li>
+                            <li>Versioning on (STO-002)</li>
+                            <li>Encryption and access logging</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="cg-band alt" aria-labelledby="capabilities-heading">
+            <div class="cg">
+                <div class="cg-intro">
+                    <h2 id="capabilities-heading">Infrastructure capabilities on OCI</h2>
+                    <p>Every capability is planned, policy-checked and approved through the same guided flow.</p>
+                </div>
+                <div class="fx-cards">
+<article class="fx-card"><h3>Guided one-click plan</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">One click builds an OCI plan, runs the policy checks with auto-fix and draws the topology</span></div></article>
+<article class="fx-card"><h3>Managed Kubernetes</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">OKE clusters</span></div></article>
+<article class="fx-card"><h3>Containers</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">OCI Container Instances</span></div></article>
+<article class="fx-card"><h3>Networking</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">VCN with private subnets</span></div></article>
+<article class="fx-card"><h3>Object storage</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">OCI Object Storage</span></div></article>
+<article class="fx-card"><h3>PostgreSQL database</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">OCI Database with PostgreSQL</span></div></article>
+<article class="fx-card"><h3>Redis cache</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">OCI Cache</span></div></article>
+<article class="fx-card"><h3>Policy checks</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">Encryption, TLS, private networking, IAM, secrets, logging, backups, HA and deletion protection</span></div></article>
+<article class="fx-card"><h3>Keyless connection setup</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">Dynamic group and policy details are saved; identity is not validated yet</span></div></article>
+<article class="fx-card"><h3>Workspace RBAC and audit log</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">Developer, tech lead, security auditor and admin roles; hash-chained audit log</span></div></article>
+<article class="fx-card"><h3>Deployable building blocks</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">Complete OCI block bodies ready to apply</span></div></article>
+<article class="fx-card"><h3>Applying changes to your tenancy</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">Live apply, live inventory and live drift detection</span></div></article>
+<article class="fx-card"><h3>Serverless functions</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">OCI Functions</span></div></article>
+<article class="fx-card"><h3>Virtual machines</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">OCI Compute instances</span></div></article>
+<article class="fx-card"><h3>Load balancers</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">OCI Load Balancer</span></div></article>
+<article class="fx-card"><h3>Other databases</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">MySQL HeatWave, Autonomous Database, NoSQL</span></div></article>
+<article class="fx-card"><h3>IAM building blocks</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">Dedicated IAM policy blocks</span></div></article>
+<article class="fx-card"><h3>Monitoring and alerting</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">OCI Monitoring with alarms</span></div></article>
+<article class="fx-card"><h3>Disaster-recovery orchestration</h3><div><span class="fx-k">What it covers on OCI</span><span class="fx-v">Cross-region failover</span></div></article>
+</div>
+<p class="cg-small">Workspace features such as RBAC and the audit log work the same for every provider.</p>
+            </div>
+        </section>
+
+        <section class="cg-band" aria-labelledby="security-heading">
+            <div class="cg">
+                <div class="cg-intro">
+                    <h2 id="security-heading">Security checks on every OCI plan</h2>
+                    <p>The policy engine applies the same rules to OCI that it applies to AWS, Azure and Google Cloud. Every finding is fixed in the plan before review.</p>
+                </div>
+                <div class="cg-split">
+                    <div class="cg-panel">
+                        <h3>Policy checks on OCI plans</h3>
+                        <div class="cg-pols">
+                            <div class="cg-pol"><code>ENC-001</code><span>Encryption at rest enabled</span></div>
+                            <div class="cg-pol"><code>ENC-002</code><span>TLS enforced in transit</span></div>
+                            <div class="cg-pol"><code>NET-001</code><span>Data stores stay private</span></div>
+                            <div class="cg-pol"><code>NET-002</code><span>No public SSH or RDP ports</span></div>
+                            <div class="cg-pol"><code>NET-003</code><span>Workloads run inside a VCN</span></div>
+                            <div class="cg-pol"><code>IAM-001</code><span>No wildcard IAM or static access keys</span></div>
+                            <div class="cg-pol"><code>SEC-001</code><span>Secrets passed by reference, never in plain text</span></div>
+                            <div class="cg-pol"><code>LOG-001</code><span>Audit and access logging enabled</span></div>
+                            <div class="cg-pol"><code>BKP-001</code><span>Backups kept at least 7 days; auto-fix sets 30 in production</span></div>
+                            <div class="cg-pol"><code>HA-001</code><span>High availability for production data stores</span></div>
+                            <div class="cg-pol"><code>DEL-001</code><span>Deletion protection in production</span></div>
+                        </div>
+                        <p class="cg-small">Also checked: STO-001 public access, STO-002 versioning, RES-001 data residency and K8S-001 for Kubernetes.</p>
+                    </div>
+                    <div class="cg-panel">
+                        <h3>OCI security practices the checks look for</h3>
+                        <ul class="cg-list yes">
+                            <li>Least-privilege access: workloads use dynamic groups and scoped policies, with no API signing keys stored in the plan</li>
+                            <li>Network security: private subnets in a VCN, private database and cache endpoints, no open admin ports</li>
+                            <li>Encryption: data encrypted at rest and TLS in transit for databases, caches and buckets</li>
+                            <li>Secrets: OCI Vault references instead of plain-text values</li>
+                            <li>Audit logging: access logs on storage and a tamper-evident workspace audit log</li>
+                            <li>Human approval: one approver, or two for a production destroy, and production needs someone other than the requester</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cg-band alt" aria-labelledby="compliance-heading">
+            <div class="cg">
+                <div class="cg-intro">
+                    <h2 id="compliance-heading">Compliance support for OCI workloads</h2>
+                    <p>Framework presets run the checks tagged with each framework and collect the results as evidence. On OCI they run against every plan. Presets help you gather evidence for your own audit. They do not certify your organization, and GenAntiGravity does not claim any certification itself.</p>
+                </div>
+                <div class="fx-cards">
+<article class="fx-card"><h3>SOC 2</h3><div><span class="fx-k">What the checks focus on</span><span class="fx-v">Encryption, access control, logging, backups, change approval</span></div></article>
+<article class="fx-card"><h3>ISO 27001</h3><div><span class="fx-k">What the checks focus on</span><span class="fx-v">Encryption, network segmentation, logging, deletion protection</span></div></article>
+<article class="fx-card"><h3>HIPAA</h3><div><span class="fx-k">What the checks focus on</span><span class="fx-v">Encryption at rest and in transit, audit logging, backups</span></div></article>
+<article class="fx-card"><h3>GDPR</h3><div><span class="fx-k">What the checks focus on</span><span class="fx-v">EU data residency, encryption, private data stores</span></div></article>
+<article class="fx-card"><h3>India DPDP</h3><div><span class="fx-k">What the checks focus on</span><span class="fx-v">Indian data residency, encryption, private data stores</span></div></article>
+</div>
+<p class="cg-small">Evidence packs export as PDF, CSV or JSON from a signed-in workspace.</p>
+                <div class="cg-split" style="margin-top:28px">
+                    <ol class="cg-steps flow-steps" style="grid-template-columns:1fr;margin-top:0">
+                        <li><h3>Select a residency preset</h3><p>With GDPR or India DPDP selected, RES-001 checks the region of every data store in the plan.</p></li>
+                        <li><h3>Apply the automatic fix</h3><p>A plan in us-ashburn-1 moves to eu-frankfurt-1 for GDPR or ap-mumbai-1 for India DPDP.</p></li>
+                        <li><h3>Recheck</h3><p>RES-001 passes. The other checks run unchanged, because region does not affect encryption or network placement.</p></li>
+                    </ol>
+                    <div class="cg-panel">
+                        <h3>Which region each preset requires</h3>
+                        <div class="cg-pols">
+                            <div class="cg-pol"><code>GDPR</code><span>An EU region; the fix uses eu-frankfurt-1</span><span class="cg-sev medium">EU</span></div>
+                            <div class="cg-pol"><code>DPDP</code><span>An Indian region; the fix uses ap-mumbai-1</span><span class="cg-sev high">India</span></div>
+                            <div class="cg-pol"><code>Both</code><span>DPDP wins: an Indian region is required</span><span class="cg-sev high">India</span></div>
+                            <div class="cg-pol"><code>Neither</code><span>RES-001 passes in any region</span><span class="cg-sev pass">Any</span></div>
+                        </div>
+                        <ul class="cg-chips" aria-label="OCI regions in the catalog">
+                            <li>us-ashburn-1 <small>default</small></li><li class="eu">eu-frankfurt-1 <small>GDPR default</small></li>
+                            <li class="in">ap-mumbai-1 <small>DPDP default</small></li><li class="in">ap-hyderabad-1 <small>India</small></li>
+                        </ul>
+                        <p class="cg-small">The check reads the region in the plan. It does not confirm where backups, replicas or logs are stored.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cg-band" aria-labelledby="deploy-heading">
+            <div class="cg">
+                <div class="cg-intro">
+                    <h2 id="deploy-heading">Deployment options for OCI</h2>
+                    <p>The same three onboarding modes apply to OCI. Use them to plan, review and hand off OCI changes with full evidence.</p>
+                </div>
+                <div class="fx-cards">
+<article class="fx-card"><h3>Export Code Only</h3><div><span class="fx-k">What happens</span><span class="fx-v">Download the infrastructure-as-code bundle. OCI building blocks are placeholders, so the bundle is a starting point, not ready to deploy.</span></div></article>
+<article class="fx-card"><h3>Read-Only Audit</h3><div><span class="fx-k">What happens</span><span class="fx-v">Save a dynamic group and policy connection and scan inventory you supply against the policy checks.</span></div></article>
+<article class="fx-card"><h3>Scoped Role Deployment</h3><div><span class="fx-k">What happens</span><span class="fx-v">Approved plans run as a recorded simulation in your workspace. No cloud resources change.</span></div></article>
+</div>
+<p class="cg-small">Verify each connection so the workspace knows the tenancy is ready for approved plans.</p>
+                <ol class="cg-steps flow-steps">
+                    <li><h3>Describe</h3><p>Say what you need, for example an OKE cluster with PostgreSQL and Object Storage in an Indian region.</p></li>
+                    <li><h3>One click to plan</h3><p>The workspace builds the OCI plan, runs the policy checks with auto-fix and draws the topology.</p></li>
+                    <li><h3>Review and approve</h3><p>A reviewer checks the plan and findings. Production needs an approver other than the requester.</p></li>
+                    <li><h3>Hand off</h3><p>Export the plan and evidence for your team, or run the guided runner to record the approved change.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <section class="cg-band alt" aria-labelledby="connect-heading">
+            <div class="cg">
+                <div class="cg-intro">
+                    <h2 id="connect-heading">Keyless OCI connection</h2>
+                    <p>The connection is designed around an OCI dynamic group and a scoped IAM policy, so no API signing keys are uploaded or stored. Today the workspace saves the details you enter without validating them against your tenancy.</p>
+                </div>
+                <div class="cg-split">
+                    <ol class="cg-steps flow-steps" style="grid-template-columns:1fr;margin-top:0">
+                        <li><h3>Create the dynamic group</h3><p>In your tenancy, create a dynamic group and a policy that grants only the read access you choose.</p></li>
+                        <li><h3>Enter the identifiers</h3><p>Add the group and policy details to the workspace. Values that look like keys or secrets are rejected.</p></li>
+                        <li><h3>Confirm the connection</h3><p>A manual step for now: the workspace stores the details and marks the tenancy ready, but does not yet test the role against the provider.</p></li>
+                    </ol>
+                    <div class="cg-panel">
+                        <h3>What the workspace stores</h3>
+                        <ul class="cg-list yes">
+                            <li>Provider: Oracle Cloud</li>
+                            <li>Mode: read-only or scoped deploy</li>
+                            <li>Dynamic group and policy references</li>
+                            <li>Status: verified once you confirm the connection</li>
+                        </ul>
+                        <ul class="cg-list no">
+                            <li>API signing keys, passwords or auth tokens</li>
+                        </ul>
+                        <p class="cg-small">In Export Code Only mode no connection is needed.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="cg-band" aria-labelledby="faq-heading">
+            <div class="cg">
+                <div class="cg-intro"><h2 id="faq-heading">Oracle Cloud questions</h2></div>
+                <div class="faq-list">
+                    <details>
+                        <summary>What can I do with OCI today?</summary>
+                        <p>You can build OCI plans in one click, see the topology, run every policy check and collect evidence. The OCI building blocks are placeholders, so OCI bundles are not ready to deploy and nothing changes in your tenancy.</p>
+                    </details>
+                    <details>
+                        <summary>Which OCI services are included?</summary>
+                        <p>VCN networking, Container Instances, OKE, OCI Database with PostgreSQL, OCI Cache and Object Storage, plus OCI Functions, Compute instances, load balancers, additional databases and monitoring.</p>
+                    </details>
+                    <details>
+                        <summary>Which OCI regions can I choose?</summary>
+                        <p>us-ashburn-1, eu-frankfurt-1, ap-mumbai-1 and ap-hyderabad-1. The residency fix uses eu-frankfurt-1 for GDPR and ap-mumbai-1 for India DPDP.</p>
+                    </details>
+                    <details>
+                        <summary>Does a passing scan mean an OCI workload is compliant?</summary>
+                        <p>No. The presets check technical settings in the plan or the records you supply. They are evidence for your own assessment, not a legal opinion or a certification.</p>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <section class="cg-band alt" aria-labelledby="next-heading">
+            <div class="cg">
+                <div class="cg-cta">
+                    <h2 id="next-heading">Plan your OCI architecture in one click</h2>
+                    <p>Create a workspace, choose Oracle Cloud and generate a policy-checked plan. Signup does not take a payment.</p>
+                    <div class="cg-actions"><a class="btn-primary" href="/genantigravity/signup">Create a workspace</a><a class="btn-secondary" href="/genantigravity/features.html">Explore features</a></div>
+                </div>
+                <nav class="cg-next" aria-label="Other cloud guides">
+                    <a href="/genantigravity/aws-services.html"><h3>AWS</h3><p>EKS, ECS on Fargate, RDS, ElastiCache and S3, available today.</p></a>
+                    <a href="/genantigravity/gcp-services.html"><h3>Google Cloud</h3><p>Private GKE, Cloud Run, Cloud SQL and Cloud Storage, available today.</p></a>
+                    <a href="/genantigravity/alibaba-services.html"><h3>Alibaba Cloud</h3><p>ACK, VPC and OSS.</p></a>
+                </nav>
+            </div>
+        </section>
+    </main>
+    <footer class="footer" data-public-footer>
+        <a href="/genantigravity/">GenAntiGravity</a> &middot; <a href="/genantigravity/features.html">Features</a> &middot; <a href="/genantigravity/aws-services.html">AWS</a> &middot; <a href="/genantigravity/azure-services.html">Microsoft Azure</a> &middot; <a href="/genantigravity/gcp-services.html">Google Cloud</a> &middot; <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a> &middot; <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a> &middot; <a href="/genantigravity/security.html">Security</a> &middot; <a href="/genantigravity/pricing">Pricing</a> &middot; <a href="/genantigravity/about.html">About</a> &middot; <a href="/genantigravity/blog.html">Blog</a> &middot; <a href="/genantigravity/learning.html">Learning center</a> &middot; <a href="/genantigravity/documentation.html">Documentation</a> &middot; <a href="/genantigravity/login">Log in</a>
+    </footer>
+</body>
+</html>

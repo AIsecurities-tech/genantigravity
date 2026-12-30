@@ -2,663 +2,747 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GenAntiGravity - Platform Features</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Features: secure one-click cloud infrastructure provisioning | GenAntiGravity</title>
+    <meta name="description" content="Provision secure, production-ready cloud infrastructure with one guided click: approved building blocks for Kubernetes, containers, networking, storage and databases, 15 policy checks with auto-fix, compliance presets, human approval and audit evidence.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="GenAntiGravity features: secure, guided one-click cloud provisioning">
+    <meta property="og:description" content="One guided click builds a policy-checked infrastructure plan for AWS, Microsoft Azure, Google Cloud, Oracle Cloud (OCI) and Alibaba Cloud. Your team approves before anything is deployed.">
+    <meta name="twitter:card" content="summary">
+    <link rel="stylesheet" href="/genantigravity/assets/neo.css">
+    <link rel="stylesheet" href="/genantigravity/assets/features-provision.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        /* Page-scoped styles for features.html. Shared nav, footer and buttons come from neo.css. */
+        .fx { --bg: #020617; --panel: #0b1120; --line: #1f2937; --orange: #f97316; --purple: #a855f7; --ok: #4ade80; --muted: #9ca3af; --soft: #cbd5f5; }
+        .fx main { overflow-wrap: anywhere; }
+        .fx-wrap { width: min(1180px, calc(100% - 40px)); margin-inline: auto; }
+        .fx-band { padding-block: clamp(56px, 8vw, 104px); border-top: 1px solid #0f172a; }
+        .fx-band.tint { background: radial-gradient(circle at 12% 0%, rgba(168, 85, 247, 0.13), transparent 55%), var(--bg); }
+        .fx-band.warm { background: radial-gradient(circle at 88% 0%, rgba(249, 115, 22, 0.12), transparent 55%), var(--bg); }
+        .fx-head { max-width: 70ch; margin-bottom: 40px; }
+        .fx-head h2 { color: #f9fafb; font-size: clamp(1.7rem, 3.2vw, 2.4rem); line-height: 1.2; letter-spacing: -0.02em; margin-bottom: 12px; }
+        .fx-head p { color: var(--muted); font-size: 1.02rem; }
+        .fx-head p + p { margin-top: 10px; }
+        .fx code { font-size: 0.88em; color: #fdba74; }
+        .fx a.fx-inline { color: #ffab72; text-decoration: underline; text-underline-offset: 0.18em; }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        html { scroll-behavior: smooth; }
+        /* hero */
+        .fx-hero { padding: clamp(48px, 7vw, 96px) 0 clamp(56px, 7vw, 96px);
+            background: radial-gradient(circle at 0% 0%, rgba(248, 250, 252, 0.12) 0%, transparent 50%),
+                        radial-gradient(circle at 85% 10%, rgba(244, 114, 182, 0.2) 0%, transparent 55%), var(--bg); }
+        .fx-hero .fx-wrap { display: grid; grid-template-columns: 1fr 1.05fr; gap: clamp(32px, 5vw, 64px); align-items: center; }
+        .fx-hero h1 { color: #f9fafb; font-size: clamp(2.2rem, 4.6vw, 3.4rem); line-height: 1.12; letter-spacing: -0.035em; margin-bottom: 20px; }
+        .fx-hero h1 .gradient-text { display: inline; }
+        .fx-hero .lede { color: var(--soft); font-size: 1.08rem; line-height: 1.8; max-width: 52ch; }
+        .fx-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 28px; }
+        .fx-actions a { text-decoration: none; }
+        .fx-hero-facts { list-style: none; display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 28px; color: var(--soft); font-size: 0.9rem; }
+        .fx-hero-facts strong { color: #f9fafb; font-weight: 600; }
 
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: #020617;
-            color: #e5e7eb;
-            line-height: 1.6;
-            overflow-x: hidden;
+        /* gate run panel (the page's one animated moment) */
+        .run { background: var(--panel); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 30px 80px rgba(15, 23, 42, 0.9), 0 0 0 1px rgba(168, 85, 247, 0.08); overflow: hidden; }
+        .run-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--line); background: #070d1b; }
+        .run-top h2 { font-size: 0.95rem; color: #f9fafb; font-weight: 600; }
+        .run-replay { font: inherit; font-size: 0.8rem; color: #f1f5f9; background: transparent; border: 1px solid #475569; border-radius: 999px; padding: 6px 14px; cursor: pointer; min-height: 32px; }
+        .run-replay:hover { border-color: var(--orange); color: #ffae77; }
+        .run-ask { margin: 18px 18px 6px; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); color: #e5e7eb; font-size: 0.92rem; }
+        .run-ask span { display: block; font-size: 0.75rem; color: var(--muted); margin-bottom: 2px; }
+        .run ol { list-style: none; padding: 10px 18px 6px; display: grid; gap: 8px; }
+        .run li { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: baseline; font-size: 0.86rem; color: #e5e7eb;
+            opacity: 0; transform: translateY(6px); animation: runIn 0.45s ease forwards; animation-delay: calc(var(--i) * 0.42s + 0.2s); }
+        .run li .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 10px rgba(74, 222, 128, 0.7); align-self: center; }
+        .run li.fix .dot { background: var(--orange); box-shadow: 0 0 10px rgba(249, 115, 22, 0.75); }
+        .run li.fix { padding-left: 22px; color: #fdba74; }
+        .run li .v { color: var(--muted); font-size: 0.82rem; text-align: right; }
+        .run li code { color: #d8b4fe; }
+        .run li.fix code { color: #fdba74; }
+        .run-out { margin: 10px 18px 18px; padding: 14px; border-radius: 12px; border: 1px solid rgba(74, 222, 128, 0.35); background: rgba(16, 185, 129, 0.06);
+            display: flex; flex-wrap: wrap; gap: 8px; align-items: center; opacity: 0; animation: runIn 0.5s ease forwards; animation-delay: 3.3s; }
+        .run-out b { color: var(--ok); font-weight: 600; font-size: 0.88rem; margin-right: 6px; }
+        .chip { font-family: Consolas, 'JetBrains Mono', monospace; font-size: 0.76rem; padding: 4px 9px; border-radius: 7px; background: rgba(168, 85, 247, 0.12); color: #e9d5ff; border: 1px solid rgba(168, 85, 247, 0.32); }
+        .run-note { padding: 0 18px 16px; color: var(--muted); font-size: 0.78rem; }
+        @keyframes runIn { to { opacity: 1; transform: none; } }
+
+        /* steps */
+        .steps { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; counter-reset: step; }
+        .steps li { position: relative; background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 24px 20px; }
+        .steps li::before { counter-increment: step; content: counter(step); display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; margin-bottom: 14px;
+            font-weight: 700; color: #0b1120; background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%); }
+        .steps li:not(:last-child)::after { content: ''; position: absolute; top: 42px; right: -19px; width: 20px; height: 2px; background: linear-gradient(90deg, #f97316, #a855f7); }
+        .steps h3 { color: #f9fafb; font-size: 1.05rem; margin-bottom: 8px; }
+        .steps p { color: var(--muted); font-size: 0.9rem; }
+
+        /* worked example */
+        .split { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 24px; align-items: start; }
+        .card { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: clamp(20px, 3vw, 28px); min-width: 0; }
+        .card h3 { color: #f9fafb; font-size: 1.12rem; margin-bottom: 6px; }
+        .card > p { color: var(--muted); font-size: 0.92rem; }
+        .tbl { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.88rem; }
+        .tbl th, .tbl td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        .tbl thead th { color: #f9fafb; font-weight: 600; font-size: 0.82rem; }
+        .tbl td { color: #cbd5e1; }
+        .tbl tr.changed td { background: rgba(249, 115, 22, 0.07); }
+        .tbl tr.changed td:last-child { color: #fdba74; }
+        .tbl .why { color: var(--muted); font-size: 0.8rem; }
+        .tbl-scroll { overflow-x: auto; }
+        .tree { list-style: none; margin-top: 14px; font-family: Consolas, 'JetBrains Mono', monospace; font-size: 0.82rem; color: #cbd5e1; display: grid; gap: 6px; }
+        .tree li span { color: var(--muted); font-family: 'Poppins', sans-serif; font-size: 0.78rem; display: block; margin-left: 18px; }
+        .tree .dir { color: #d8b4fe; }
+        .region-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 24px; }
+        .region-row .card h3 { font-size: 1rem; }
+        .region-row dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin-top: 12px; font-size: 0.88rem; }
+        .region-row dt { color: var(--muted); }
+        .region-row dd { color: #e5e7eb; font-family: Consolas, monospace; font-size: 0.92em; }
+
+        /* modules matrix */
+        .matrix { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 760px; }
+        .matrix th, .matrix td { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+        .matrix thead th { color: #f9fafb; background: #070d1b; font-weight: 600; }
+        .matrix tbody th { color: #f9fafb; font-weight: 600; width: 22%; }
+        .matrix tbody th small { display: block; color: var(--muted); font-weight: 400; font-size: 0.8rem; margin-top: 4px; }
+        .matrix td { color: #cbd5e1; font-size: 0.86rem; }
+        .matrix td.ver { font-family: 'Poppins', sans-serif; color: var(--muted); font-size: 0.8rem; }
+        .matrix td.ver b { display: block; color: #d8b4fe; font-weight: 600; font-family: Consolas, monospace; font-size: 0.92rem; }
+        .matrix-box { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow-x: auto; }
+
+        /* gates */
+        .gates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .gate-col { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 22px; border-top: 3px solid var(--c); }
+        .gate-col.critical { --c: #fb7185; }
+        .gate-col.high { --c: #fb923c; }
+        .gate-col.medium { --c: #c084fc; }
+        .gate-col h3 { color: #f9fafb; font-size: 1.05rem; display: flex; justify-content: space-between; align-items: baseline; }
+        .gate-col h3 span { color: var(--muted); font-weight: 400; font-size: 0.82rem; }
+        .gate-col > p { color: var(--muted); font-size: 0.85rem; margin: 4px 0 14px; }
+        .gate-col ul { list-style: none; display: grid; gap: 10px; }
+        .gate-col li { padding: 11px 12px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-size: 0.88rem; color: #e5e7eb; }
+        .gate-col li code { display: inline-block; min-width: 4.6em; color: var(--c); font-weight: 600; }
+        .gate-col li small { display: block; color: var(--muted); font-size: 0.78rem; margin-top: 2px; }
+
+        /* frameworks */
+        .fw-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+        .fw { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 20px 18px; display: flex; flex-direction: column; gap: 10px; }
+        .fw h3 { color: #f9fafb; font-size: 1rem; line-height: 1.3; }
+        .fw .count { color: var(--orange); font-weight: 700; font-size: 1.9rem; line-height: 1; }
+        .fw .count small { display: block; color: var(--muted); font-size: 0.75rem; font-weight: 500; margin-top: 4px; }
+        .fw p { color: var(--muted); font-size: 0.84rem; }
+        .fw ul { list-style: none; display: grid; gap: 4px; font-size: 0.8rem; color: #cbd5e1; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--line); }
+        .fx .public-note { margin-top: 24px; border-radius: 0 12px 12px 0; }
+
+        /* scan */
+        .sev { font-size: 0.72em; padding: 2px 8px; border-radius: 6px; font-weight: 600; white-space: nowrap; }
+        .sev.critical { background: rgba(244, 63, 94, 0.15); color: #fb7185; }
+        .sev.high { background: rgba(249, 115, 22, 0.15); color: #fdba74; }
+        .sev.medium { background: rgba(168, 85, 247, 0.15); color: #d8b4fe; }
+        .ids { display: flex; flex-wrap: wrap; gap: 5px; }
+        .scan-sum { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 16px; }
+        .scan-sum div { padding: 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+        .scan-sum b { display: block; color: #f9fafb; font-size: 1.6rem; line-height: 1.1; }
+        .scan-sum span { color: var(--muted); font-size: 0.8rem; }
+        .scan-sum .crit b { color: #fb7185; }
+        .scan-sum .hi b { color: #fdba74; }
+        .scan-sum .med b { color: #d8b4fe; }
+
+        /* drift */
+        .drift { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+        .diff { font-family: Consolas, 'JetBrains Mono', monospace; font-size: 0.82rem; margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+        .diff div { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--bg); color: #cbd5e1; }
+        .diff div:last-child { border-bottom: 0; }
+        .diff .h { color: var(--muted); font-family: 'Poppins', sans-serif; font-size: 0.78rem; background: #070d1b; }
+        .diff .bad { color: #fb7185; }
+        .choices { display: grid; gap: 14px; }
+        .choices .card h3 { display: flex; gap: 10px; align-items: center; }
+
+        /* modes table */
+        .modes { width: 100%; border-collapse: collapse; font-size: 0.9rem; min-width: 720px; }
+        .modes th, .modes td { padding: 14px 16px; border-bottom: 1px solid var(--line); text-align: center; }
+        .modes th:first-child, .modes td:first-child { text-align: left; }
+        .modes thead th { color: #f9fafb; background: #070d1b; }
+        .modes thead th small { display: block; color: var(--muted); font-weight: 400; font-size: 0.78rem; }
+        .modes td { color: #cbd5e1; }
+        .modes td:first-child { color: #e5e7eb; }
+
+        /* controls */
+        .ctrl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .ctrl .card ul { list-style: none; display: grid; gap: 8px; margin-top: 12px; }
+        .ctrl .card li { color: #cbd5e1; font-size: 0.88rem; padding-left: 18px; position: relative; }
+        .ctrl .card li::before { content: ''; position: absolute; left: 0; top: 0.62em; width: 7px; height: 7px; border-radius: 50%; background: var(--orange); }
+
+        /* evidence */
+        .formats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .formats .card .ext { display: inline-block; font-family: Consolas, monospace; font-weight: 700; color: #0b1120; background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%); padding: 4px 10px; border-radius: 8px; margin-bottom: 12px; font-size: 0.82rem; }
+
+        /* status */
+        .status { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+        .status .card ul { list-style: none; display: grid; gap: 10px; margin-top: 14px; }
+        .status .card li { color: #cbd5e1; font-size: 0.9rem; padding-left: 26px; position: relative; }
+        .status .yes-list li::before { content: '✓'; position: absolute; left: 0; color: var(--ok); font-weight: 700; }
+        .status .not-list li::before { content: '–'; position: absolute; left: 2px; color: #94a3b8; font-weight: 700; }
+        .status .not-list { border-color: #334155; }
+
+        .fx .faq-list a { color: #ffab72; text-decoration: underline; text-underline-offset: 0.18em; }
+        .fx-cta { text-align: center; padding: 56px 30px; border-radius: 24px; border: 1px solid var(--line);
+            background: radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.2), transparent 60%), radial-gradient(circle at 80% 100%, rgba(168, 85, 247, 0.2), transparent 60%), var(--panel); }
+        .fx-cta h2 { color: #f9fafb; font-size: clamp(1.6rem, 3vw, 2.2rem); margin-bottom: 12px; }
+        .fx-cta p { color: var(--soft); max-width: 60ch; margin: 0 auto; }
+        .fx-cta .fx-actions { justify-content: center; }
+
+        @media (max-width: 1100px) {
+            .steps { grid-template-columns: repeat(3, 1fr); }
+            .steps li::after { display: none; }
+            .fw-grid { grid-template-columns: repeat(3, 1fr); }
         }
-
-        /* Navigation (shared with home) */
-        .navbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px 40px;
-            background: rgba(15, 23, 42, 0.92);
-            -webkit-backdrop-filter: blur(14px);
-            backdrop-filter: blur(14px);
-            box-shadow: 0 2px 14px rgba(15, 23, 42, 0.6);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: #f9fafb;
-        }
-
-        .brand-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 800;
-            font-size: 1.2em;
-        }
-
-        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-        .brand-title { font-size: 1.2em; font-weight: 700; }
-        .brand-subtitle { font-size: 0.7em; color: #FF6B35; margin-top: 2px; font-weight: 600; }
-
-        .navbar-links {
-            display: flex;
-            gap: 30px;
-            list-style: none;
-        }
-
-        .navbar-link {
-            text-decoration: none;
-            color: #e5e7eb;
-            font-weight: 500;
-            transition: color 0.3s ease;
-            position: relative;
-        }
-
-        .navbar-link:hover { color: #FF6B35; }
-
-        .navbar-link::after {
-            content: '';
-            position: absolute;
-            bottom: -5px;
-            left: 0;
-            width: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #f97316, #f97316, #a855f7);
-            transition: width 0.3s ease;
-        }
-
-        .navbar-link:hover::after { width: 100%; }
-
-        .cta-button {
-            padding: 12px 24px;
-            background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%);
-            color: #0b1120;
-            border: none;
-            border-radius: 999px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            box-shadow: 0 12px 30px rgba(236, 72, 153, 0.55);
-        }
-
-        .cta-button:hover {
-            transform: translateY(-2px) scale(1.02);
-            box-shadow: 0 18px 40px rgba(236, 72, 153, 0.75);
-        }
-
-        /* Page shell */
-        .page-hero {
-            padding: 80px 40px 40px;
-            background:
-                radial-gradient(circle at 0% 0%, rgba(248, 250, 252, 0.14) 0%, transparent 55%),
-                radial-gradient(circle at 80% 0%, rgba(244, 114, 182, 0.22) 0%, transparent 55%),
-                #020617;
-        }
-
-        .page-hero-layout {
-            max-width: 1200px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: minmax(0, 3fr) minmax(0, 2.4fr);
-            gap: 60px;
-            align-items: center;
-        }
-
-        .page-hero-copy {}
-
-        .page-hero-visual {
-            justify-self: center;
-            background: radial-gradient(circle at top, rgba(15, 23, 42, 0.9), #020617 70%);
-            border-radius: 26px;
-            padding: 18px;
-            border: 1px solid #1f2937;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
-            max-width: 420px;
-        }
-
-        .feature-gif-frame {
-            position: relative;
-            border-radius: 22px;
-            overflow: hidden;
-            background: radial-gradient(circle at 0% 0%, rgba(249, 115, 22, 0.18), transparent 55%);
-        }
-
-        .feature-gif-frame::after {
-            content: '';
-            position: absolute;
-            inset: 0;
-            background: radial-gradient(circle at bottom right, rgba(37, 99, 235, 0.2), transparent 55%);
-            mix-blend-mode: screen;
-            pointer-events: none;
-        }
-
-        .feature-gif {
-            position: relative;
-            padding: 26px 22px 26px;
-        }
-
-        .feature-orbit {
-            position: relative;
-            width: 100%;
-            aspect-ratio: 4 / 3;
-            border-radius: 18px;
-            background: radial-gradient(circle at 10% 0%, rgba(249, 115, 22, 0.18), transparent 60%),
-                        radial-gradient(circle at 90% 100%, rgba(56, 189, 248, 0.16), transparent 60%),
-                        rgba(15, 23, 42, 0.98);
-            overflow: hidden;
-            border: 1px solid rgba(148, 163, 184, 0.22);
-            box-shadow: 0 18px 45px rgba(15, 23, 42, 1);
-        }
-
-        .orbit-center {
-            position: absolute;
-            inset: 50% auto auto 50%;
-            transform: translate(-50%, -50%);
-            width: 64px;
-            height: 64px;
-            border-radius: 24px;
-            background: radial-gradient(circle at 0% 0%, #f97316, #a855f7);
-            box-shadow: 0 0 40px rgba(249, 115, 22, 0.75);
-        }
-
-        .orbit-ring {
-            position: absolute;
-            inset: 50% auto auto 50%;
-            border-radius: 999px;
-            border: 1px dashed rgba(148, 163, 184, 0.4);
-            transform-origin: center;
-            animation: orbit-spin 16s linear infinite;
-        }
-
-        .orbit-ring-1 { width: 160px; height: 160px; margin: -80px 0 0 -80px; }
-        .orbit-ring-2 { width: 230px; height: 230px; margin: -115px 0 0 -115px; animation-duration: 22s; opacity: 0.8; }
-        .orbit-ring-3 { width: 300px; height: 300px; margin: -150px 0 0 -150px; animation-duration: 30s; opacity: 0.6; }
-
-        .orbit-node {
-            position: absolute;
-            width: 14px;
-            height: 14px;
-            border-radius: 999px;
-            background: #f97316;
-            box-shadow: 0 0 18px rgba(249, 115, 22, 0.9);
-        }
-
-        .orbit-node-1 { top: 8%; left: 62%; }
-        .orbit-node-2 { top: 60%; left: 8%; background: #38bdf8; box-shadow: 0 0 18px rgba(56, 189, 248, 0.9); }
-        .orbit-node-3 { top: 82%; left: 76%; background: #a855f7; box-shadow: 0 0 18px rgba(168, 85, 247, 0.9); }
-
-        .orbit-label {
-            position: absolute;
-            padding: 4px 10px;
-            border-radius: 999px;
-            background: rgba(15, 23, 42, 0.96);
-            border: 1px solid rgba(148, 163, 184, 0.35);
-            font-size: 0.7em;
-            color: #e5e7eb;
-            white-space: nowrap;
-        }
-
-        .orbit-label-plan { top: 16%; left: 15%; }
-        .orbit-label-deploy { top: 18%; right: 10%; }
-        .orbit-label-observe { bottom: 16%; left: 18%; }
-        .orbit-label-improve { bottom: 14%; right: 12%; }
-
-        .orbit-trace {
-            position: absolute;
-            inset: 18% 18% 40% 18%;
-            border-radius: 14px;
-            border: 1px solid rgba(55, 65, 81, 0.8);
-            background: linear-gradient(135deg, rgba(15, 23, 42, 0.8), rgba(17, 24, 39, 0.95));
-            overflow: hidden;
-        }
-
-        .trace-line {
-            position: absolute;
-            height: 3px;
-            background: linear-gradient(90deg, transparent, #f97316, transparent);
-            opacity: 0.7;
-            animation: trace-sweep 4s linear infinite;
-        }
-
-        .trace-line-1 { top: 25%; animation-delay: 0s; }
-        .trace-line-2 { top: 50%; animation-delay: 0.4s; }
-        .trace-line-3 { top: 75%; animation-delay: 0.8s; }
-
-        @keyframes orbit-spin {
-            from { transform: translate(-50%, -50%) rotate(0deg); }
-            to { transform: translate(-50%, -50%) rotate(360deg); }
-        }
-
-        @keyframes trace-sweep {
-            from { left: -40%; width: 10%; }
-            50% { left: 20%; width: 60%; }
-            to { left: 110%; width: 10%; }
-        }
-
-        .feature-gif-caption {
-            margin-top: 14px;
-            font-size: 0.85em;
-            color: #9ca3af;
-            text-align: center;
-        }
-
-        .page-eyebrow {
-            font-size: 0.85em;
-            letter-spacing: 0.16em;
-            text-transform: uppercase;
-            color: #a5b4fc;
-            margin-bottom: 12px;
-        }
-
-        .page-title {
-            font-size: 2.8em;
-            font-weight: 700;
-            color: #f9fafb;
-            margin-bottom: 16px;
-            max-width: 720px;
-        }
-
-        .page-title span {
-            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .page-subtitle {
-            font-size: 1.05em;
-            color: #cbd5f5;
-            max-width: 640px;
-        }
-
-        .hero-meta {
-            display: flex;
-            gap: 20px;
-            margin-top: 24px;
-            flex-wrap: wrap;
-            color: #9ca3af;
-            font-size: 0.95em;
-        }
-
-        .hero-meta span {
-            padding: 6px 14px;
-            border-radius: 999px;
-            border: 1px solid #1f2937;
-            background: rgba(15, 23, 42, 0.9);
-        }
-
-        .content-section {
-            padding: 40px 40px 70px;
-        }
-
-        .section-title {
-            text-align: center;
-            margin-bottom: 50px;
-        }
-
-        .section-title h2 {
-            font-size: 2.1em;
-            color: #f9fafb;
-            margin-bottom: 12px;
-        }
-
-        .section-title p {
-            font-size: 1.02em;
-            color: #9ca3af;
-            max-width: 640px;
-            margin: 0 auto;
-        }
-
-        .features-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 30px;
-            max-width: 1200px;
-            margin: 0 auto 60px;
-        }
-
-        .feature-card {
-            background: #020617;
-            border: 1px solid #1f2937;
-            border-radius: 16px;
-            padding: 32px 26px;
-            transition: all 0.28s ease;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .feature-card::before {
-            content: '';
-            position: absolute;
-            inset: -40%;
-            background: radial-gradient(circle at 0% 0%, rgba(249, 115, 22, 0.2), transparent 55%);
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        .feature-card:hover {
-            border-color: rgba(249, 115, 22, 0.9);
-            transform: translateY(-6px);
-            box-shadow: 0 30px 80px rgba(15, 23, 42, 1);
-        }
-
-        .feature-card:hover::before { opacity: 1; }
-
-        .feature-icon {
-            width: 52px;
-            height: 52px;
-            border-radius: 14px;
-            background: radial-gradient(circle at 0% 0%, rgba(249, 115, 22, 0.3), rgba(168, 85, 247, 0.18));
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-bottom: 18px;
-            font-size: 1.8em;
-        }
-
-        .feature-title {
-            font-size: 1.2em;
-            font-weight: 600;
-            color: #f9fafb;
-            margin-bottom: 8px;
-        }
-
-        .feature-tagline {
-            font-size: 0.9em;
-            text-transform: uppercase;
-            letter-spacing: 0.14em;
-            color: #f97316;
-            margin-bottom: 10px;
-        }
-
-        .feature-body { color: #9ca3af; font-size: 0.95em; }
-
-        .feature-meta {
-            margin-top: 16px;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 8px;
-            font-size: 0.8em;
-        }
-
-        .feature-pill {
-            padding: 4px 10px;
-            border-radius: 999px;
-            border: 1px solid #1f2937;
-            background: rgba(15, 23, 42, 0.92);
-            color: #9ca3af;
-        }
-
-        .how-it-works {
-            max-width: 1100px;
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 2fr 3fr;
-            gap: 40px;
-            align-items: center;
-        }
-
-        .how-copy h3 { font-size: 1.6em; margin-bottom: 10px; color: #f9fafb; }
-        .how-copy p { color: #9ca3af; margin-bottom: 12px; }
-
-        .steps {
-            display: flex;
-            flex-direction: column;
-            gap: 14px;
-        }
-
-        .step {
-            display: flex;
-            gap: 12px;
-            align-items: flex-start;
-        }
-
-        .step-number {
-            width: 26px;
-            height: 26px;
-            border-radius: 999px;
-            background: radial-gradient(circle at 0% 0%, #f97316, #a855f7);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.85em;
-            font-weight: 700;
-            color: #0b1120;
-            box-shadow: 0 10px 25px rgba(236, 72, 153, 0.7);
-            flex-shrink: 0;
-        }
-
-        .step-content h4 { font-size: 1em; color: #e5e7eb; margin-bottom: 4px; }
-        .step-content p { font-size: 0.9em; color: #9ca3af; }
-
-        .bottom-cta {
-            margin-top: 40px;
-            display: flex;
-            gap: 16px;
-            flex-wrap: wrap;
-            align-items: center;
-        }
-
-        .subtle-link {
-            font-size: 0.9em;
-            color: #9ca3af;
-            text-decoration: none;
-        }
-
-        .subtle-link span { color: #f97316; }
-
-        /* Responsive */
+        .fx-hero .fx-wrap > *, .split > *, .drift > *, .status > *, .gates > *, .ctrl > *, .formats > *, .region-row > *, .steps > *, .fw-grid > * { min-width: 0; }
         @media (max-width: 900px) {
-            .features-grid { grid-template-columns: repeat(2, 1fr); }
-            .page-hero { padding-inline: 24px; }
-            .page-hero-layout { grid-template-columns: 1fr; gap: 40px; }
-            .page-hero-visual { max-width: 100%; }
-            .content-section { padding-inline: 24px; }
+            .fx-hero .fx-wrap, .split, .drift, .status { grid-template-columns: minmax(0, 1fr); }
+            .gates, .ctrl, .formats, .region-row { grid-template-columns: minmax(0, 1fr); }
+            .steps, .fw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
-
-        @media (max-width: 640px) {
-            .navbar { flex-wrap: wrap; padding-inline: 20px; gap: 12px; }
-            .navbar-links { flex-wrap: wrap; justify-content: center; gap: 14px; font-size: 0.9em; }
-            .features-grid { grid-template-columns: 1fr; }
-            .how-it-works { grid-template-columns: 1fr; }
-            .cta-button { padding: 10px 18px; font-size: 0.9em; }
+        @media (max-width: 560px) {
+            .steps, .fw-grid { grid-template-columns: minmax(0, 1fr); }
+            .run li { grid-template-columns: 18px 1fr; }
+            .run li .v { grid-column: 2; text-align: left; }
+            .diff div { grid-template-columns: 1fr 1fr 1fr; font-size: 0.76rem; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .run li, .run-out { animation: none; opacity: 1; transform: none; }
+            .run-replay { display: none; }
         }
     </style>
+    <script defer src="/genantigravity/assets/config.js"></script>
+    <script defer src="/genantigravity/assets/home-demo.js"></script>
 </head>
-<body>
-    <nav class="navbar">
-        <a href="/genantigravity/" class="navbar-brand">
-            <div class="brand-icon">G</div>
-            <div class="brand-text">
-                <div class="brand-title">GenAntiGravity</div>
-                <div class="brand-subtitle">AI-Powered DevOps</div>
-            </div>
-        </a>
-        <ul class="navbar-links">
-            <li><a href="/genantigravity/" class="navbar-link">Home</a></li>
-            <li><a href="/genantigravity/features.html" class="navbar-link">Features</a></li>
-            <li><a href="/genantigravity/pricing" class="navbar-link">Pricing</a></li>
-            <li><a href="/genantigravity/aws-services.html" class="navbar-link">AWS</a></li>
-            <li><a href="/genantigravity/gcp-services.html" class="navbar-link">GCP</a></li>
-            <li><a href="/genantigravity/azure-services.html" class="navbar-link">Azure</a></li>
-            <li><a href="/genantigravity/security.html" class="navbar-link">Security</a></li>
-            <li><a href="/genantigravity/blog.html" class="navbar-link">Blog</a></li>
-            <li><a href="/genantigravity/learning.html" class="navbar-link">Learning</a></li>
-            <li><a href="/genantigravity/about.html" class="navbar-link">About</a></li>
-        </ul>
-        <a href="/genantigravity/login" class="cta-button">Login</a>
+<body class="public-page fx open-ui">
+    <nav class="navbar" data-public-nav aria-label="Primary">
+        <a class="navbar-brand" href="/genantigravity/">GenAntiGravity</a>
+        <a href="/genantigravity/features.html">Features</a>
+        <a href="/genantigravity/aws-services.html">AWS</a>
+        <a href="/genantigravity/azure-services.html">Microsoft Azure</a>
+        <a href="/genantigravity/gcp-services.html">Google Cloud</a>
+        <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a>
+        <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a>
+        <a href="/genantigravity/security.html">Security</a>
+        <a href="/genantigravity/pricing">Pricing</a>
+        <a href="/genantigravity/about.html">About</a>
+        <a href="/genantigravity/blog.html">Blog</a>
+        <a href="/genantigravity/learning.html">Learning center</a>
+        <a href="/genantigravity/documentation.html">Documentation</a>
+        <a href="/genantigravity/login">Log in</a>
     </nav>
+    <main id="main-content">
 
-    <section class="page-hero">
-        <div class="page-hero-layout">
-            <div class="page-hero-copy">
-                <div class="page-eyebrow">Platform capabilities</div>
-                <h1 class="page-title">All the features you need to <span>ship safer, faster</span>.</h1>
-                <p class="page-subtitle">GenAntiGravity combines AI-generated blueprints, multi-cloud orchestration, and built-in guardrails so your team can focus on outcomes, not YAML.</p>
-                <div class="hero-meta">
-                    <span>Multi-cloud (AWS, GCP, Azure)</span>
-                    <span>AI-generated infrastructure plans</span>
-                    <span>Security &amp; compliance guardrails</span>
+        <!-- Hero -->
+        <section class="fx-hero" aria-labelledby="page-heading">
+            <div class="fx-wrap">
+                <div>
+                    <h1 id="page-heading">Secure, production-ready cloud infrastructure in one guided click</h1>
+                    <p class="lede">You don't need to work through complex infrastructure setup. Describe your app, and one click builds a plan from approved building blocks for AWS, Microsoft Azure or Google Cloud. The policy engine checks encryption, least-privilege IAM and network security, fixes the settings it can and shows the topology. Your team reviews and approves the plan before anything is deployed.</p>
+                    <div class="fx-actions">
+                        <a href="/genantigravity/#live-demo" class="btn-primary">Try the one-click plan</a>
+                        <a href="#provisioning" class="btn-secondary">See what you can provision</a>
+                    </div>
+                    <ul class="fx-hero-facts">
+                        <li><strong>5</strong> major cloud providers</li>
+                        <li><strong>15</strong> policy gates</li>
+                        <li><strong>5</strong> compliance presets</li>
+                        <li><strong>1</strong> human approval before deploy</li>
+                    </ul>
+                </div>
+
+                <figure class="run" aria-labelledby="run-heading">
+                    <div class="run-top">
+                        <h2 id="run-heading">One click, one request</h2>
+                        <button type="button" class="run-replay" hidden>Replay run</button>
+                    </div>
+                    <p class="run-ask"><span>Request</span>Python API with Postgres on AWS for prod, SOC 2</p>
+                    <ol>
+                        <li style="--i:0"><span class="dot" aria-hidden="true"></span><span>Approved building blocks</span><span class="v">6 for AWS</span></li>
+                        <li style="--i:1"><span class="dot" aria-hidden="true"></span><span>Plan validated</span><span class="v">valid, 0 errors</span></li>
+                        <li style="--i:2"><span class="dot" aria-hidden="true"></span><span>Policy checks</span><span class="v">15 of 17 passed</span></li>
+                        <li class="fix" style="--i:3"><span class="dot" aria-hidden="true"></span><span>Fix <code>HA-001</code> on app-postgres: <code>multi_az = true</code></span><span class="v">auto-fix</span></li>
+                        <li class="fix" style="--i:4"><span class="dot" aria-hidden="true"></span><span>Fix <code>DEL-001</code> on app-postgres: <code>deletion_protection = true</code></span><span class="v">auto-fix</span></li>
+                        <li style="--i:5"><span class="dot" aria-hidden="true"></span><span>Re-check the policy gate</span><span class="v">17 of 17 passed</span></li>
+                        <li style="--i:6"><span class="dot" aria-hidden="true"></span><span>Topology drawn</span><span class="v">4 nodes, 3 edges</span></li>
+                    </ol>
+                    <div class="run-out"><b>Plan ready for approval in us-east-1</b><span class="chip">Network 1.1.0</span><span class="chip">Containers 1.2.0</span><span class="chip">PostgreSQL 1.1.0</span></div>
+                    <figcaption class="run-note">Output of the current one-click plan for this exact request. It runs on the workspace catalog and does not contact a cloud account.</figcaption>
+                </figure>
+            </div>
+        </section>
+
+        <!-- Cloud infrastructure provisioning -->
+        <section class="fx-band warm pv" id="provisioning" aria-labelledby="pv-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="pv-heading">Cloud infrastructure provisioning</h2>
+                    <p>Plan cloud infrastructure without hand-building networks, clusters, databases and access rules. One guided click turns your request into a policy-checked plan using approved building blocks. Your team reviews the plan before an approved run is simulated.</p>
+                </header>
+
+                <div class="pv-flow">
+                    <h3 id="pv-flow-heading">What one click does</h3>
+                    <ol class="pv-rail flow-steps">
+                        <li><span class="pv-rail-name">You describe the app and click once</span><span class="pv-rail-text">Name the cloud, environment and compliance frameworks, or upload a project file.</span></li>
+                        <li><span class="pv-rail-name">A plan is built and checked</span><span class="pv-rail-text">Approved building blocks are assembled, 15 policy gates run, failing settings are fixed and the topology is drawn.</span></li>
+                        <li><span class="pv-rail-name">Your team approves</span><span class="pv-rail-text">The plan waits for approval. In production the requester cannot approve their own change.</span></li>
+                        <li><span class="pv-rail-name">The approved plan is simulated</span><span class="pv-rail-text">The simulated run and its results are recorded in the workspace.</span></li>
+                    </ol>
+                </div>
+
+                <ul class="pv-clouds" aria-label="Supported cloud providers">
+                    <li><a href="/genantigravity/aws-services.html">AWS</a></li>
+                    <li><a href="/genantigravity/azure-services.html">Microsoft Azure</a></li>
+                    <li><a href="/genantigravity/gcp-services.html">Google Cloud</a></li>
+                    <li><a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a></li>
+                    <li><a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a></li>
+                </ul>
+
+                <div class="pv-groups">
+                    <section class="pv-group" aria-labelledby="pv-oneclick">
+                        <h3 id="pv-oneclick">Guided infrastructure planning</h3>
+                        <ul class="pv-items">
+                            <li><span class="pv-item">Guided one-click plan<small>Builds a validated plan, runs the policy checks with auto-fix and draws the topology.</small></span></li>
+                            <li><span class="pv-item">Approval gate before any change<small>One approver, or two different approvers to destroy a production environment.</small></span></li>
+                            <li><span class="pv-item">Running an approved simulation<small>The run and its results are recorded in the workspace.</small></span></li>
+                            <li><span class="pv-item">Export for your own deployment process<small>The workspace does not apply changes to your cloud account.</small></span></li>
+                        </ul>
+                    </section>
+
+                    <section class="pv-group" aria-labelledby="pv-k8s">
+                        <h3 id="pv-k8s">Managed Kubernetes</h3>
+                        <ul class="pv-items">
+                            <li><span class="pv-item">Amazon EKS<small>Private API endpoint, secrets encryption.</small></span></li>
+                            <li><span class="pv-item">Google Kubernetes Engine (GKE)<small>Private cluster.</small></span></li>
+                            <li><span class="pv-item">Azure Kubernetes Service (AKS)</span></li>
+                            <li><span class="pv-item">Oracle Container Engine for Kubernetes (OKE)</span></li>
+                            <li><span class="pv-item">Alibaba Cloud Container Service for Kubernetes (ACK)</span></li>
+                        </ul>
+                    </section>
+
+                    <section class="pv-group" aria-labelledby="pv-containers">
+                        <h3 id="pv-containers">ECS, serverless and container infrastructure</h3>
+                        <ul class="pv-items">
+                            <li><span class="pv-item">Amazon ECS on AWS Fargate<small>Serverless containers with a read-only root filesystem.</small></span></li>
+                            <li><span class="pv-item">Google Cloud Run<small>Serverless containers.</small></span></li>
+                            <li><span class="pv-item">Azure Container Apps<small>Serverless containers.</small></span></li>
+                            <li><span class="pv-item">OCI Container Instances</span></li>
+                            <li><span class="pv-item">Serverless functions<small>AWS Lambda, Azure Functions, Google Cloud Functions, OCI Functions, Alibaba Function Compute.</small></span></li>
+                        </ul>
+                    </section>
+
+                    <section class="pv-group" aria-labelledby="pv-core">
+                        <h3 id="pv-core">Compute, networking, storage, databases and load balancers</h3>
+                        <ul class="pv-items">
+                            <li><span class="pv-item">Container and Kubernetes compute</span></li>
+                            <li><span class="pv-item">Virtual machines</span></li>
+                            <li><span class="pv-item">Private networking<small>Amazon VPC with flow logs, Azure Virtual Network, Google VPC network.</small></span></li>
+                            <li><span class="pv-item">Object storage<small>Amazon S3, Azure Storage account, Google Cloud Storage, with public access blocked and versioning on.</small></span></li>
+                            <li><span class="pv-item">PostgreSQL and Redis<small>Amazon RDS and ElastiCache, Azure Database for PostgreSQL and Azure Cache for Redis, Cloud SQL and Memorystore.</small></span></li>
+                            <li><span class="pv-item">Other databases<small>MySQL, SQL Server and NoSQL.</small></span></li>
+                            <li><span class="pv-item">Load balancers</span></li>
+                        </ul>
+                    </section>
+
+                    <section class="pv-group" aria-labelledby="pv-access">
+                        <h3 id="pv-access">VPC/VNet, IAM, RBAC and access management</h3>
+                        <ul class="pv-items">
+                            <li><span class="pv-item">Workloads inside a VPC or VNet<small>Private subnets; data stores are never public (NET-001, NET-003).</small></span></li>
+                            <li><span class="pv-item">Least-privilege IAM checks<small>No wildcard permissions and no static access keys (IAM-001).</small></span></li>
+                            <li><span class="pv-item">Workspace role-based access<small>Developer, tech lead, security auditor and administrator roles, with MFA for approvers.</small></span></li>
+                            <li><span class="pv-item">Keyless cloud connections<small>AWS role with an external ID, Azure managed identity, Google Workload Identity Federation.</small></span></li>
+                            <li><span class="pv-item">Dedicated IAM role and policy building blocks</span></li>
+                        </ul>
+                    </section>
+
+                    <section class="pv-group" aria-labelledby="pv-security">
+                        <h3 id="pv-security">Automated security configuration and compliance controls</h3>
+                        <ul class="pv-items">
+                            <li><span class="pv-item">Encryption at rest and TLS in transit on by default<small>ENC-001 and ENC-002.</small></span></li>
+                            <li><span class="pv-item">No public admin ports<small>SSH and RDP closed to the internet (NET-002).</small></span></li>
+                            <li><span class="pv-item">Secrets as references, never values<small>SEC-001.</small></span></li>
+                            <li><span class="pv-item">Policy enforcement with auto-fix<small>A plan that fails a gate cannot be exported or sent for approval.</small></span></li>
+                            <li><span class="pv-item">Compliance presets<small>SOC 2, ISO 27001, HIPAA, GDPR and India DPDP, for evidence collection. They are not certifications.</small></span></li>
+                            <li><span class="pv-item">Data residency for GDPR and DPDP<small>RES-001 keeps personal-data stores in EU or Indian regions.</small></span></li>
+                        </ul>
+                    </section>
+
+                    <section class="pv-group" aria-labelledby="pv-ops">
+                        <h3 id="pv-ops">Monitoring, logging, backup and disaster recovery</h3>
+                        <ul class="pv-items">
+                            <li><span class="pv-item">Logging on every building block<small>Audit or access logging checked by LOG-001.</small></span></li>
+                            <li><span class="pv-item">Hash-chained workspace audit log</span></li>
+                            <li><span class="pv-item">Backups and versioning<small>PostgreSQL backups kept at least 7 days (30 in production when fixed); object versioning on.</small></span></li>
+                            <li><span class="pv-item">High availability for production data stores<small>Multi-zone PostgreSQL and Redis (HA-001).</small></span></li>
+                            <li><span class="pv-item">Monitoring and alerting stack</span></li>
+                            <li><span class="pv-item">Disaster-recovery orchestration and cross-region failover</span></li>
+                        </ul>
+                    </section>
+
+                    <section class="pv-group" aria-labelledby="pv-scale">
+                        <h3 id="pv-scale">Scalable, production-ready infrastructure</h3>
+                        <ul class="pv-items">
+                            <li><span class="pv-item">Production defaults<small>High availability, deletion protection (DEL-001) and private endpoints for production plans.</small></span></li>
+                            <li><span class="pv-item">Versioned building blocks<small>Every plan records the version it used, and newer versions show as upgrades.</small></span></li>
+                            <li><span class="pv-item">Infrastructure-as-code bundle export<small>A starting point for your own pipeline. Review and validate it before use.</small></span></li>
+                            <li><span class="pv-item">Live inventory collection, live drift detection and live apply</span></li>
+                        </ul>
+                    </section>
+                </div>
+                <p class="public-note">Oracle Cloud (OCI) and Alibaba Cloud plans use the same guided flow and policy checks. See the <a class="fx-inline" href="/genantigravity/security.html">security page</a> for how each check works.</p>
+            </div>
+        </section>
+
+        <!-- Workflow -->
+        <section class="fx-band" aria-labelledby="flow-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="flow-heading">How a request becomes a proposal</h2>
+                    <p>Every proposal goes through the same five steps in the signed-in architect. The architect asks for anything it still needs before it builds a plan: the cloud, the environment (dev, staging or prod), the app stack and the compliance frameworks, or "none".</p>
+                </header>
+                <ol class="steps flow-steps">
+                    <li><h3>Describe the workload</h3><p>Type a request in plain language or upload a <code>package.json</code>, <code>Dockerfile</code>, <code>docker-compose.yml</code> or <code>requirements.txt</code>. The architect detects components such as an API, PostgreSQL, Redis, object storage or Kubernetes.</p></li>
+                    <li><h3>Select approved building blocks</h3><p>Only approved building blocks for the chosen cloud are used, at their latest published version. Each one starts from hardened defaults: private subnets, encryption, TLS, logging and secret references.</p></li>
+                    <li><h3>Validate the spec</h3><p>The spec is checked for a supported region, a known building block and a published version. Invalid specs cannot be exported or proposed.</p></li>
+                    <li><h3>Run the policy gate</h3><p>The policies that apply to each resource and framework are evaluated. Failing settings are fixed automatically, for up to three rounds, and the gate runs again.</p></li>
+                    <li><h3>Review and hand off</h3><p>Inspect the topology and the list of building blocks. Then export the infrastructure-as-code bundle, or create a proposal that waits for human approval.</p></li>
+                </ol>
+            </div>
+        </section>
+
+        <!-- Worked example -->
+        <section class="fx-band tint" aria-labelledby="example-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="example-heading">Worked example: what the gate changed</h2>
+                    <p>Take the request from the top of this page. The PostgreSQL building block already ships with encryption, TLS, a private subnet and seven days of backups. Production with SOC 2 also asks for high availability and deletion protection, so the gate turned those two settings on before the proposal was shown.</p>
+                </header>
+                <div class="split">
+                    <article class="card">
+                        <h3>Settings for <code>app-postgres</code> (Amazon RDS for PostgreSQL, building block 1.1.0)</h3>
+                        <p>Highlighted rows were changed by the auto-fix. The rest are building-block defaults.</p>
+                        <div class="fx-cards"><article class="fx-card changed"><h4><code>multi_az</code></h4><p class="why">HA-001: production data stores are highly available</p><p><span class="fx-k">Default</span> <span class="fx-v">false</span></p><p><span class="fx-k">In the proposal</span> <span class="fx-v">true</span></p></article><article class="fx-card changed"><h4><code>deletion_protection</code></h4><p class="why">DEL-001: production deletion protection</p><p><span class="fx-k">Default</span> <span class="fx-v">false</span></p><p><span class="fx-k">In the proposal</span> <span class="fx-v">true</span></p></article><article class="fx-card"><h4><code>encryption_at_rest</code></h4><p><span class="fx-k">Default</span> <span class="fx-v">true</span></p><p><span class="fx-k">In the proposal</span> <span class="fx-v">true</span></p></article><article class="fx-card"><h4><code>tls</code></h4><p><span class="fx-k">Default</span> <span class="fx-v">true</span></p><p><span class="fx-k">In the proposal</span> <span class="fx-v">true</span></p></article><article class="fx-card"><h4><code>public</code> / <code>subnet</code></h4><p><span class="fx-k">Default</span> <span class="fx-v">false / private</span></p><p><span class="fx-k">In the proposal</span> <span class="fx-v">false / private</span></p></article><article class="fx-card"><h4><code>backup_retention_days</code></h4><p><span class="fx-k">Default</span> <span class="fx-v">7</span></p><p><span class="fx-k">In the proposal</span> <span class="fx-v">7</span></p></article><article class="fx-card"><h4><code>engine_version</code></h4><p><span class="fx-k">Default</span> <span class="fx-v">16.4</span></p><p><span class="fx-k">In the proposal</span> <span class="fx-v">16.4</span></p></article><article class="fx-card"><h4><code>master_password</code></h4><p><span class="fx-k">In the proposal</span> <span class="fx-v"><code>secret-ref:postgres/master_password</code></span></p><p class="why">A reference, never a value.</p></article></div>
+                    </article>
+                    <article class="card">
+                        <h3>What the infrastructure-as-code bundle contains</h3>
+                        <p>The export is refused if the spec is invalid or still fails the gate.</p>
+                        <ul class="tree">
+                            <li>Provider requirements<span>Cloud provider and version pins</span></li>
+                            <li>Inputs<span>Region and tags, including environment and frameworks</span></li>
+                            <li>Main configuration<span>One building block per resource with its settings</span></li>
+                            <li class="dir">Network building block</li>
+                            <li class="dir">Containers building block</li>
+                            <li class="dir">PostgreSQL building block</li>
+                            <li>architecture.json<span>The full spec</span></li>
+                            <li>compliance-report.json<span>Gate results at export time</span></li>
+                            <li>README.md<span>Suggested init, plan and apply commands for your pipeline</span></li>
+                        </ul>
+                    </article>
+                </div>
+                <div class="region-row">
+                    <article class="card">
+                        <h3>No framework with residency rules</h3>
+                        <p class="why" style="color:var(--muted);font-size:.88rem">The cloud's default region is used unless you name one.</p>
+                        <dl><dt>AWS</dt><dd>us-east-1</dd><dt>Google Cloud</dt><dd>us-central1</dd><dt>Azure</dt><dd>eastus</dd></dl>
+                    </article>
+                    <article class="card">
+                        <h3>GDPR selected</h3>
+                        <p style="color:var(--muted);font-size:.88rem">Personal-data stores must sit in an EU region (RES-001).</p>
+                        <dl><dt>AWS</dt><dd>eu-central-1</dd><dt>Google Cloud</dt><dd>europe-west3</dd><dt>Azure</dt><dd>germanywestcentral</dd></dl>
+                    </article>
+                    <article class="card">
+                        <h3>India DPDP selected</h3>
+                        <p style="color:var(--muted);font-size:.88rem">Personal-data stores must sit in an Indian region (RES-001).</p>
+                        <dl><dt>AWS</dt><dd>ap-south-1</dd><dt>Google Cloud</dt><dd>asia-south1</dd><dt>Azure</dt><dd>centralindia</dd></dl>
+                    </article>
                 </div>
             </div>
-            <div class="page-hero-visual">
-                <div class="feature-gif-frame">
-                    <div class="feature-gif">
-                        <div class="feature-orbit">
-                            <div class="orbit-center"></div>
-                            <div class="orbit-ring orbit-ring-1"></div>
-                            <div class="orbit-ring orbit-ring-2"></div>
-                            <div class="orbit-ring orbit-ring-3"></div>
+        </section>
 
-                            <div class="orbit-node orbit-node-1"></div>
-                            <div class="orbit-node orbit-node-2"></div>
-                            <div class="orbit-node orbit-node-3"></div>
+        <!-- Approved building blocks -->
+        <section class="fx-band" aria-labelledby="modules-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="modules-heading">Approved building blocks on each cloud</h2>
+                    <p>Plans are assembled only from these building blocks. Each one maps to the cloud services below and keeps a version history, so a proposal always records which version it used. Administrators can publish new versions; managed resources then show an upgrade. Oracle Cloud (OCI) and Alibaba Cloud have equivalent building blocks.</p>
+                </header>
+                <div class="fx-cards fx-grid-glow"><article class="fx-card"><h3>Network</h3><p class="why">Private subnets and flow logs</p><p><span class="fx-k">AWS</span> <span class="fx-v">Amazon VPC, private subnets, flow logs</span></p><p><span class="fx-k">Google Cloud</span> <span class="fx-v">Google VPC network and subnetworks</span></p><p><span class="fx-k">Azure</span> <span class="fx-v">Azure Virtual Network</span></p><p><span class="fx-k">Latest version</span> <span class="fx-v">1.1.0</span></p><p class="why">Flow logs to a central bucket</p></article><article class="fx-card"><h3>Containers</h3><p class="why">Managed service, private networking</p><p><span class="fx-k">AWS</span> <span class="fx-v">Amazon ECS on AWS Fargate</span></p><p><span class="fx-k">Google Cloud</span> <span class="fx-v">Google Cloud Run</span></p><p><span class="fx-k">Azure</span> <span class="fx-v">Azure Container Apps</span></p><p><span class="fx-k">Latest version</span> <span class="fx-v">1.2.0</span></p><p class="why">Read-only root filesystem, TLS 1.3 listener policy</p></article><article class="fx-card"><h3>Kubernetes</h3><p class="why">Private control plane</p><p><span class="fx-k">AWS</span> <span class="fx-v">Amazon EKS</span></p><p><span class="fx-k">Google Cloud</span> <span class="fx-v">Google Kubernetes Engine (private)</span></p><p><span class="fx-k">Azure</span> <span class="fx-v">Azure Kubernetes Service</span></p><p><span class="fx-k">Latest version</span> <span class="fx-v">1.1.0</span></p><p class="why">Kubernetes 1.30, envelope secrets encryption</p></article><article class="fx-card"><h3>PostgreSQL</h3><p class="why">Encryption, TLS and backups</p><p><span class="fx-k">AWS</span> <span class="fx-v">Amazon RDS for PostgreSQL</span></p><p><span class="fx-k">Google Cloud</span> <span class="fx-v">Cloud SQL for PostgreSQL</span></p><p><span class="fx-k">Azure</span> <span class="fx-v">Azure Database for PostgreSQL flexible server</span></p><p><span class="fx-k">Latest version</span> <span class="fx-v">1.1.0</span></p><p class="why">PostgreSQL 16.4 upgrade path, IAM auth, forced SSL</p></article><article class="fx-card"><h3>Redis</h3><p class="why">Encryption in transit and at rest</p><p><span class="fx-k">AWS</span> <span class="fx-v">Amazon ElastiCache for Redis</span></p><p><span class="fx-k">Google Cloud</span> <span class="fx-v">Memorystore for Redis</span></p><p><span class="fx-k">Azure</span> <span class="fx-v">Azure Cache for Redis</span></p><p><span class="fx-k">Latest version</span> <span class="fx-v">1.1.0</span></p><p class="why">Redis 7.1, auth token rotation</p></article><article class="fx-card"><h3>Object storage</h3><p class="why">Public access blocked, versioning on</p><p><span class="fx-k">AWS</span> <span class="fx-v">Amazon S3</span></p><p><span class="fx-k">Google Cloud</span> <span class="fx-v">Google Cloud Storage</span></p><p><span class="fx-k">Azure</span> <span class="fx-v">Azure Storage account</span></p><p><span class="fx-k">Latest version</span> <span class="fx-v">1.0.1</span></p><p class="why">Object lock (governance) option</p></article></div>
+                <p class="public-note">The exported infrastructure-as-code bundle is a starting point for your own review. Validate it in your own pipeline before you plan anything; validation results can differ by cloud.</p>
+            </div>
+        </section>
 
-                            <div class="orbit-label orbit-label-plan">Plan</div>
-                            <div class="orbit-label orbit-label-deploy">Deploy</div>
-                            <div class="orbit-label orbit-label-observe">Observe</div>
-                            <div class="orbit-label orbit-label-improve">Improve</div>
-
-                            <div class="orbit-trace">
-                                <div class="trace-line trace-line-1"></div>
-                                <div class="trace-line trace-line-2"></div>
-                                <div class="trace-line trace-line-3"></div>
-                            </div>
-                        </div>
+        <!-- Policy gates -->
+        <section class="fx-band warm" id="policy-gates" aria-labelledby="gates-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="gates-heading">The 15 policy gates</h2>
+                    <p>Each gate checks one setting on the resource types it applies to and carries a remediation note. A proposal with a failing gate cannot be exported or proposed. Administrators can turn a gate off or change its severity for the whole workspace.</p>
+                </header>
+                <div class="gates">
+                    <div class="gate-col critical">
+                        <h3>Critical <span>5 gates</span></h3>
+                        <p>Exposure of data or admin access.</p>
+                        <ul>
+                            <li><code>NET-001</code> Data stores are private<small>PostgreSQL, Redis</small></li>
+                            <li><code>NET-002</code> No public SSH or RDP from 0.0.0.0/0<small>Network, containers, Kubernetes</small></li>
+                            <li><code>STO-001</code> Object storage blocks public access<small>Object storage</small></li>
+                            <li><code>RES-001</code> Data residency matches GDPR or DPDP<small>PostgreSQL, Redis, object storage</small></li>
+                            <li><code>IAM-001</code> No wildcard IAM or static access keys<small>Containers, Kubernetes, object storage</small></li>
+                        </ul>
+                    </div>
+                    <div class="gate-col high">
+                        <h3>High <span>5 gates</span></h3>
+                        <p>Encryption, isolation and secrets.</p>
+                        <ul>
+                            <li><code>ENC-001</code> Encryption at rest enabled<small>Data stores, Kubernetes</small></li>
+                            <li><code>ENC-002</code> TLS enforced in transit<small>PostgreSQL, Redis, containers, storage</small></li>
+                            <li><code>NET-003</code> Workload isolated inside a VPC or VNet<small>Networked workloads</small></li>
+                            <li><code>SEC-001</code> Secrets come from a secrets manager<small>Containers, Kubernetes, PostgreSQL</small></li>
+                            <li><code>K8S-001</code> Kubernetes API endpoint is private<small>Kubernetes</small></li>
+                        </ul>
+                    </div>
+                    <div class="gate-col medium">
+                        <h3>Medium <span>5 gates</span></h3>
+                        <p>Recovery, logging and production safety.</p>
+                        <ul>
+                            <li><code>STO-002</code> Object versioning enabled<small>Object storage</small></li>
+                            <li><code>LOG-001</code> Audit or access logging enabled<small>All building blocks</small></li>
+                            <li><code>BKP-001</code> Backups kept for at least 7 days<small>PostgreSQL (30 days when fixed in prod)</small></li>
+                            <li><code>HA-001</code> Production data stores are highly available<small>PostgreSQL, Redis in prod</small></li>
+                            <li><code>DEL-001</code> Production deletion protection<small>PostgreSQL, object storage in prod</small></li>
+                        </ul>
                     </div>
                 </div>
-                <div class="feature-gif-caption">A continuous loop of planning, deploying, observing, and improving your infrastructure.</div>
             </div>
-        </div>
-    </section>
+        </section>
 
-    <section class="content-section">
-        <div class="section-title">
-            <h2>What you get out of the box</h2>
-            <p>Opinionated defaults that work in production from day one—no assembly required.</p>
-        </div>
-
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">⚙️</div>
-                <div class="feature-tagline">AI BLUEPRINTS</div>
-                <div class="feature-title">Production-ready templates</div>
-                <p class="feature-body">Spin up secure VPCs, Kubernetes clusters, CI/CD pipelines, and observability stacks using pre-tuned patterns that follow cloud best practices.</p>
-                <div class="feature-meta">
-                    <span class="feature-pill">AWS / GCP / Azure</span>
-                    <span class="feature-pill">Zero-to-prod in hours</span>
+        <!-- Compliance presets -->
+        <section class="fx-band" aria-labelledby="fw-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="fw-heading">Compliance presets decide which gates apply</h2>
+                    <p>Pick one or more frameworks for the workspace or a single request. Only the gates tagged for those frameworks are evaluated, and results are grouped into a scorecard per framework. With no framework selected, every gate applies.</p>
+                </header>
+                <div class="fw-grid">
+                    <article class="fw"><h3>SOC 2 Type II</h3><div class="count">14<small>gates apply</small></div><p>Security, availability and confidentiality criteria.</p><ul><li>CC6.1 Logical access</li><li>CC6.7 Encryption in transit</li><li>CC7.2 Monitoring</li><li>A1.2 Backup and recovery</li></ul></article>
+                    <article class="fw"><h3>ISO/IEC 27001:2022</h3><div class="count">14<small>gates apply</small></div><p>Information security management controls.</p><ul><li>A.8.20 Network security</li><li>A.8.24 Use of cryptography</li><li>A.8.15 Logging</li><li>A.8.13 Information backup</li></ul></article>
+                    <article class="fw"><h3>HIPAA Security Rule</h3><div class="count">13<small>gates apply</small></div><p>Safeguards for electronic health information.</p><ul><li>164.312(a) Access control</li><li>164.312(b) Audit controls</li><li>164.312(e) Transmission security</li><li>164.308(a)(7) Contingency plan</li></ul></article>
+                    <article class="fw"><h3>GDPR</h3><div class="count">9<small>gates apply</small></div><p>EU personal data protection, including residency.</p><ul><li>Art. 32 Security of processing</li><li>Art. 44 Transfers</li><li>Art. 30 Records of processing</li></ul></article>
+                    <article class="fw"><h3>India DPDP Act 2023</h3><div class="count">9<small>gates apply</small></div><p>Security safeguards and data localisation.</p><ul><li>Sec. 8(5) Security safeguards</li><li>Sec. 16 Cross-border transfer</li><li>Sec. 8(7) Data erasure</li></ul></article>
                 </div>
+                <p class="public-note">Compliance presets help you collect evidence; they do not certify your organization. A passing scorecard means the configured settings passed these gates. It is not an audit opinion or legal advice, and GenAntiGravity is not yet SOC 2 or ISO 27001 certified.</p>
             </div>
+        </section>
 
-            <div class="feature-card">
-                <div class="feature-icon">🔁</div>
-                <div class="feature-tagline">MULTI-CLOUD</div>
-                <div class="feature-title">Unified orchestration</div>
-                <p class="feature-body">Manage workloads across AWS, GCP, and Azure from a single control plane with consistent policies, tagging, and access management.</p>
-                <div class="feature-meta">
-                    <span class="feature-pill">Cross-cloud tagging</span>
-                    <span class="feature-pill">One policy engine</span>
-                </div>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">🛡️</div>
-                <div class="feature-tagline">GUARDRAILS</div>
-                <div class="feature-title">Policy-as-code safety net</div>
-                <p class="feature-body">Block risky changes before they hit production with policy-as-code checks for security baselines, networking, and data protection.</p>
-                <div class="feature-meta">
-                    <span class="feature-pill">Pre-flight checks</span>
-                    <span class="feature-pill">Drift detection</span>
-                </div>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">🧾</div>
-                <div class="feature-tagline">AUDITOR EVIDENCE</div>
-                <div class="feature-title">One-click evidence packs</div>
-                <p class="feature-body">Export timestamped, hash-signed PDF/CSV evidence for SOC2, ISO 27001, HIPAA, GDPR and the India DPDP Act straight from live resource state.</p>
-                <div class="feature-meta">
-                    <span class="feature-pill">Framework scorecards</span>
-                    <span class="feature-pill">Immutable audit log</span>
-                </div>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">📈</div>
-                <div class="feature-tagline">OBSERVABILITY</div>
-                <div class="feature-title">Deep runtime visibility</div>
-                <p class="feature-body">Ship with dashboards, alerts, and traces wired in—from infrastructure to services—so you can debug issues in minutes, not hours.</p>
-                <div class="feature-meta">
-                    <span class="feature-pill">Dashboards by default</span>
-                    <span class="feature-pill">SLO-aware alerts</span>
-                </div>
-            </div>
-
-            <div class="feature-card">
-                <div class="feature-icon">🔗</div>
-                <div class="feature-tagline">INTEGRATIONS</div>
-                <div class="feature-title">Plays nicely with your stack</div>
-                <p class="feature-body">Connect your existing CI, Git provider, ticketing, and secrets managers so GenAntiGravity fits into how your team already ships.</p>
-                <div class="feature-meta">
-                    <span class="feature-pill">Git-native workflows</span>
-                    <span class="feature-pill">API-first design</span>
-                </div>
-            </div>
-        </div>
-
-        <div class="how-it-works">
-            <div class="how-copy">
-                <h3>How teams use GenAntiGravity</h3>
-                <p>From first cluster to multi-region rollouts, the platform guides you through every step with opinionated defaults and AI assistance.</p>
-                <div class="steps">
-                    <div class="step">
-                        <div class="step-number">1</div>
-                        <div class="step-content">
-                            <h4>Describe your target state</h4>
-                            <p>Tell the assistant what you want to deploy—stack, environment, and scale—and get a reviewable plan in minutes.</p>
+        <!-- Brownfield scanner -->
+        <section class="fx-band tint" id="brownfield" aria-labelledby="scan-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="scan-heading">Brownfield Scanner: check what already exists</h2>
+                    <p>Run the same gates against an inventory of existing resources. Upload your own inventory as JSON, or start with the built-in sample inventory to see how findings look. The scan is read-only: it evaluates the records you give it and does not collect anything from a cloud account.</p>
+                </header>
+                <div class="split">
+                    <article class="card">
+                        <h3>Sample inventory scan, all gates</h3>
+                        <p>These are the five example resources in the sample inventory and the gates each one fails.</p>
+                        <div class="fx-cards"><article class="fx-card"><h4>orders-db</h4><p class="why">PostgreSQL, public, unencrypted, 1-day backups</p><p><span class="fx-k">Passed</span> <span class="fx-v">2 of 10</span></p><p><span class="fx-k">Failing gates</span></p><div class="ids"><span class="sev critical">NET-001</span><span class="sev high">ENC-001</span><span class="sev high">ENC-002</span><span class="sev high">NET-003</span><span class="sev medium">LOG-001</span><span class="sev medium">BKP-001</span><span class="sev medium">HA-001</span><span class="sev medium">DEL-001</span></div></article><article class="fx-card"><h4>customer-uploads</h4><p class="why">Object storage, public, no versioning</p><p><span class="fx-k">Passed</span> <span class="fx-v">2 of 8</span></p><p><span class="fx-k">Failing gates</span></p><div class="ids"><span class="sev critical">STO-001</span><span class="sev high">ENC-001</span><span class="sev high">ENC-002</span><span class="sev medium">STO-002</span><span class="sev medium">LOG-001</span><span class="sev medium">DEL-001</span></div></article><article class="fx-card"><h4>api-service</h4><p class="why">Container, port 22 open, plaintext secret, static keys</p><p><span class="fx-k">Passed</span> <span class="fx-v">2 of 6</span></p><p><span class="fx-k">Failing gates</span></p><div class="ids"><span class="sev critical">NET-002</span><span class="sev critical">IAM-001</span><span class="sev high">NET-003</span><span class="sev high">SEC-001</span></div></article><article class="fx-card"><h4>session-cache</h4><p class="why">Redis without TLS</p><p><span class="fx-k">Passed</span> <span class="fx-v">3 of 7</span></p><p><span class="fx-k">Failing gates</span></p><div class="ids"><span class="sev high">ENC-002</span><span class="sev high">NET-003</span><span class="sev medium">LOG-001</span><span class="sev medium">HA-001</span></div></article><article class="fx-card"><h4>app-logs</h4><p class="why">Object storage, mostly hardened</p><p><span class="fx-k">Passed</span> <span class="fx-v">7 of 8</span></p><p><span class="fx-k">Failing gates</span></p><div class="ids"><span class="sev medium">DEL-001</span></div></article></div>
+                    </article>
+                    <article class="card">
+                        <h3>Scan summary</h3>
+                        <p>Score is the share of checks passed across all resources.</p>
+                        <div class="scan-sum">
+                            <div><b>41.0</b><span>score (16 of 39 checks)</span></div>
+                            <div><b>23</b><span>findings</span></div>
+                            <div class="crit"><b>4</b><span>critical</span></div>
+                            <div class="hi"><b>9</b><span>high</span></div>
+                            <div class="med"><b>10</b><span>medium</span></div>
+                            <div><b>0</b><span>low</span></div>
                         </div>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">2</div>
-                        <div class="step-content">
-                            <h4>Review guardrails &amp; policies</h4>
-                            <p>See exactly which security, networking, and compliance checks will be enforced before anything touches your cloud account.</p>
+                        <p style="margin-top:16px;color:var(--muted);font-size:.88rem">After a scan you can import resources into the workspace inventory and adopt them into an approved building block, so later changes go through the gate and approvals.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Drift -->
+        <section class="fx-band" id="drift" aria-labelledby="drift-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="drift-heading">Drift review and day-2 changes</h2>
+                    <p>For managed resources the workspace stores the expected settings and the last recorded live settings. Drift detection compares the two stored records and opens a drift event for every difference. It does not read live values from a cloud account.</p>
+                </header>
+                <div class="drift">
+                    <article class="card">
+                        <h3>Example drift event on a managed database</h3>
+                        <p>The portal's demo helper records a risky console-style change so you can practise the workflow.</p>
+                        <div class="diff" role="table" aria-label="Drift differences">
+                            <div class="h" role="row"><span role="columnheader">Field</span><span role="columnheader">Expected</span><span role="columnheader">Recorded live</span></div>
+                            <div role="row"><span role="cell">public</span><span role="cell">false</span><span role="cell" class="bad">true</span></div>
+                            <div role="row"><span role="cell">logging</span><span role="cell">true</span><span role="cell" class="bad">false</span></div>
                         </div>
-                    </div>
-                    <div class="step">
-                        <div class="step-number">3</div>
-                        <div class="step-content">
-                            <h4>Deploy and iterate safely</h4>
-                            <p>Roll out changes with confidence using previews, automatic rollbacks, and real-time telemetry wired into every release.</p>
-                        </div>
+                        <p style="margin-top:14px;color:var(--muted);font-size:.86rem">On networks and containers the helper adds port 22 from 0.0.0.0/0; on storage it turns versioning off.</p>
+                    </article>
+                    <div class="choices">
+                        <article class="card"><h3>Revert</h3><p>Reset the recorded live settings to the expected ones. The change is logged with who resolved it.</p></article>
+                        <article class="card"><h3>Codify with a pull request</h3><p>Keep the live change by opening a GitHub pull request that updates the expected settings. If the live change breaks a gate, codifying is blocked and you are told to revert. Without a GitHub integration you get the patch to apply yourself.</p></article>
+                        <article class="card"><h3>Upgrade a building block</h3><p>When a newer building-block version is published, managed resources show it with release notes. An upgrade becomes a proposal that goes through the gate and approval like any other change.</p></article>
                     </div>
                 </div>
-                <div class="bottom-cta">
-                    <a href="/genantigravity/pricing" class="cta-button">See plans</a>
-                    <a href="/genantigravity/documentation.html" class="subtle-link">Prefer docs first? <span>Read the guide →</span></a>
+            </div>
+        </section>
+
+        <!-- Onboarding modes -->
+        <section class="fx-band warm" id="modes" aria-labelledby="modes-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="modes-heading">Three onboarding modes</h2>
+                    <p>Each organization picks a mode at onboarding and can change it in settings. Read-only comes first: no static keys are accepted, and proposals are only possible in Scoped Role Deployment mode.</p>
+                </header>
+                <div class="fx-cards fx-grid-glow"><article class="fx-card"><span class="fx-k">Default</span><h3>Read-Only Audit</h3><ul><li>Design with the architect</li><li>Export the infrastructure-as-code bundle</li><li>Scan supplied or sample inventory</li></ul><p><span class="fx-k">Cloud identity recorded</span> <span class="fx-v">Role reference with audit permissions</span></p></article><article class="fx-card"><span class="fx-k">Approvals and runs</span><h3>Scoped Role Deployment</h3><ul><li>Design with the architect</li><li>Export the infrastructure-as-code bundle</li><li>Scan supplied or sample inventory</li><li>Create proposals and approve them</li><li>Run approved proposals</li></ul><p><span class="fx-k">Cloud identity recorded</span> <span class="fx-v">Role reference with a scoped boundary</span></p></article><article class="fx-card"><span class="fx-k">No connection</span><h3>Export Code Only</h3><ul><li>Design with the architect</li><li>Export the infrastructure-as-code bundle</li><li>Scan supplied or sample inventory</li></ul><p><span class="fx-k">Cloud identity recorded</span> <span class="fx-v">None</span></p></article></div>
+                <p class="public-note">Connecting an AWS role stores its ARN and generates an external ID; Google Cloud uses Workload Identity Federation and Azure a managed identity.</p>
+            </div>
+        </section>
+
+        <!-- Approvals, roles, audit -->
+        <section class="fx-band" id="controls" aria-labelledby="controls-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="controls-heading">Approvals, roles and an audit trail</h2>
+                    <p>People decide what changes. The workspace records who asked, who approved and what ran.</p>
+                </header>
+                <div class="ctrl">
+                    <article class="card">
+                        <h3>Human approval</h3>
+                        <ul>
+                            <li>Every proposal waits for approval.</li>
+                            <li>In prod, the requester cannot approve their own change.</li>
+                            <li>Destroying a prod environment needs two different approvers.</li>
+                            <li>The gate runs again before an apply; a failure blocks it.</li>
+                            <li>Roll back to the previous stored state version as a new proposal.</li>
+                        </ul>
+                    </article>
+                    <article class="card">
+                        <h3>Roles and sign-in</h3>
+                        <ul>
+                            <li>Developer: design, scan, export and propose.</li>
+                            <li>Tech lead: also approve, remediate, manage users and integrations.</li>
+                            <li>Security auditor: read, evidence and audit log only.</li>
+                            <li>TOTP MFA is required for tech leads and administrators.</li>
+                            <li>SAML SSO is configured per organization; with your identity provider.</li>
+                        </ul>
+                    </article>
+                    <article class="card">
+                        <h3>Hash-chained audit log</h3>
+                        <ul>
+                            <li>Append-only: each entry stores the hash of the one before it.</li>
+                            <li>Editing or removing an entry breaks the chain, and the check reports it.</li>
+                            <li>Exports, approvals, drift actions and connection changes are logged.</li>
+                            <li>The architect refuses messages that contain keys or tokens and asks for a secret reference instead.</li>
+                        </ul>
+                    </article>
+                </div>
+                <div class="ctrl" style="margin-top:20px">
+                    <article class="card" style="grid-column:1 / -1">
+                        <h3>Integrations you configure</h3>
+                        <p>Slack, Microsoft Teams, Jira and PagerDuty receive approval and drift events through webhooks; GitHub receives drift pull requests. The workspace stores only the name of a server environment variable that holds each webhook URL or token, never the value. If the variable is not set on the server, delivery is skipped and shown as such.</p>
+                    </article>
                 </div>
             </div>
-        </div>
-    </section>
+        </section>
+
+        <!-- Evidence packs -->
+        <section class="fx-band tint" id="evidence" aria-labelledby="evidence-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="evidence-heading">Evidence packs for auditors</h2>
+                    <p>Export the framework scorecards and per-control results for the whole workspace or one framework. Every row says where the record came from (sample, uploaded or workspace inventory) and when it was last updated. Each download's SHA-256 digest is written to the audit log.</p>
+                </header>
+                <div class="formats">
+                    <article class="card"><span class="ext">PDF</span><h3>For reading</h3><p>Scorecards per framework, the audit chain status and one line per control result. It states that it covers inventory only, with no cloud collection or certification.</p></article>
+                    <article class="card"><span class="ext">CSV</span><h3>For spreadsheets</h3><p>Framework, policy, severity, resource, type, cloud, region, managed flag, status, provenance, scan ID and timestamps in one row per check.</p></article>
+                    <article class="card"><span class="ext">JSON</span><h3>For tooling</h3><p>The same scorecards and rows plus the audit chain check, ready to feed into your own evidence system.</p></article>
+                </div>
+            </div>
+        </section>
+
+        <!-- Status -->
+        <section class="fx-band" id="status" aria-labelledby="status-heading">
+            <div class="fx-wrap">
+                <header class="fx-head">
+                    <h2 id="status-heading">What runs today and what does not yet</h2>
+                    <p>GenAntiGravity is a supervised demo. A realistic first pilot reviews cleaned-up inventory you supply, with no cloud credentials and no cloud writes.</p>
+                </header>
+                <div class="status">
+                    <article class="card yes-list">
+                        <h3>Works in the workspace today</h3>
+                        <ul>
+                            <li>One-click plan from approved building blocks, with validation, policy gates and auto-fix</li>
+                            <li>Topology view and infrastructure-as-code bundle export</li>
+                            <li>Scans of sample or supplied inventory, with import and adoption</li>
+                            <li>Drift events from stored records, revert and pull request flow</li>
+                            <li>Proposals, approvals, dual approval for prod destroy, rollback</li>
+                            <li>Evidence packs in PDF, CSV and JSON; hash-chained audit log; MFA</li>
+                        </ul>
+                    </article>
+                    <article class="card not-list">
+                        <h3>Good to know</h3>
+                        <ul>
+                            <li>Runs are recorded in the workspace, and an optional local validation step can check the bundle.</li>
+                            <li>No live cloud apply and no live inventory collection.</li>
+                            <li>Cloud connections are not verified against the provider.</li>
+                            <li>No checkout: choosing a plan opens signup, and no payment is taken.</li>
+                            <li>No CLI, seat limits or invite emails yet.</li>
+                            <li>No runtime threat detection or secrets rotation service.</li>
+                        </ul>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ -->
+        <section class="fx-band warm" id="faq" aria-labelledby="faq-heading">
+            <div class="fx-wrap">
+                <header class="fx-head"><h2 id="faq-heading">Questions reviewers ask</h2></header>
+                <div class="faq-list">
+                    <details><summary>Is the architect a language model writing infrastructure code?</summary><p>No. It is rule-based. It detects components from your request or file, picks approved building blocks and fills in checked settings. The code in the export comes from the building-block templates and those settings, not from generated free-form code.</p></details>
+                    <details><summary>Does approving a proposal change my cloud account?</summary><p>No. Approval only unlocks the run step. Each run writes a log and updates the workspace inventory, and nothing runs without an approved proposal.</p></details>
+                    <details><summary>Where do scan findings come from?</summary><p>From the inventory records you upload as JSON, or from the built-in sample inventory. The scanner does not discover resources in your account.</p></details>
+                    <details><summary>Can I tighten or relax a gate?</summary><p>Workspace administrators can disable a gate or change its severity. The change applies to the architect, scans, scorecards and evidence for that workspace.</p></details>
+                    <details><summary>Which clouds are supported?</summary><p>AWS, Microsoft Azure and Google Cloud are available, each with the six building blocks above. Oracle Cloud (OCI) and Alibaba Cloud are supported too. See the <a href="/genantigravity/aws-services.html">AWS</a>, <a href="/genantigravity/azure-services.html">Microsoft Azure</a>, <a href="/genantigravity/gcp-services.html">Google Cloud</a>, <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a> and <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a> guides for provider details.</p></details>
+                    <details><summary>Will a passing scorecard get us certified?</summary><p>No. Presets help you collect technical evidence for an auditor. Certification depends on your organization's processes and an independent audit. Read more on the <a href="/genantigravity/security.html">security page</a>.</p></details>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="fx-band" aria-labelledby="cta-heading">
+            <div class="fx-wrap">
+                <div class="fx-cta">
+                    <h2 id="cta-heading">See a secure plan built from your own request</h2>
+                    <p>The home page demo runs the same one-click plan without an account. Sign up when you want the full workspace with scans, approvals and evidence packs.</p>
+                    <div class="fx-actions">
+                        <a href="/genantigravity/#live-demo" class="btn-primary">Try the one-click plan</a>
+                        <a href="/genantigravity/documentation.html" class="btn-secondary">Read the documentation</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <footer class="footer" data-public-footer>
+        <a href="/genantigravity/">GenAntiGravity</a> &middot; <a href="/genantigravity/features.html">Features</a> &middot; <a href="/genantigravity/aws-services.html">AWS</a> &middot; <a href="/genantigravity/azure-services.html">Microsoft Azure</a> &middot; <a href="/genantigravity/gcp-services.html">Google Cloud</a> &middot; <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a> &middot; <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a> &middot; <a href="/genantigravity/security.html">Security</a> &middot; <a href="/genantigravity/pricing">Pricing</a> &middot; <a href="/genantigravity/about.html">About</a> &middot; <a href="/genantigravity/blog.html">Blog</a> &middot; <a href="/genantigravity/learning.html">Learning center</a> &middot; <a href="/genantigravity/documentation.html">Documentation</a> &middot; <a href="/genantigravity/login">Log in</a>
+    </footer>
+    <script>
+        (function () {
+            var run = document.querySelector('.run');
+            var replay = document.querySelector('.run-replay');
+            if (!run || !replay || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            replay.hidden = false;
+            replay.addEventListener('click', function () {
+                run.querySelectorAll('li, .run-out').forEach(function (el) {
+                    el.style.animation = 'none';
+                    void el.offsetWidth;
+                    el.style.animation = '';
+                });
+            });
+        })();
+    </script>
 </body>
 </html>

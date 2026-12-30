@@ -8,9 +8,9 @@
     <link rel="stylesheet" href="/genantigravity/assets/portal.css">
     <script src="/genantigravity/assets/config.js"></script>
 </head>
-<body class="portal">
+<body class="portal tenant" data-session="loading">
     <div class="shell">
-        <aside class="side">
+        <aside class="side" id="tenantNav" aria-label="Workspace navigation">
             <a href="/genantigravity/" class="navbar-brand"><div class="brand-icon">G</div>
                 <div class="brand-text"><div class="brand-title">GenAntiGravity</div><div class="brand-subtitle">Client Portal</div></div></a>
             <div class="side-group">Workspace</div>
@@ -26,19 +26,19 @@
             <a class="nav-item" href="/genantigravity/app/integrations" data-view="integrations">🔌 Integrations</a>
             <a class="nav-item" href="/genantigravity/app/audit-logs" data-view="audit-logs">⛓️ Audit Logs</a>
             <a class="nav-item" href="/genantigravity/app/settings" data-view="settings">⚙️ Settings &amp; RBAC</a>
-            <a class="nav-item" href="/genantigravity/admin" id="adminLink" hidden>🛡️ Super Admin</a>
+            <a class="nav-item" href="/genantigravity/admin" id="adminLink" hidden>🛡️ Platform operations</a>
             <div class="side-foot"><div id="orgName">…</div><div class="small" id="orgMode"></div></div>
         </aside>
         <div class="main">
             <header class="topbar">
-                <h1 id="viewTitle">Overview</h1>
+                <button type="button" class="btn-secondary btn-sm" id="navToggle" aria-controls="tenantNav" aria-expanded="false">Menu</button><h1 id="viewTitle" tabindex="-1">Overview</h1>
                 <span class="pill orange" id="modePill" hidden></span>
                 <span class="spacer"></span>
                 <div class="user-chip"><div class="avatar" id="avatar">?</div>
                     <div><div id="userName" style="color:#f9fafb;font-weight:600"></div><div class="small muted" id="userRole"></div></div></div>
                 <button class="btn-secondary btn-sm" id="logoutBtn">Log out</button>
             </header>
-            <main class="content" id="view"><div class="loading">Loading…</div></main>
+            <main class="content" id="view" tabindex="-1"><div role="status" class="loading">Loading…</div></main>
         </div>
     </div>
     <script src="/genantigravity/assets/portal-common.js"></script>

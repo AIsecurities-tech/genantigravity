@@ -3,271 +3,226 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Learning Center - GenAntiGravity</title>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
-        
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Poppins', sans-serif;
-            background: #020617;
-            color: #e5e7eb;
-            min-height: 100vh;
-        }
-
-        header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px 40px;
-            background: rgba(15, 23, 42, 0.96);
-            border-bottom: 1px solid rgba(15, 23, 42, 0.9);
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.9);
-            backdrop-filter: blur(14px);
-            position: sticky;
-            top: 0;
-            z-index: 80;
-        }
-
-        .brand { display: flex; align-items: center; gap: 12px; color: #f9fafb; }
-        .brand-mark { width: 40px; height: 40px; border-radius: 8px; background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%); display: grid; place-items: center; color: #ffffff; font-weight: 800; font-size: 1.2em; }
-        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-        .brand-title { font-size: 1.15em; font-weight: 700; }
-        .brand-subtitle { font-size: 0.75em; color: #FF6B35; margin-top: 2px; font-weight: 600; }
-
-        .nav-links { display: flex; gap: 24px; flex-wrap: wrap; list-style: none; }
-        .nav-link { position: relative; padding: 6px 0; border: none; background: transparent; color: #e5e7eb; cursor: pointer; transition: color 0.3s ease; text-decoration: none; font-weight: 500; font-size: 0.95em; }
-        .nav-link:hover, .nav-link.active { color: #f97316; }
-        .nav-link::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 3px; background: linear-gradient(90deg, #f97316, #f97316, #a855f7); transition: width 0.25s ease; }
-        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
-
-        .top-actions { display: flex; gap: 10px; align-items: center; }
-        .cta-btn-top { padding: 10px 20px; border-radius: 999px; font-weight: 600; cursor: pointer; border: none; transition: all 0.2s ease; background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%); color: #0b1120; box-shadow: 0 10px 26px rgba(236, 72, 153, 0.7); text-decoration: none; font-size: 0.95em; }
-        .cta-btn-top:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 16px 34px rgba(236, 72, 153, 0.9); }
-
-        .container { max-width: 1000px; margin: 40px auto; padding: 0 32px 40px; }
-
-        h1 {
-            font-size: 2.4em;
-            color: #f9fafb;
-            margin-bottom: 20px;
-            letter-spacing: -0.03em;
-        }
-        h2 { color: #f97316; font-size: 1.8em; margin: 32px 0 16px; }
-
-        .channel-hero {
-            background: radial-gradient(circle at top left, rgba(249, 115, 22, 0.18), transparent 60%);
-            border: 1px solid #1f2937;
-            border-radius: 18px;
-            padding: 32px;
-            margin-bottom: 32px;
-            text-align: center;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
-        }
-
-        .channel-name { font-size: 1.8em; color: #f9fafb; font-weight: 700; margin-bottom: 12px; }
-
-        .channel-desc { font-size: 1.05em; color: #9ca3af; line-height: 1.8; margin-bottom: 16px; }
-
-        .youtube-link {
-            display: inline-block;
-            padding: 12px 24px;
-            background: linear-gradient(135deg, #FF0000 0%, #CC0000 100%);
-            color: white;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 700;
-            transition: all 0.3s ease;
-        }
-
-        .youtube-link:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(255, 0, 0, 0.3); }
-
-        p { line-height: 1.8; color: #9ca3af; margin-bottom: 16px; font-size: 1.02em; }
-
-        .section-box {
-            background: #020617;
-            border: 1px solid #1f2937;
-            border-radius: 14px;
-            padding: 24px;
-            margin: 24px 0;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
-        }
-
-        .section-box h3 { color: #f9fafb; margin-bottom: 12px; font-size: 1.3em; }
-
-        .section-box ul { margin-left: 20px; line-height: 1.8; color: #9ca3af; }
-
-        .highlight { color: #f97316; font-weight: 600; }
-
-        .cta-section {
-            background: radial-gradient(circle at top right, rgba(168, 85, 247, 0.18), transparent 60%);
-            border: 1px solid #1f2937;
-            border-radius: 16px;
-            padding: 32px;
-            text-align: center;
-            margin: 32px 0;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
-        }
-
-        .cta-section h3 { color: #f9fafb; margin-bottom: 12px; }
-
-        .cta-btn {
-            display: inline-block;
-            padding: 14px 28px;
-            background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%);
-            color: #0b1120;
-            border-radius: 8px;
-            text-decoration: none;
-            font-weight: 700;
-            margin-top: 12px;
-            transition: all 0.3s ease;
-        }
-
-        .cta-btn:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 16px 34px rgba(236, 72, 153, 0.9); }
-
-        .cert-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 12px; }
-        .cert-card {
-            background: #020617;
-            border: 1px solid #1f2937;
-            border-radius: 12px;
-            padding: 16px;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
-        }
-        .cert-card:hover { transform: translateY(-3px); box-shadow: 0 30px 80px rgba(15, 23, 42, 1); }
-        .cert-title { color: #f9fafb; font-weight: 700; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
-        .cert-meta { color: #9ca3af; font-size: 0.95em; }
-        .tutor-name { font-size: 2em; font-weight: 800; text-align: center; margin-bottom: 14px; color: #f9fafb; }
-
-        @media (max-width: 768px) {
-            h1 { font-size: 1.9em; }
-            .container { padding: 20px 16px 32px; }
-            .channel-hero { padding: 20px; }
-            header { padding: 15px 20px; }
-        }
-    </style>
+    <title>Learning center: hands-on labs with the sample inventory | GenAntiGravity</title>
+    <meta name="description" content="Hands-on labs for GenAntiGravity: read a database finding, see how frameworks change which policy gates run, fix a sample record and review an Architect design. No cloud account needed.">
+    <link rel="canonical" href="https://aisecurities-tech.github.io/genantigravity/learning.html">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="GenAntiGravity">
+    <meta property="og:title" content="GenAntiGravity learning center">
+    <meta property="og:description" content="Step-by-step labs on policy findings, framework presets and Architect designs, using the built-in sample inventory.">
+    <meta property="og:url" content="https://aisecurities-tech.github.io/genantigravity/learning.html">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="GenAntiGravity learning center">
+    <meta name="twitter:description" content="Step-by-step labs on policy findings, framework presets and Architect designs, using the built-in sample inventory.">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f97316'/%3E%3Ctext x='16' y='22' font-family='Arial' font-size='18' font-weight='700' text-anchor='middle' fill='%23111827'%3EG%3C/text%3E%3C/svg%3E">
+    <link rel="stylesheet" href="/genantigravity/assets/neo.css">
+    <link rel="stylesheet" href="/genantigravity/assets/info.css">
+    <script src="/genantigravity/assets/config.js" defer></script>
+    <script defer src="/genantigravity/assets/home-demo.js"></script>
 </head>
-<body>
-    <header>
-        <div class="brand">
-            <div class="brand-mark">G</div>
-            <div class="brand-text">
-                <div class="brand-title">GenAntiGravity</div>
-                <div class="brand-subtitle">AI-Powered DevOps</div>
+<body class="info-page open-ui">
+    <nav class="navbar" data-public-nav aria-label="Primary">
+        <a class="navbar-brand" href="/genantigravity/">GenAntiGravity</a>
+        <a href="/genantigravity/features.html">Features</a>
+        <a href="/genantigravity/aws-services.html">AWS</a>
+        <a href="/genantigravity/azure-services.html">Microsoft Azure</a>
+        <a href="/genantigravity/gcp-services.html">Google Cloud</a>
+        <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a>
+        <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a>
+        <a href="/genantigravity/security.html">Security</a>
+        <a href="/genantigravity/pricing">Pricing</a>
+        <a href="/genantigravity/about.html">About</a>
+        <a href="/genantigravity/blog.html">Blog</a>
+        <a href="/genantigravity/learning.html" aria-current="page">Learning center</a>
+        <a href="/genantigravity/documentation.html">Documentation</a>
+        <a href="/genantigravity/login">Log in</a>
+    </nav>
+    <main id="main" class="public-main">
+        <header class="public-hero info-hero">
+            <div class="info-hero-copy">
+                <p class="info-kicker">Learning center</p>
+                <h1>Learn the workspace on a sample you cannot break</h1>
+                <p>Each lab uses the built-in sample inventory or a short brief for the Architect, so you can follow along without a cloud account. The record values and results on this page are the real output of the current scanner and Architect.</p>
+                <div class="public-actions"><a class="btn-primary" href="#paths">Choose a learning path</a><a class="btn-secondary" href="#policy-reference">Jump to the policy reference</a></div>
+            </div>
+            <figure class="info-diagram" aria-label="Diagram: the sample orders-db record fails NET-001 and ENC-001 as separate findings.">
+                <svg viewBox="0 0 400 300" preserveAspectRatio="none" aria-hidden="true">
+                    <path class="edge" d="M120 150 C 190 150, 200 70, 280 70"/>
+                    <path class="edge alt" d="M120 150 C 190 150, 200 205, 280 205"/>
+                </svg>
+                <div class="info-node hot" style="left:24%;top:50%"><b>orders-db</b><span>public: true</span></div>
+                <div class="info-node bad" style="left:74%;top:23%"><b>NET-001 critical</b><span>public endpoint</span></div>
+                <div class="info-node cool" style="left:74%;top:68%"><b>ENC-001 high</b><span>no encryption at rest</span></div>
+                <figcaption class="info-diagram-caption">One record, two separate gates. Fixing one leaves the other open.</figcaption>
+            </figure>
+        </header>
+
+        <section class="public-section" aria-labelledby="paths">
+            <h2 id="paths">Pick a path for your role</h2>
+            <p class="lead">The labs build on each other, but each path starts where that role usually starts in the workspace.</p>
+            <div class="info-cards">
+                <a class="info-card info-card-link" href="#lab-finding"><span class="tag green">Security and compliance leads</span><h3>Findings and evidence</h3><p>Lab 1, then Lab 2, then the evidence pack article. About 25 minutes.</p><span class="more">Start with Lab 1</span></a>
+                <a class="info-card info-card-link" href="#lab-fix"><span class="tag orange">Platform and DevOps engineers</span><h3>Settings and designs</h3><p>Lab 3, then Lab 4, then the export article. About 30 minutes.</p><span class="more">Start with Lab 3</span></a>
+                <a class="info-card info-card-link" href="#lab-frameworks"><span class="tag">Founders at regulated startups</span><h3>Frameworks and residency</h3><p>Lab 2, then Lab 4 with GDPR or India DPDP in the brief. About 20 minutes.</p><span class="more">Start with Lab 2</span></a>
+            </div>
+        </section>
+
+        <div class="info-split">
+            <nav class="info-toc" aria-label="Labs on this page">
+                <h2>Labs</h2>
+                <ol>
+                    <li><a href="#lab-finding">1. Read a database finding</a></li>
+                    <li><a href="#lab-frameworks">2. Frameworks change the gates</a></li>
+                    <li><a href="#lab-fix">3. Write a passing record</a></li>
+                    <li><a href="#lab-architect">4. Review an Architect design</a></li>
+                    <li><a href="#policy-reference">Policy reference</a></li>
+                    <li><a href="#glossary">Glossary</a></li>
+                    <li><a href="#checkpoint">Check your understanding</a></li>
+                </ol>
+            </nav>
+            <div class="info-prose">
+                <section id="lab-finding" aria-labelledby="lab-finding-h">
+                    <div class="info-meta"><span>Lab 1</span><span>10 minutes</span><span>No sign-in needed to read</span></div>
+                    <h2 id="lab-finding-h">Read a database finding</h2>
+                    <p>The sample inventory contains five resources. This lab follows one of them, a PostgreSQL database called <code>orders-db</code>. These are sample values, not settings discovered in anyone's account. The results below assume the workspace has no compliance frameworks selected; Lab 2 shows what changes when it does.</p>
+                    <pre class="info-code">{
+  <span class="k">"id"</span>: "legacy-db",
+  <span class="k">"type"</span>: "postgres",
+  <span class="k">"name"</span>: "orders-db",
+  <span class="k">"config"</span>: {
+    "public": true,
+    "subnet": "public",
+    "encryption_at_rest": false,
+    "tls": false,
+    "backup_retention_days": 1,
+    "region": "us-east-1"
+  }
+}</pre>
+                    <ol class="info-steps flow-steps">
+                        <li><h3>Run the scan</h3><p>In a signed-in workspace, open <strong>Brownfield Scanner</strong>. Choose AWS and a region, leave Connection on <strong>Sample inventory (no connection)</strong> and leave the inventory field empty. Choose <strong>Run inventory scan</strong>.</p><span class="where">/app/scanner</span></li>
+                        <li><h3>Confirm the source</h3><p>The scan record says it came from the sample inventory. Keep that in mind for every note you write: this is a practice result.</p></li>
+                        <li><h3>Find the database</h3><p><code>orders-db</code> passes 2 of 10 checks. Its eight findings are below. The scan runs as a production environment, which is why the high-availability and deletion protection gates apply.</p></li>
+                    </ol>
+                    <div class="info-result" aria-label="Findings for orders-db">
+                        <div class="info-result-head"><span><strong>orders-db</strong> postgres</span><span>2 of 10 passed</span></div>
+                        <div class="info-row"><code>NET-001</code><span>Data stores are private: public endpoint in a public subnet</span><span class="info-sev critical">critical</span></div>
+                        <div class="info-row"><code>ENC-001</code><span>Encryption at rest enabled</span><span class="info-sev high">high</span></div>
+                        <div class="info-row"><code>ENC-002</code><span>TLS enforced in transit</span><span class="info-sev high">high</span></div>
+                        <div class="info-row"><code>NET-003</code><span>Workload isolated inside a VPC/VNet</span><span class="info-sev high">high</span></div>
+                        <div class="info-row"><code>LOG-001</code><span>Audit / access logging enabled</span><span class="info-sev medium">medium</span></div>
+                        <div class="info-row"><code>BKP-001</code><span>Backups retained for at least 7 days (has 1)</span><span class="info-sev medium">medium</span></div>
+                        <div class="info-row"><code>HA-001</code><span>Production data stores are highly available</span><span class="info-sev medium">medium</span></div>
+                        <div class="info-row"><code>DEL-001</code><span>Production deletion protection</span><span class="info-sev medium">medium</span></div>
+                    </div>
+                    <h3>Write the review note</h3>
+                    <p>A good note names the source, resource, policy and the setting to change. Try: "Sample inventory, orders-db, NET-001 (critical): the database is public in a public subnet. Proposed change: disable public access and move it to a private subnet." Stop at the note. Running a scan does not move or reconfigure a database.</p>
+                </section>
+
+                <section id="lab-frameworks" aria-labelledby="lab-frameworks-h">
+                    <div class="info-meta"><span>Lab 2</span><span>8 minutes</span></div>
+                    <h2 id="lab-frameworks-h">Frameworks change which gates run</h2>
+                    <p>A framework preset filters the gates. The scanner uses the frameworks chosen for your workspace during onboarding, which a Tech Lead can change in Settings. Set GDPR as the only framework, paste this smaller record into the inventory field and scan it in <code>us-east-1</code>:</p>
+                    <pre class="info-code">[{ "id": "legacy-db", "type": "postgres", "name": "orders-db",
+   "config": { "public": true, "subnet": "public",
+               "encryption_at_rest": true, "region": "us-east-1" } }]</pre>
+                    <div class="info-cards two">
+                        <div class="info-card"><span class="tag gray">No framework filter</span><h3>10 gates run</h3><p>Every gate that applies to PostgreSQL is evaluated, including gates that carry no GDPR tag, such as <code>BKP-001</code> and <code>HA-001</code>. The residency gate passes because no residency rule is selected.</p></div>
+                        <div class="info-card"><span class="tag orange">GDPR only</span><h3>6 gates run, 4 fail</h3><p><code>NET-001</code> and <code>RES-001</code> fail as critical, <code>ENC-002</code> as high and <code>LOG-001</code> as medium. The score is 33.3%. <code>RES-001</code> fails because <code>us-east-1</code> is not an EU region.</p></div>
+                    </div>
+                    <p>The lesson: a score only compares results that used the same frameworks. Write the selected frameworks next to any score you report. Selecting India DPDP instead would require an Indian region such as <code>ap-south-1</code>.</p>
+                </section>
+
+                <section id="lab-fix" aria-labelledby="lab-fix-h">
+                    <div class="info-meta"><span>Lab 3</span><span>10 minutes</span></div>
+                    <h2 id="lab-fix-h">Write a record that passes every gate</h2>
+                    <p>Take the original <code>orders-db</code> record and change it until all ten gates pass. Try it yourself before you look at the answer. Each line you add maps to one gate.</p>
+                    <div class="faq-list" style="margin-top:18px"><details><summary>Show the passing record</summary>
+                    <pre class="info-code">{ "id": "legacy-db", "type": "postgres", "name": "orders-db",
+  "config": {
+    "public": false,  "subnet": "private",   <span class="c">// NET-001</span>
+    "network_id": "vpc-main",                <span class="c">// NET-003</span>
+    "encryption_at_rest": true,              <span class="c">// ENC-001</span>
+    "tls": true,                             <span class="c">// ENC-002</span>
+    "logging": true,                         <span class="c">// LOG-001</span>
+    "backup_retention_days": 7,              <span class="c">// BKP-001</span>
+    "multi_az": true,                        <span class="c">// HA-001</span>
+    "deletion_protection": true,             <span class="c">// DEL-001</span>
+    "region": "us-east-1"
+  } }</pre>
+                    <p>Scanned with no framework filter, this record passes 10 of 10 and scores 100%. Remove the comments before pasting; the field only accepts plain JSON.</p>
+                    </details></div>
+                    <p><code>NET-003</code> also passes if the inventory contains a resource of type <code>vpc</code>. The sample inventory has none, which is why every workload in it fails that gate. A 100% record is still only a record: it shows the settings you typed, not the settings of a running database.</p>
+                </section>
+
+                <section id="lab-architect" aria-labelledby="lab-architect-h">
+                    <div class="info-meta"><span>Lab 4</span><span>12 minutes</span></div>
+                    <h2 id="lab-architect-h">Review an Architect design</h2>
+                    <p>Open <strong>Architect</strong> in the workspace, or the demo on the home page, and send this brief: <code>Node API with Postgres and Redis on AWS production for SOC 2</code>.</p>
+                    <ol class="info-steps flow-steps">
+                        <li><h3>Read the building-block list</h3><p>The reply proposes a VPC network, a container service, PostgreSQL and Redis in <code>us-east-1</code>. Each line is an approved building block and a published version.</p></li>
+                        <li><h3>Read the progress steps</h3><p>Four steps ran: 6 approved building blocks listed, the spec validated with no errors, the policy gate found 3 failing settings, fixed them and then passed 23 of 23 checks, and the topology has 5 nodes and 4 edges.</p></li>
+                        <li><h3>Inspect the PostgreSQL node</h3><p>In the topology, the PostgreSQL node carries its building block, version and a badge with the number of checks it passed. Compare its settings with the passing record from Lab 3: the secure defaults already include private networking, encryption and TLS.</p></li>
+                        <li><h3>Change one word</h3><p>Send the same brief with "for GDPR" instead of "for SOC 2". The region moves to <code>eu-central-1</code>, because the residency gate needs an EU region. With "India DPDP" it moves to <code>ap-south-1</code>.</p></li>
+                    </ol>
+                    <p class="public-note">If you have a role that can export, choose <strong>Export Code</strong> and open the ZIP. The <a href="/genantigravity/blog.html#architect-export">export article</a> explains each file. Validate it in your own pipeline before you treat it as working code.</p>
+                </section>
+
+                <section id="policy-reference" aria-labelledby="policy-reference-h">
+                    <h2 id="policy-reference-h">Policy reference</h2>
+                    <p>All 15 gates with their default severity and the resource types they check. A super admin can disable a gate or change its severity for the platform.</p>
+                    <div class="fx-cards">
+<article class="fx-card"><span class="fx-k"><code>ENC-001</code></span><p class="fx-v">Encryption at rest enabled</p><ul><li><strong>Severity:</strong> high</li><li><strong>Applies to:</strong> Kubernetes, PostgreSQL, Redis, storage</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>ENC-002</code></span><p class="fx-v">TLS enforced in transit</p><ul><li><strong>Severity:</strong> high</li><li><strong>Applies to:</strong> containers, PostgreSQL, Redis, storage</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>NET-001</code></span><p class="fx-v">Data stores are private (no public endpoint)</p><ul><li><strong>Severity:</strong> critical</li><li><strong>Applies to:</strong> PostgreSQL, Redis</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>NET-002</code></span><p class="fx-v">No public SSH/RDP (22/3389 from 0.0.0.0/0)</p><ul><li><strong>Severity:</strong> critical</li><li><strong>Applies to:</strong> containers, Kubernetes, network</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>NET-003</code></span><p class="fx-v">Workload isolated inside a VPC/VNet</p><ul><li><strong>Severity:</strong> high</li><li><strong>Applies to:</strong> containers, Kubernetes, PostgreSQL, Redis</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>STO-001</code></span><p class="fx-v">Object storage blocks public access</p><ul><li><strong>Severity:</strong> critical</li><li><strong>Applies to:</strong> storage</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>STO-002</code></span><p class="fx-v">Object versioning enabled</p><ul><li><strong>Severity:</strong> medium</li><li><strong>Applies to:</strong> storage</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>LOG-001</code></span><p class="fx-v">Audit / access logging enabled</p><ul><li><strong>Severity:</strong> medium</li><li><strong>Applies to:</strong> all six types</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>BKP-001</code></span><p class="fx-v">Backups retained for at least 7 days</p><ul><li><strong>Severity:</strong> medium</li><li><strong>Applies to:</strong> PostgreSQL</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>RES-001</code></span><p class="fx-v">Data residency matches GDPR / DPDP scope</p><ul><li><strong>Severity:</strong> critical</li><li><strong>Applies to:</strong> PostgreSQL, Redis, storage</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>IAM-001</code></span><p class="fx-v">No wildcard IAM / static access keys</p><ul><li><strong>Severity:</strong> critical</li><li><strong>Applies to:</strong> containers, Kubernetes, storage</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>SEC-001</code></span><p class="fx-v">Secrets referenced from a secrets manager</p><ul><li><strong>Severity:</strong> high</li><li><strong>Applies to:</strong> containers, Kubernetes, PostgreSQL</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>HA-001</code></span><p class="fx-v">Production data stores are highly available</p><ul><li><strong>Severity:</strong> medium</li><li><strong>Applies to:</strong> PostgreSQL, Redis</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>DEL-001</code></span><p class="fx-v">Production deletion protection</p><ul><li><strong>Severity:</strong> medium</li><li><strong>Applies to:</strong> PostgreSQL, storage</li></ul></article>
+<article class="fx-card"><span class="fx-k"><code>K8S-001</code></span><p class="fx-v">Kubernetes API endpoint is private</p><ul><li><strong>Severity:</strong> high</li><li><strong>Applies to:</strong> Kubernetes</li></ul></article>
+</div>
+                </section>
+
+                <section id="glossary" aria-labelledby="glossary-h">
+                    <h2 id="glossary-h">Glossary</h2>
+                    <div class="info-cards two">
+                        <div class="info-card"><h3>Approved building block</h3><p>A pre-audited infrastructure template for one resource type on one cloud, with hardened defaults and a version history. The Architect can only use published versions.</p></div>
+                        <div class="info-card"><h3>Policy gate</h3><p>A check on one setting, or a small group of settings, with an ID such as <code>NET-001</code>. It returns pass or fail for each resource it applies to.</p></div>
+                        <div class="info-card"><h3>Sample inventory</h3><p>Five built-in records with deliberate problems, used when you scan without supplying your own JSON. It is practice data.</p></div>
+                        <div class="info-card"><h3>Supplied inventory</h3><p>A JSON array you paste into the scanner. The result is only as accurate as the export you paste.</p></div>
+                        <div class="info-card"><h3>Runner</h3><p>Runs an approved proposal after a fresh policy check and records the change in the workspace inventory.</p></div>
+                        <div class="info-card"><h3>Evidence pack</h3><p>A PDF, CSV or JSON export of control results with a SHA-256 digest that is also written to the audit log.</p></div>
+                    </div>
+                </section>
+
+                <section id="checkpoint" aria-labelledby="checkpoint-h">
+                    <h2 id="checkpoint-h">Check your understanding</h2>
+                    <div class="faq-list">
+                        <details><summary>If only encryption changes on orders-db, which critical finding remains?</summary><p><code>NET-001</code>. Encryption protects stored data; it does not decide who can reach the endpoint. Both <code>public</code> and <code>subnet</code> need to change for the network check to pass.</p></details>
+                        <details><summary>Two scans report 41% and 33%. Is the second one worse?</summary><p>Not necessarily. If they used different frameworks or different inventory, they evaluated different gates on different records. Compare the critical findings, and only compare scores from the same inventory and framework selection.</p></details>
+                        <details><summary>Why does every sample workload fail NET-003?</summary><p>The sample inventory has no <code>vpc</code> resource and its records have no <code>network_id</code>, so none of them can show that they sit inside a private network.</p></details>
+                        <details><summary>Does a 100% record prove the database is secure?</summary><p>No. It proves the record you scanned has those settings. To learn what is running, you still need to check the account itself or use an export you trust.</p></details>
+                        <details><summary>Why did the Architect move the region when GDPR was added?</summary><p><code>RES-001</code> requires personal-data stores in an EU region when GDPR is selected. The Architect picks the default EU region for the cloud, <code>eu-central-1</code> on AWS, so the design passes that gate.</p></details>
+                    </div>
+                </section>
             </div>
         </div>
-        <nav>
-            <ul class="nav-links">
-                <li><a href="/genantigravity/" class="nav-link">Home</a></li>
-                <li><a href="/genantigravity/features.html" class="nav-link">Features</a></li>
-                <li><a href="/genantigravity/pricing" class="nav-link">Pricing</a></li>
-                <li><a href="/genantigravity/aws-services.html" class="nav-link">AWS</a></li>
-                <li><a href="/genantigravity/gcp-services.html" class="nav-link">GCP</a></li>
-                <li><a href="/genantigravity/azure-services.html" class="nav-link">Azure</a></li>
-                <li><a href="/genantigravity/security.html" class="nav-link">Security</a></li>
-                <li><a href="/genantigravity/blog.html" class="nav-link">Blog</a></li>
-                <li><a href="/genantigravity/learning.html" class="nav-link active">Learning</a></li>
-                <li><a href="/genantigravity/about.html" class="nav-link">About</a></li>
-            </ul>
-        </nav>
-        <div class="top-actions">
-            <a href="/genantigravity/login" class="cta-btn-top">Login</a>
-        </div>
-    </header>
 
-    <div class="container">
-        <h1>📚 Learning Center</h1>
-
-        <div class="channel-hero">
-            <div class="channel-name">🎬 The Growth Limitless</div>
-            <p class="channel-desc">
-                Practical lessons from a Cloud/DevOps engineer on building reliable systems and strong habits. Real-world guides cover Linux, AWS/GCP, AI, Python automation, Docker, Terraform, and production troubleshooting.
-            </p>
-            <a href="https://www.youtube.com/@thegrowthlimitless" target="_blank" class="youtube-link">► Subscribe on YouTube</a>
-        </div>
-
-        <h2>📖 What You'll Learn</h2>
-
-        <div class="section-box">
-            <h3>🏗️ Infrastructure & DevOps</h3>
-            <ul>
-                <li>Linux sysadmin essentials and advanced techniques</li>
-                <li>AWS & GCP architecture design patterns</li>
-                <li>Docker containerization and best practices</li>
-                <li>Terraform infrastructure-as-code workflows</li>
-                <li>Kubernetes deployment and scaling strategies</li>
-                <li>CI/CD pipelines and automated deployments</li>
-            </ul>
-        </div>
-
-        <div class="section-box">
-            <h3>⚙️ Automation & Integration</h3>
-            <ul>
-                <li>Python automation scripts for cloud operations</li>
-                <li>ETL pipelines and data workflows</li>
-                <li>AI integration in DevOps workflows</li>
-                <li>n8n workflow automation platform</li>
-                <li>Real-world troubleshooting from production</li>
-                <li>Deployment tips and deployment patterns</li>
-            </ul>
-        </div>
-
-        <div class="section-box">
-            <h3>🧠 Beyond Technology</h3>
-            <ul>
-                <li>Straightforward strategies for handling challenges</li>
-                <li>Building consistent execution habits</li>
-                <li>Financial independence through side projects</li>
-                <li>Reliability and hardening techniques</li>
-                <li>Lessons from failures and iteration</li>
-                <li>Actionable steps over theory</li>
-            </ul>
-        </div>
-
-        <h2>🌟 Tutor Spotlight</h2>
-        <div class="section-box">
-            <div class="tutor-name">Pranav Upadhyay</div>
-            <div class="cert-grid">
-                <div class="cert-card"><div class="cert-thumb">🔷</div><div class="cert-title">Microsoft Certified: Azure AI Fundamentals</div></div>
-                <div class="cert-card"><div class="cert-thumb">🔷</div><div class="cert-title">Microsoft Certified: Azure Fundamentals</div></div>
-                <div class="cert-card"><div class="cert-thumb">🟧</div><div class="cert-title">AWS Solutions Architect Associate</div></div>
-                <div class="cert-card"><div class="cert-thumb">☁️</div><div class="cert-title">Google Cloud Associate Cloud Engineer</div></div>
-                <div class="cert-card"><div class="cert-thumb">☁️</div><div class="cert-title">Google Cloud Professional Cloud DevOps Engineer</div></div>
-                <div class="cert-card"><div class="cert-thumb">☁️</div><div class="cert-title">Google Cloud Professional Cloud Architect</div></div>
+        <section class="public-section" aria-labelledby="next">
+            <div class="info-band">
+                <div><h2 id="next">Ready to run the labs yourself?</h2><p>Create an account and choose read-only audit mode during onboarding. The documentation lists every workspace view and what each role can do.</p></div>
+                <div class="public-actions"><a class="btn-primary" href="/genantigravity/signup">Create an account</a><a class="btn-secondary" href="/genantigravity/documentation.html">Read the docs</a></div>
             </div>
-        </div>
-
-        <h2>🎥 Content Style</h2>
-        <p>
-            <span class="highlight">Short to long-form videos</span> depending on topic depth. Expect <span class="highlight">screen shares</span>, <span class="highlight">quick demos</span>, and <span class="highlight">no fluff</span>—just practical knowledge you can apply immediately.
-        </p>
-
-
-        <div class="section-box">
-            <h3>📌 Weekly Drops Include</h3>
-            <ul>
-                <li>Tools like n8n and workflow automation</li>
-                <li>GKE (Google Kubernetes Engine) deployments</li>
-                <li>Complete DevOps automation setups</li>
-                <li>Life advice from someone who's failed a lot</li>
-                <li>Production-grade code examples</li>
-                <li>Real-world troubleshooting walkthroughs</li>
-            </ul>
-        </div>
-
-        <div class="cta-section">
-            <h3>🎯 Ready to Level Up Your DevOps Game?</h3>
-            <p>Subscribe to The Growth Limitless for weekly practical lessons on cloud, DevOps, automation, and building resilient systems.</p>
-            <a href="https://www.youtube.com/@thegrowthlimitless" target="_blank" class="cta-btn">Watch Now on YouTube</a>
-        </div>
-
-        <h2>💡 Key Takeaways</h2>
-        <p>
-            This channel prioritizes <span class="highlight">actionable knowledge</span> over endless theory. Whether you're setting up your first EC2 instance, scaling a Kubernetes cluster, or automating workflows with n8n, you'll find practical, battle-tested guidance from someone who has built and shipped real infrastructure at scale.
-        </p>
-
-        
-    </div>
+        </section>
+    </main>
+    <footer class="footer" data-public-footer>
+        <a href="/genantigravity/">GenAntiGravity</a> &middot; <a href="/genantigravity/features.html">Features</a> &middot; <a href="/genantigravity/aws-services.html">AWS</a> &middot; <a href="/genantigravity/azure-services.html">Microsoft Azure</a> &middot; <a href="/genantigravity/gcp-services.html">Google Cloud</a> &middot; <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a> &middot; <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a> &middot; <a href="/genantigravity/security.html">Security</a> &middot; <a href="/genantigravity/pricing">Pricing</a> &middot; <a href="/genantigravity/about.html">About</a> &middot; <a href="/genantigravity/blog.html">Blog</a> &middot; <a href="/genantigravity/learning.html">Learning center</a> &middot; <a href="/genantigravity/documentation.html">Documentation</a> &middot; <a href="/genantigravity/login">Log in</a>
+    </footer>
 </body>
 </html>

@@ -3,37 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Super Admin - GenAntiGravity</title>
+    <title>Platform administration - GenAntiGravity</title>
     <link rel="stylesheet" href="/genantigravity/assets/neo.css">
     <link rel="stylesheet" href="/genantigravity/assets/portal.css">
+    <link rel="stylesheet" href="/genantigravity/assets/admin.css">
     <script src="/genantigravity/assets/config.js"></script>
 </head>
-<body class="portal">
+<body class="portal admin">
     <div class="shell">
-        <aside class="side">
-            <a href="/genantigravity/" class="navbar-brand"><div class="brand-icon">G</div>
-                <div class="brand-text"><div class="brand-title">GenAntiGravity</div><div class="brand-subtitle">Super Admin</div></div></a>
+        <button id="menu" class="btn-secondary btn-sm" aria-controls="platformNav" aria-expanded="false" hidden>Menu</button>
+        <nav class="side" id="platformNav" aria-label="Platform administration" hidden>
+            <a href="/genantigravity/" class="navbar-brand"><div class="brand-icon">G</div><div class="brand-text"><div class="brand-title">GenAntiGravity</div><div class="brand-subtitle">Platform administration</div></div></a>
             <div class="side-group">Platform</div>
-            <a class="nav-item" href="/genantigravity/admin" data-view="overview">📊 Overview</a>
-            <a class="nav-item" href="/genantigravity/admin/tenants" data-view="tenants">🏢 Tenants</a>
-            <a class="nav-item" href="/genantigravity/admin/modules" data-view="modules">🧱 Golden Module Registry</a>
-            <a class="nav-item" href="/genantigravity/admin/policies" data-view="policies">🛡️ Policy Manager</a>
-            <a class="nav-item" href="/genantigravity/admin/ai" data-view="ai">🤖 AI Guardrails &amp; RAG</a>
-            <a class="nav-item" href="/genantigravity/admin/runners" data-view="runners">⚙️ Runner Queue</a>
-            <a class="nav-item" href="/genantigravity/admin/audit" data-view="audit">⛓️ Global Audit Log</a>
-            <div class="side-group">Switch</div>
-            <a class="nav-item" href="/genantigravity/app" id="toPortal" data-ext="1">↩ Client Portal</a>
-            <div class="side-foot">Super admin actions are recorded in the global audit log.</div>
-        </aside>
+            <a class="nav-item" href="/genantigravity/admin" data-view="overview">Overview</a>
+            <a class="nav-item" href="/genantigravity/admin/tenants" data-view="tenants">Tenants</a>
+            <a class="nav-item" href="/genantigravity/admin/modules" data-view="modules">Golden Module Registry</a>
+            <a class="nav-item" href="/genantigravity/admin/policies" data-view="policies">Policy Manager</a>
+            <a class="nav-item" href="/genantigravity/admin/ai" data-view="ai">AI Guardrails &amp; RAG</a>
+            <a class="nav-item" href="/genantigravity/admin/runners" data-view="runners">Runner Queue</a>
+            <a class="nav-item" href="/genantigravity/admin/audit" data-view="audit">Global Audit Log</a>
+            <div class="side-group">Client workspace</div>
+            <a class="nav-item" href="/genantigravity/app" id="toPortal" hidden></a>
+            <div class="side-foot">Platform changes are recorded in the global audit log.</div>
+        </nav>
         <div class="main">
-            <header class="topbar">
-                <h1 id="viewTitle">Overview</h1><span class="pill purple">super_admin</span><span class="spacer"></span>
-                <div class="user-chip"><div class="avatar" id="avatar">A</div><div id="userName" style="color:#f9fafb;font-weight:600"></div></div>
-                <button class="btn-secondary btn-sm" id="logoutBtn">Log out</button>
-            </header>
-            <main class="content" id="view"><div class="loading">Loading…</div></main>
+            <header class="topbar"><h1 id="viewTitle" tabindex="-1">Platform administration</h1><span class="spacer"></span><span id="userName"></span><button class="btn-secondary btn-sm" id="logoutBtn">Log out</button></header>
+            <div class="scope" id="scope" hidden><strong>Global · all tenants</strong><span id="membership"></span></div>
+            <main class="content" id="view"><div class="loading" role="status">Checking session…</div></main>
         </div>
     </div>
+    <dialog class="card" id="review" aria-labelledby="reviewTitle"><h2 id="reviewTitle"></h2><form id="reviewForm"><div id="reviewBody"></div><div class="row"><button type="button" class="btn-secondary" id="cancel">Cancel</button><button class="btn-primary" id="confirm">Confirm</button></div></form></dialog>
     <script src="/genantigravity/assets/portal-common.js"></script>
     <script src="/genantigravity/assets/admin.js"></script>
 </body>

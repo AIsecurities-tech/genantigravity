@@ -3,235 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GenAntiGravity - Sign In / Sign Up</title>
+    <title>Sign in to your workspace | GenAntiGravity</title>
+    <meta name="description" content="Sign in to the GenAntiGravity portal or register your workspace account. Registration does not process a payment.">
+    <link rel="stylesheet" href="/genantigravity/assets/neo.css">
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
-
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
-        body {
-            font-family: 'Inter', 'Poppins', sans-serif;
-            background: radial-gradient(circle at top left, rgba(15, 23, 42, 0.9), #020617 55%, #020617 100%);
-            color: #e5e7eb;
-            min-height: 100vh;
-        }
-
-        /* Top Navigation */
-        .topbar { 
-            display: flex; 
-            align-items: center; 
-            justify-content: space-between; 
-            padding: 20px 40px; 
-            position: sticky; 
-            top: 0; 
-            z-index: 50; 
-            background: rgba(15, 23, 42, 0.96); 
-            border-bottom: 1px solid rgba(15, 23, 42, 0.9);
-            box-shadow: 0 10px 30px rgba(15, 23, 42, 0.9);
-            backdrop-filter: blur(14px);
-        }
-
-        .brand { 
-            display: flex; 
-            align-items: center; 
-            gap: 12px; 
-            font-weight: 700; 
-            letter-spacing: 0.5px;
-            color: #f9fafb;
-        }
-
-        .brand-mark { 
-            width: 40px; 
-            height: 40px; 
-            border-radius: 8px; 
-            background: linear-gradient(135deg, #f97316 0%, #a855f7 100%); 
-            display: grid; 
-            place-items: center; 
-            color: #0b1120; 
-            font-weight: 800;
-            font-size: 1.2em;
-        }
-
-        .brand-name { font-size: 1.3em; color: #f9fafb; font-weight: 700; }
-        .brand-sub { color: #f97316; font-size: 0.8em; font-weight: 600; margin-top: 2px; }
-
-        .nav-links { display: flex; gap: 24px; flex-wrap: wrap; align-items: center; list-style: none; }
-
-        .nav-link { 
-            position: relative;
-            padding: 6px 0; 
-            border: none; 
-            background: transparent; 
-            color: #e5e7eb; 
-            cursor: pointer; 
-            transition: color 0.3s ease; 
-            text-decoration: none;
-            font-weight: 500;
-            font-size: 0.95em;
-        }
-
-        .nav-link:hover,
-        .nav-link.active {
-            color: #f97316;
-        }
-
-        .nav-link::after {
-            content: '';
-            position: absolute;
-            bottom: -4px;
-            left: 0;
-            width: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #f97316, #f97316, #a855f7);
-            transition: width 0.25s ease;
-        }
-
-        .nav-link:hover::after,
-        .nav-link.active::after {
-            width: 100%;
-        }
-
-        .top-actions { display: flex; gap: 12px; align-items: center; }
-
-        .cta-btn { 
-            padding: 10px 20px; 
-            border-radius: 999px; 
-            font-weight: 600; 
-            cursor: pointer; 
-            border: none; 
-            transition: all 0.2s ease; 
-            background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%); 
-            color: #0b1120; 
-            box-shadow: 0 10px 26px rgba(236, 72, 153, 0.7); 
-            text-decoration: none;
-            font-size: 0.95em;
-        }
-
-        .cta-btn:hover { 
-            transform: translateY(-2px) scale(1.02);
-            box-shadow: 0 16px 34px rgba(236, 72, 153, 0.9);
-        }
-
-        .layout { 
-            display: grid; 
-            grid-template-columns: 1fr 1fr; 
-            gap: 60px; 
-            padding: 60px 40px;
-            max-width: 1400px;
-            margin: 0 auto;
-        }
-
-        /* Left Side - Cloud Consoles */
-        .cloud-section {
-            display: flex;
-            flex-direction: column;
-            gap: 32px;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .cloud-header {
-            text-align: center;
-            margin-bottom: 20px;
-        }
-
-        .cloud-header h1 {
-            font-size: 2.6em;
-            color: #f9fafb;
-            margin-bottom: 12px;
-            font-weight: 800;
-        }
-
-        .cloud-header p { 
-            color: #9ca3af; 
-            font-size: 1.05em;
-            font-weight: 500;
-        }
-
-        .cloud-buttons {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            width: 100%;
-            max-width: 340px;
-        }
-
-        .cloud-btn {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 14px;
-            padding: 16px 24px;
-            border-radius: 10px;
-            border: 2px solid;
-            background: #020617;
-            color: #e5e7eb;
-            cursor: pointer;
-            font-size: 1.05em;
-            font-weight: 600;
-            transition: all 0.3s ease;
-        }
-
-        .cloud-btn.aws {
-            border-color: #FF9900;
-            color: #FF9900;
-        }
-
-        .cloud-btn.aws:hover {
-            background: rgba(255, 153, 0, 0.1);
-            box-shadow: 0 18px 40px rgba(8, 47, 73, 0.9);
-            transform: translateY(-4px);
-        }
-
-        .cloud-btn.gcp {
-            border-color: #4285F4;
-            color: #4285F4;
-        }
-
-        .cloud-btn.gcp:hover {
-            background: rgba(66, 133, 244, 0.12);
-            box-shadow: 0 18px 40px rgba(8, 47, 73, 0.9);
-            transform: translateY(-4px);
-        }
-
-        .cloud-btn.azure {
-            border-color: #0078D4;
-            color: #0078D4;
-        }
-
-        .cloud-btn.azure:hover {
-            background: rgba(0, 120, 212, 0.14);
-            box-shadow: 0 18px 40px rgba(8, 47, 73, 0.9);
-            transform: translateY(-4px);
-        }
-
-        .cloud-icon { font-size: 1.6em; }
-
-        .cloud-icon-img {
-            width: 24px;
-            height: 24px;
-            object-fit: contain;
-            display: block;
-        }
-
-        /* Right Side - Auth Forms */
-        .auth-section {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .auth-container {
-            background: #020617;
-            border: 1px solid #1f2937;
-            border-radius: 18px;
-            padding: 40px;
-            width: 100%;
-            max-width: 420px;
-            box-shadow: 0 24px 60px rgba(15, 23, 42, 0.9);
-        }
-
+        .layout { display:grid; grid-template-columns:minmax(0, .9fr) minmax(0, 1fr); gap:clamp(30px, 7vw, 96px); max-width:1150px; margin:auto; padding:clamp(40px, 7vw, 92px) 24px; align-items:start; }
+        .auth-intro { padding-top:24px; }
+        .auth-intro h1 { color:#f9fafb; font-size:clamp(2.1rem, 4.8vw, 4rem); line-height:1.08; margin:12px 0 20px; }
+        .auth-intro p { color:#cbd5e1; margin-bottom:18px; }
+        .auth-intro a { color:#fdba74; }
+        .auth-container { min-width:0; background:#0b1120; border:1px solid #374151; border-top:3px solid #a855f7; border-radius:18px; padding:clamp(20px,4vw,40px); }
+        .auth-container button, .auth-container input { font-family:inherit; }
         .auth-tabs { 
             display: flex; 
             gap: 0; 
@@ -245,7 +27,7 @@
             background: transparent;
             border: none;
             color: #9ca3af;
-            cursor: auto;
+            cursor: pointer;
             font-weight: 600;
             border-bottom: 3px solid transparent;
             transition: all 0.3s ease;
@@ -279,7 +61,7 @@
             background: #020617;
             border: 1px solid #1f2937;
             border-radius: 8px;
-            color: #1a1a2e;
+            color: #e5e7eb;
             font-size: 0.95em;
             transition: all 0.2s ease;
         }
@@ -292,18 +74,18 @@
             box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
         }
 
-        .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .two-col { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 
-        .error-msg { color: #dc2626; font-size: 0.85em; margin-top: 4px; display: none; font-weight: 500; }
+        .error-msg { color: #fda4af; font-size: 0.85em; margin-top: 4px; display: none; font-weight: 500; }
         .error-msg.show { display: block; }
 
         .submit-btn {
             width: 100%;
             padding: 11px;
-            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            background: linear-gradient(100deg, #fb923c, #d8b4fe);
             border: none;
             border-radius: 8px;
-            color: white;
+            color: #0b1120;
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
@@ -331,7 +113,7 @@
             background: #020617;
             border: 1px solid #1f2937;
             border-radius: 8px;
-            color: #1a1a2e;
+            color: #e5e7eb;
             cursor: pointer;
             transition: all 0.3s ease;
             display: flex;
@@ -361,11 +143,11 @@
         }
         .success-msg.show { display: block; }
         .sso-toggle { display: flex; justify-content: space-between; align-items: center; margin: 14px 0 4px; font-size: 0.85em; color: #9ca3af; }
-        .sso-toggle a { color: #f97316; cursor: pointer; text-decoration: none; font-weight: 600; }
-        .hint { font-size: 0.8em; color: #6b7280; margin-top: 4px; }
+        .sso-toggle button { background:transparent; border:0; font:inherit; color: #f97316; cursor: pointer; text-decoration: none; font-weight: 600; }
+        .hint { font-size: 0.8em; color: #a1aab9; margin-top: 4px; }
         .mfa-secret { font-family: Consolas, monospace; letter-spacing: 0.12em; background: #020617; border: 1px dashed #f97316; color: #fdba74;
                       padding: 12px; border-radius: 10px; text-align: center; font-size: 1.05em; word-break: break-all; margin: 10px 0; }
-        .code-input { letter-spacing: 0.5em; text-align: center; font-size: 1.3em !important; font-family: Consolas, monospace; }
+        .code-input { letter-spacing: min(0.5em, 1.5vw); text-align: center; font-size: 1.3em !important; font-family: Consolas, monospace; }
         .trust-list { list-style: none; margin-top: 26px; display: grid; gap: 10px; max-width: 420px; }
         .trust-list li { display: flex; gap: 10px; color: #cbd5f5; font-size: 0.92em; }
         .trust-list li span { color: #4ade80; font-weight: 700; }
@@ -374,135 +156,78 @@
 
         @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
-        @media (max-width: 1100px) {
-            .layout { 
-                grid-template-columns: 1fr; 
-                padding: 40px 24px;
-                gap: 40px;
-            }
-            .cloud-section { order: 2; }
-            .auth-section { order: 1; }
-        }
-
-        @media (max-width: 700px) {
-            .topbar { 
-                padding: 16px; 
-                flex-wrap: wrap; 
-                gap: 12px;
-            }
-            .nav-links { gap: 8px; }
-            .nav-link { font-size: 0.85em; }
-            .layout { 
-                padding: 32px 16px; 
-                gap: 32px;
-            }
-            .cloud-header h1 { font-size: 2em; }
-            .auth-container { padding: 28px; }
-            .cloud-buttons { max-width: 100%; }
-        }
+        .layout, .pub-foot-inner { overflow-wrap:anywhere; }
+        .sso-toggle { flex-wrap:wrap; gap:0 10px; }
+        .sso-toggle button, .auth-container summary, .auth-container input, .auth-container button { min-height:44px; }
+        .auth-container :is(button,summary,a):focus-visible { outline:2px solid #d8b4fe; outline-offset:2px; }
+        .auth-container details { margin:10px 0; }
+        .auth-container summary { color:#d8b4fe; cursor:pointer; padding:8px 0; }
+        .auth-status { font-size:.9em; color:#fdba74; }
+        .auth-status:not(:empty) { margin-bottom:16px; }
+        .auth-container [hidden] { display:none; }
+        @media (max-width: 760px) { .layout { grid-template-columns:minmax(0,1fr); gap:18px; padding:26px 16px; } .auth-intro { padding-top:0; } }
+        @media (max-width: 400px) { .two-col { grid-template-columns:1fr; gap:0; } }
+        @media (prefers-reduced-motion: reduce) { .auth-form.active { animation:none; } .auth-container * { transition:none !important; } }
     </style>
     <script src="/genantigravity/assets/config.js"></script>
 </head>
 <body>
-    <header class="topbar">
-        <div class="brand">
-            <div class="brand-mark">G</div>
-            <div>
-                <div class="brand-name">GenAntiGravity</div>
-                <div class="brand-sub">AI-Powered DevOps</div>
-            </div>
+    <nav class="navbar" data-public-nav aria-label="Main navigation">
+        <a class="navbar-brand" href="/genantigravity/"><span class="brand-icon">G</span><span class="brand-title">GenAntiGravity</span></a>
+        <a href="/genantigravity/features.html">Features</a><a href="/genantigravity/pricing">Pricing</a><a href="/genantigravity/documentation.html">Docs</a>
+    </nav>
+    <main class="layout">
+        <div class="auth-intro">
+            <span class="section-eyebrow">Workspace access</span>
+            <h1 id="authHeading">Sign in to your workspace</h1>
+            <p id="authIntro">Use your workspace account to return to architecture reviews, policy checks and evidence.</p>
+            <p>Looking for a walkthrough? Explore the <a href="/genantigravity/#live-demo">architecture simulation</a> without connecting a cloud account.</p>
         </div>
-        <nav>
-            <ul class="nav-links">
-                <li><a href="/genantigravity/" class="nav-link">Home</a></li>
-                <li><a href="/genantigravity/features.html" class="nav-link">Features</a></li>
-                <li><a href="/genantigravity/pricing" class="nav-link">Pricing</a></li>
-                <li><a href="/genantigravity/aws-services.html" class="nav-link">AWS</a></li>
-                <li><a href="/genantigravity/gcp-services.html" class="nav-link">GCP</a></li>
-                <li><a href="/genantigravity/azure-services.html" class="nav-link">Azure</a></li>
-                <li><a href="/genantigravity/security.html" class="nav-link">Security</a></li>
-                <li><a href="/genantigravity/blog.html" class="nav-link">Blog</a></li>
-                <li><a href="/genantigravity/learning.html" class="nav-link">Learning</a></li>
-                <li><a href="/genantigravity/about.html" class="nav-link">About</a></li>
-            </ul>
-        </nav>
-        <div class="top-actions">
-            <a href="/genantigravity/signup" class="cta-btn" id="topSignup">Sign Up</a>
-        </div>
-    </header>
-
-    <div class="layout">
-        <div class="cloud-section">
-            <div class="cloud-header">
-                <h1>🚀 Connect Your Cloud</h1>
-                <p>Choose your cloud provider to deploy</p>
-            </div>
-
-            <div class="cloud-buttons">
-                <button class="cloud-btn aws" onclick="goToCloud('aws')">
-                    <img class="cloud-icon-img" src="https://www.vectorlogo.zone/logos/amazon_aws/amazon_aws-icon.svg" alt="AWS logo">
-                    <span>AWS Console</span>
-                </button>
-                <button class="cloud-btn gcp" onclick="goToCloud('gcp')">
-                    <img class="cloud-icon-img" src="https://www.vectorlogo.zone/logos/google_cloud/google_cloud-icon.svg" alt="Google Cloud logo">
-                    <span>GCP Console</span>
-                </button>
-                <button class="cloud-btn azure" onclick="goToCloud('azure')">
-                    <img class="cloud-icon-img" src="https://www.vectorlogo.zone/logos/microsoft_azure/microsoft_azure-icon.svg" alt="Microsoft Azure logo">
-                    <span>Azure Console</span>
-                </button>
-            </div>
-            <ul class="trust-list">
-                <li><span>✓</span> Zero static root keys: connect with roles, Workload Identity or Managed Identity</li>
-                <li><span>✓</span> Start in Read-Only Audit Mode, deploy only when you are ready</li>
-                <li><span>✓</span> Export Code Only option for your own CI/CD</li>
-                <li><span>✓</span> MFA required for Tech Leads and Admins</li>
-            </ul>
-        </div>
-
         <div class="auth-section">
             <div class="auth-container">
+                <div class="auth-status" id="authStatus" role="status"></div>
+                <div class="error-msg" role="alert" id="oauthError"></div>
                 <div class="auth-tabs">
-                    <button class="tab-btn active" data-tab="signin">Sign In</button>
-                    <button class="tab-btn" data-tab="signup">Sign Up</button>
+                    <button class="tab-btn active" data-tab="signin" aria-pressed="true">Sign In</button>
+                    <button class="tab-btn" data-tab="signup" aria-pressed="false">Sign Up</button>
                 </div>
 
                 <form class="auth-form active" id="signInForm" data-tab="signin">
                     <div class="success-msg" id="signInSuccess">Signed in! Redirecting...</div>
-                    <div class="error-msg" id="oauthError"></div>
+
 
                     <div class="form-group">
-                        <label>Email</label>
-                        <input type="text" id="signInEmail" required>
-                        <div class="error-msg" id="signInEmailError"></div>
+                        <label for="signInEmail">Email</label>
+                        <input type="text" id="signInEmail" autocomplete="username" required>
+                        <div class="error-msg" role="alert" id="signInEmailError"></div>
                     </div>
 
                     <div class="form-group">
-                        <label>Password</label>
-                        <input type="password" id="signInPassword" required>
-                        <div class="error-msg" id="signInPasswordError"></div>
+                        <label for="signInPassword">Password</label>
+                        <input type="password" id="signInPassword" autocomplete="current-password" required>
+                        <div class="error-msg" role="alert" id="signInPasswordError"></div>
                     </div>
 
                     <button type="submit" class="submit-btn">Sign In</button>
-                    <div class="sso-toggle"><span>Company uses SAML SSO?</span><a onclick="showForm('ssoForm')">Enterprise SSO →</a></div>
+                    <div class="sso-toggle"><span>Company uses SAML SSO?</span><button type="button" onclick="showForm('ssoForm')">Enterprise SSO →</button></div>
 
-                    <div class="oauth-divider">Or continue with</div>
+                    <div class="oauth-divider" hidden>Or continue with</div>
                     <div class="oauth-buttons">
-                        <button type="button" class="oauth-btn" onclick="oauth('google')">📧 Google</button>
-                        <button type="button" class="oauth-btn" onclick="oauth('github')">🐙 GitHub</button>
-                        <button type="button" class="oauth-btn" onclick="oauth('microsoft')">🪟 Microsoft</button>
+                        <button type="button" class="oauth-btn" hidden data-provider="google" onclick="oauth('google')">Google</button>
+                        <button type="button" class="oauth-btn" hidden data-provider="github" onclick="oauth('github')">GitHub</button>
+                        <button type="button" class="oauth-btn" hidden data-provider="microsoft" onclick="oauth('microsoft')">Microsoft</button>
                     </div>
                 </form>
 
                 <form class="auth-form" id="ssoForm" data-tab="sso">
                     <div class="form-group">
-                        <label>Work Email</label>
+                        <label for="ssoEmail">Work Email</label>
                         <input type="email" id="ssoEmail" placeholder="you@company.com" required>
-                        <div class="error-msg" id="ssoError"></div>
-                        <div class="hint">We'll send you to your company's identity provider (Okta, Entra ID, Google Workspace…).</div>
+                        <div class="error-msg" role="alert" id="ssoError"></div>
+                        <div class="hint">Use the email domain configured by your organisation.</div>
                     </div>
                     <button type="submit" class="submit-btn">Continue with SSO</button>
-                    <div class="sso-toggle"><span></span><a onclick="showForm('signInForm')">← Back to password sign in</a></div>
+                    <div class="sso-toggle"><span></span><button type="button" onclick="showForm('signInForm')">← Back to password sign in</button></div>
                 </form>
 
                 <form class="auth-form" id="mfaForm" data-tab="mfa">
@@ -518,11 +243,12 @@
                         <div class="form-group"><label>🔐 Two-factor authentication</label><div class="hint">Enter the 6-digit code from your authenticator app.</div></div>
                     </div>
                     <div class="form-group">
+                        <label for="mfaCode">Six-digit authenticator code</label>
                         <input type="text" id="mfaCode" class="code-input" inputmode="numeric" maxlength="6" placeholder="000000" autocomplete="one-time-code" required>
-                        <div class="error-msg" id="mfaError"></div>
+                        <div class="error-msg" role="alert" id="mfaError"></div>
                     </div>
                     <button type="submit" class="submit-btn">Verify</button>
-                    <div class="sso-toggle"><span></span><a onclick="showForm('signInForm')">← Cancel</a></div>
+                    <div class="sso-toggle"><span></span><button type="button" onclick="showForm('signInForm')">← Cancel</button></div>
                 </form>
 
                 <form class="auth-form" id="signUpForm" data-tab="signup">
@@ -531,138 +257,111 @@
 
                     <div class="two-col">
                         <div class="form-group">
-                            <label>First Name *</label>
-                            <input type="text" id="firstName" required>
-                            <div class="error-msg" id="firstNameError"></div>
+                            <label for="firstName">First Name *</label>
+                            <input type="text" id="firstName" autocomplete="given-name" required>
+                            <div class="error-msg" role="alert" id="firstNameError"></div>
                         </div>
                         <div class="form-group">
-                            <label>Last Name *</label>
-                            <input type="text" id="lastName" required>
-                            <div class="error-msg" id="lastNameError"></div>
+                            <label for="lastName">Last Name *</label>
+                            <input type="text" id="lastName" autocomplete="family-name" required>
+                            <div class="error-msg" role="alert" id="lastNameError"></div>
                         </div>
                     </div>
 
                     <div class="form-group">
-                        <label>Organization *</label>
-                        <input type="text" id="organization" placeholder="Acme Inc." required>
-                        <div class="error-msg" id="organizationError"></div>
+                        <label for="organization">Organization (or enter an invite code below)</label>
+                        <input type="text" id="organization" autocomplete="organization">
+                        <div class="error-msg" role="alert" id="organizationError"></div>
                     </div>
 
                     <div class="form-group">
-                        <label>Invite Code (optional)</label>
+                        <label for="inviteCode">Invite Code (optional)</label>
                         <input type="text" id="inviteCode" placeholder="Joining an existing team? Paste your invite code">
-                        <div class="error-msg" id="inviteError"></div>
+                        <div class="error-msg" role="alert" id="inviteError"></div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="signUpEmail">Work Email *</label>
+                        <input type="email" autocomplete="email" id="signUpEmail" placeholder="you@company.com" required>
+                        <div class="error-msg" role="alert" id="signUpEmailError"></div>
+                    </div>
+
+
+                    <div class="form-group">
+                        <label for="signUpPassword">Password *</label>
+                        <input type="password" id="signUpPassword" autocomplete="new-password" required>
+                        <div class="error-msg" role="alert" id="signUpPasswordError"></div>
                     </div>
 
                     <div class="form-group">
-                        <label>Birth Date</label>
+                        <label for="retypePassword">Retype Password *</label>
+                        <input type="password" id="retypePassword" autocomplete="new-password" required>
+                        <div class="error-msg" role="alert" id="retypePasswordError"></div>
+                    </div>
+
+
+
+                    <details>
+                        <summary>Optional profile details</summary>
+                    <div class="form-group">
+                        <label for="birthDate">Birth Date</label>
                         <input type="date" id="birthDate" max="2020-12-31">
-                        <div class="error-msg" id="birthDateError"></div>
+                        <div class="error-msg" role="alert" id="birthDateError"></div>
                     </div>
-
                     <div class="form-group">
-                        <label>Work Email *</label>
-                        <input type="email" id="signUpEmail" placeholder="you@company.com" required>
-                        <div class="error-msg" id="signUpEmailError"></div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Instagram Username</label>
+                        <label for="instagramUsername">Instagram Username</label>
                         <input type="text" id="instagramUsername" placeholder="@username">
-                        <div class="error-msg" id="instagramError"></div>
+                        <div class="error-msg" role="alert" id="instagramError"></div>
                     </div>
-
                     <div class="form-group">
-                        <label>Password *</label>
-                        <input type="password" id="signUpPassword" required>
-                        <div class="error-msg" id="signUpPasswordError"></div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Retype Password *</label>
-                        <input type="password" id="retypePassword" required>
-                        <div class="error-msg" id="retypePasswordError"></div>
-                    </div>
-
-                    <div class="form-group">
-                        <label>Mobile Number (Indian)</label>
+                        <label for="mobileNumber">Mobile Number (Indian)</label>
                         <input type="tel" id="mobileNumber" placeholder="+91 98765 43210" pattern="^(\+91[\-\s]?)?[6-9]\d{9}$">
-                        <div class="error-msg" id="mobileError"></div>
+                        <div class="error-msg" role="alert" id="mobileError"></div>
                     </div>
-
                     <div class="form-group">
-                        <label>LinkedIn Profile</label>
+                        <label for="linkedinProfile">LinkedIn Profile</label>
                         <input type="url" id="linkedinProfile" placeholder="https://linkedin.com/in/yourname" pattern="^https?://(www\.)?linkedin\.com/in/[a-zA-Z0-9\-]+/?$">
-                        <div class="error-msg" id="linkedinError"></div>
+                        <div class="error-msg" role="alert" id="linkedinError"></div>
                     </div>
+                    </details>
 
                     <button type="submit" class="submit-btn">Create Account</button>
 
-                    <div class="oauth-divider">Or sign up with</div>
+                    <div class="oauth-divider" hidden>Or sign up with</div>
                     <div class="oauth-buttons">
-                        <button type="button" class="oauth-btn" onclick="oauth('google')">📧 Google</button>
-                        <button type="button" class="oauth-btn" onclick="oauth('github')">🐙 GitHub</button>
-                        <button type="button" class="oauth-btn" onclick="oauth('microsoft')">🪟 Microsoft</button>
+                        <button type="button" class="oauth-btn" hidden data-provider="google" onclick="oauth('google')">Google</button>
+                        <button type="button" class="oauth-btn" hidden data-provider="github" onclick="oauth('github')">GitHub</button>
+                        <button type="button" class="oauth-btn" hidden data-provider="microsoft" onclick="oauth('microsoft')">Microsoft</button>
                     </div>
                 </form>
             </div>
         </div>
-    </div>
+    </main>
+    <footer class="footer" data-public-footer><div class="footer-content"><a href="/genantigravity/">GenAntiGravity</a><a href="/genantigravity/pricing">Pricing</a><a href="/genantigravity/security.html">Security</a><a href="/genantigravity/documentation.html">Documentation</a></div></footer>
 
     <script>
         const API_BASE = GA_API('/api');
-        let autoFetchedLocation = '';
-
-        // Auto-fetch location silently on page load
-        function autoFetchLocation() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(
-                    async (position) => {
-                        try {
-                            const { latitude, longitude } = position.coords;
-                            const res = await fetch(`https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&zoom=10&addressdetails=1`);
-                            const data = await res.json();
-                            const addr = data.address || {};
-                            
-                            const city = addr.city || addr.town || addr.village || addr.county || '';
-                            const state = addr.state || addr.province || '';
-                            const country = addr.country || '';
-                            
-                            autoFetchedLocation = [city, state, country].filter(Boolean).join(', ') || 'Unknown Location';
-                        } catch (e) {
-                            autoFetchedLocation = 'Unknown Location';
-                        }
-                    },
-                    () => {
-                        autoFetchedLocation = 'Unknown Location';
-                    }
-                );
-            } else {
-                autoFetchedLocation = 'Unknown Location';
-            }
-        }
-
-        window.addEventListener('load', autoFetchLocation);
-
+        const unavailable = 'Unable to sign in right now, please try again.';
+        const serviceStatus = document.getElementById('authStatus');
         document.querySelectorAll('.tab-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 const tab = btn.dataset.tab;
                 document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
                 document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
                 btn.classList.add('active');
+                document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+                const url = new URL(location.href);
+                url.pathname = GA_PATH('/' + (tab === 'signup' ? 'signup' : 'login') + (window.GA_CONFIG.base ? '/' : ''));
+                history.replaceState(null, '', url.pathname + url.search + url.hash);
+                const heading = tab === 'signup' ? 'Create your workspace account' : 'Sign in to your workspace';
+                document.getElementById('authHeading').textContent = heading;
+                document.title = heading + ' | GenAntiGravity';
+                document.getElementById('authIntro').textContent = tab === 'signup' ? 'Register with your work email or join your team with an invite code. Registration does not activate a subscription or collect payment.' : 'Use your workspace account to return to architecture reviews, policy checks and evidence.';
                 document.querySelector(`form[data-tab="${tab}"]`).classList.add('active');
                 clearErrors();
             });
         });
-
-        function goToCloud(provider) {
-            const urls = {
-                'aws': 'https://console.aws.amazon.com',
-                'gcp': 'https://console.cloud.google.com',
-                'azure': 'https://portal.azure.com'
-            };
-            window.open(urls[provider], '_blank');
-        }
 
         document.getElementById('signUpForm').addEventListener('submit', async (e) => {
             e.preventDefault();
@@ -678,7 +377,6 @@
                 inviteCode: document.getElementById('inviteCode').value.trim() || null,
                 password: document.getElementById('signUpPassword').value.trim(),
                 retypePassword: document.getElementById('retypePassword').value.trim(),
-                location: autoFetchedLocation || 'Unknown Location',
                 mobileNumber: document.getElementById('mobileNumber').value.trim(),
                 linkedinProfile: document.getElementById('linkedinProfile').value.trim()
             };
@@ -702,7 +400,7 @@
 
                 const data = await res.json();
 
-                if (res.ok) {
+                if (res.ok && data.status === 'success') {
                     document.getElementById('signUpSuccess').classList.add('show');
                     document.getElementById('signInEmail').value = formData.email;
                     document.getElementById('signUpForm').reset();
@@ -710,10 +408,10 @@
                         document.querySelector('.tab-btn[data-tab="signin"]').click();
                     }, 1500);
                 } else {
-                    showError('firstNameError', data.error || 'Signup failed');
+                    showError('oauthError', res.status >= 500 ? unavailable : data.error || 'Registration was not confirmed. Please try again.');
                 }
             } catch (error) {
-                showError('firstNameError', 'Network error');
+                showError('oauthError', unavailable);
             }
         });
 
@@ -739,12 +437,12 @@
                 const data = await res.json();
 
                 if (res.ok) {
-                    handleLogin(data);
+                    await handleLogin(data);
                 } else {
-                    showError('signInEmailError', data.error || 'Invalid credentials');
+                    showError('signInEmailError', res.status >= 500 ? unavailable : data.error || 'Sign-in was not confirmed.');
                 }
             } catch (error) {
-                showError('signInEmailError', 'Network error');
+                showError('oauthError', unavailable);
             }
         });
 
@@ -752,23 +450,35 @@
         let mfaToken = null, mfaMode = null;
         function showForm(id) {
             document.querySelectorAll('.auth-form').forEach(f => f.classList.remove('active'));
-            document.getElementById(id).classList.add('active');
+            const form = document.getElementById(id);
+            form.classList.add('active');
+            if (id !== 'mfaForm') form.querySelector('input').focus();
             clearErrors();
         }
+        function protectedNext(value) {
+            if (!value || !value.startsWith('/') || value.startsWith('//') || value.split(/[?#]/, 1)[0].includes('\\')) return '';
+            try {
+                const url = new URL(value, location.origin);
+                if (url.origin !== location.origin) return '';
+                const path = GA_REL(url.pathname);
+                if (!/^\/app(?:\/(?:overview|architect|scanner|resources|compliance|drift|deployments|integrations|audit-logs|settings))?\/?$/.test(path)) return '';
+                return path + url.search + url.hash;
+            } catch { return ''; }
+        }
+        let next = protectedNext(new URLSearchParams(location.search).get('next'));
         function finish(data) {
             localStorage.setItem('authToken', data.token);
             localStorage.setItem('user', JSON.stringify(data.user));
             document.getElementById('signInSuccess').classList.add('show');
             const u = data.user || {};
-            const next = new URLSearchParams(location.search).get('next');
-            let dest = '/app';
+            let dest = next || '/app';
             if (u.role === 'super_admin' && !u.orgId) dest = '/admin';
-            else if (!u.orgId || !u.onboarded) dest = '/onboarding';
-            else if (next && next.startsWith('/') && !next.startsWith('//')) dest = next;
+            else if (!u.orgId || !u.onboarded) dest = '/onboarding' + (next ? '?next=' + encodeURIComponent(next) : '');
             setTimeout(() => window.location.href = GA_PATH(dest), 700);
         }
         async function handleLogin(data) {
-            if (data.token) return finish(data);
+            if (data.token && data.user) return finish(data);
+            if (!data.mfaToken) return showError('oauthError', 'Sign-in was not confirmed. Please try again.');
             mfaToken = data.mfaToken;
             showForm('mfaForm');
             document.getElementById('mfaCode').value = '';
@@ -796,19 +506,30 @@
             try {
                 const r = await fetch(`${API_BASE}${url}`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${mfaToken}` }, body: JSON.stringify({ code }) });
                 const d = await r.json();
-                if (r.ok && d.token) finish(d); else showError('mfaError', d.detail || 'Invalid code');
-            } catch (err) { showError('mfaError', 'Network error'); }
+                if (r.ok && d.token && d.user) finish(d); else showError('mfaError', r.status >= 500 ? unavailable : d.detail || 'Verification failed. Check the code and try again.');
+            } catch (err) { showError('mfaError', unavailable); }
         });
 
         // ---------- OAuth (Google / GitHub / Microsoft) ----------
         let oauthProviders = {};
-        fetch(`${API_BASE}/auth/oauth/providers`).then(r => r.json()).then(d => { oauthProviders = d.providers || {}; }).catch(() => {});
+        fetch(`${API_BASE}/auth/oauth/providers`).then(r => {
+            if (!r.ok) throw new Error();
+            return r.json();
+        }).then(d => {
+            oauthProviders = d.providers || {};
+            document.querySelectorAll('[data-provider]').forEach(b => { b.hidden = !oauthProviders[b.dataset.provider]; });
+            document.querySelectorAll('.oauth-divider').forEach(el => { el.hidden = !Object.values(oauthProviders).some(Boolean); });
+        }).catch(() => {});
+        const oauthNextKey = GA_PATH('/login') + ':oauthNext';
         function oauth(provider) {
             if (!oauthProviders[provider]) {
                 showError('oauthError', `${provider[0].toUpperCase() + provider.slice(1)} sign-in is not configured on this server yet. Use email and password.`);
-                document.querySelector('.tab-btn[data-tab="signin"]').click();
                 return;
             }
+            try {
+                sessionStorage.removeItem(oauthNextKey);
+                if (next) sessionStorage.setItem(oauthNextKey, JSON.stringify({ next, expires: Date.now() + 600000 }));
+            } catch { /* Sign-in also works without session storage. */ }
             window.location.href = `${API_BASE}/auth/oauth/${provider}/start`;
         }
 
@@ -820,28 +541,42 @@
             try {
                 const r = await fetch(`${API_BASE}/auth/sso/discover?email=${encodeURIComponent(email)}`);
                 const d = await r.json();
+                if (!r.ok) return showError('ssoError', r.status >= 500 ? unavailable : 'SSO discovery was not completed. Check with your administrator.');
                 if (d.ssoEnabled) window.location.href = GA_API(d.loginUrl);
                 else showError('ssoError', 'SSO is not enabled for this email domain. Use password sign in or ask your admin.');
-            } catch (err) { showError('ssoError', 'Network error'); }
+            } catch (err) { showError('ssoError', unavailable); }
         });
 
         // ---------- URL state: OAuth return, errors, invite links, plan ----------
+        const authReturn = new URLSearchParams(location.hash.slice(1));
         (function initFromUrl() {
             const q = new URLSearchParams(location.search);
-            const h = new URLSearchParams(location.hash.slice(1));
+            const h = authReturn;
+            try {
+                const saved = sessionStorage.getItem(oauthNextKey);
+                sessionStorage.removeItem(oauthNextKey);
+                if (saved && (h.get('token') || h.get('mfaToken'))) {
+                    const attempt = JSON.parse(saved);
+                    next = attempt.expires > Date.now() ? protectedNext(attempt.next) : '';
+                }
+            } catch { /* No saved return path. */ }
             if (h.get('token')) { history.replaceState(null, '', GA_PATH('/login')); fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${h.get('token')}` } })
-                .then(r => r.json()).then(d => finish({ token: h.get('token'), user: d.user })); }
+                .then(r => r.ok ? r.json() : Promise.reject()).then(d => {
+                    if (d.scope !== 'full' || !d.user) throw new Error();
+                    finish({ token: h.get('token'), user: d.user });
+                }).catch(() => showError('oauthError', 'Your sign-in could not be verified. Try signing in again.')); }
             else if (h.get('mfaToken')) { history.replaceState(null, '', GA_PATH('/login'));
-                handleLogin({ mfaToken: h.get('mfaToken'), mfaSetupRequired: h.get('status') === 'mfa_setup_required' }); }
+                handleLogin({ mfaToken: h.get('mfaToken'), mfaSetupRequired: h.get('status') === 'mfa_setup_required' }).catch(() => showError('mfaError', unavailable)); }
             const errs = { oauth_failed: 'Sign-in with the provider failed.', oauth_state: 'Sign-in expired, please retry.',
                            oauth_no_email: 'Your provider did not share a verified email.', sso_not_configured: 'SSO is not configured for that organization.' };
             const err = q.get('error');
-            if (/\/signup\/?$/.test(location.pathname) || q.get('invite') || q.get('plan')) document.querySelector('.tab-btn[data-tab="signup"]').click();
+            const planDefaultsToSignup = q.get('plan') && !/\/login\/?$/.test(location.pathname);
+            if (/\/signup\/?$/.test(location.pathname) || q.get('mode') === 'signup' || q.get('invite') || planDefaultsToSignup) document.querySelector('.tab-btn[data-tab="signup"]').click();
             if (err) showError('oauthError', errs[err] || err.replace(/_/g, ' '));
             if (q.get('invite')) { document.getElementById('inviteCode').value = q.get('invite'); }
             if (q.get('email')) { document.getElementById('signUpEmail').value = q.get('email'); }
             const plans = { starter: 'Starter plan', growth: 'Growth plan', business: 'Business plan', enterprise: 'Enterprise plan' };
-            if (plans[q.get('plan')]) { const b = document.getElementById('planBadge'); b.textContent = '✨ ' + plans[q.get('plan')]; b.classList.add('show'); }
+            if (plans[q.get('plan')]) { const b = document.getElementById('planBadge'); b.textContent = ['Selected: ' + plans[q.get('plan')], {inr: 'INR', usd: 'USD'}[q.get('currency')], {m: 'monthly', y: 'annual'}[q.get('billing')]].filter(Boolean).join(' · '); b.classList.add('show'); }
         })();
 
         function showError(id, msg) {
@@ -849,6 +584,15 @@
             if (el) {
                 el.textContent = msg;
                 el.classList.add('show');
+                const input = el.closest('.form-group')?.querySelector('input');
+                if (input) {
+                    input.setAttribute('aria-describedby', id);
+                    input.focus({ preventScroll: true });
+                } else {
+                    el.tabIndex = -1;
+                    el.focus({ preventScroll: true });
+                }
+                el.scrollIntoView({ block: 'center', behavior: 'instant' });
             }
         }
 
@@ -860,10 +604,14 @@
             document.querySelectorAll('.success-msg').forEach(el => el.classList.remove('show'));
         }
 
-        if (localStorage.getItem('authToken') && !location.hash) {
+        if (localStorage.getItem('authToken') && !authReturn.toString() && !new URLSearchParams(location.search).has('error')) {
             fetch(`${API_BASE}/auth/me`, { headers: { Authorization: `Bearer ${localStorage.getItem('authToken')}` } })
-                .then(r => r.ok ? r.json() : Promise.reject()).then(d => { if (d.scope === 'full') finish({ token: localStorage.getItem('authToken'), user: d.user }); })
-                .catch(() => { localStorage.removeItem('authToken'); localStorage.removeItem('user'); });
+                .then(r => {
+                    if (r.status === 401 || r.status === 403) { localStorage.removeItem('authToken'); localStorage.removeItem('user'); return null; }
+                    if (!r.ok) throw new Error();
+                    return r.json();
+                }).then(d => { if (d && d.scope === 'full' && d.user) finish({ token: localStorage.getItem('authToken'), user: d.user }); })
+                .catch(() => {});
         }
     </script>
 </body>

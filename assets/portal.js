@@ -5,37 +5,59 @@
   let ME = null, META = null;
   const can = (p) => ME && ME.permissions.includes(p);
   const V = $('#view');
-  const TITLES = { overview: 'Overview', architect: 'AI Infrastructure Architect', scanner: 'Brownfield Scanner', resources: 'Live Resource Inventory',
+  const TITLES = { overview: 'Overview', architect: 'AI Infrastructure Architect', scanner: 'Brownfield Scanner', resources: 'Workspace inventory',
     compliance: 'Compliance & Evidence Center', drift: 'Drift & Day-2 Upgrades', deployments: 'Deployments, Approvals & Rollback',
     integrations: 'Integrations', 'audit-logs': 'Immutable Audit Logs', settings: 'Settings & RBAC' };
   let timers = [];
   let routeSeq = 0;
   const clearTimers = () => { timers.forEach(clearInterval); timers = []; };
 
-  // ------------------------------------------------------------------ router
-  function viewName() {
-    const p = GA_REL(location.pathname).replace(/^\/app\/?/, '').split('/')[0];
-    return TITLES[p] ? p : 'overview';
+  const viewPermission = {architect:'architect','audit-logs':'audit'};
+  const allowed = v => can(viewPermission[v] || 'read');
+  const percent = value => value == null ? 'Not assessed' : `${esc(value)}%`;
+  let connections = [];
+  const eligible = (cloud,id) => ME.user.mode === 'scoped_deploy' && connections.some(c => c.cloud === cloud && (!id || c.id === id) && c.mode === 'scoped_deploy' && c.status === 'verified');
+  const mayPropose = cloud => can('propose') && eligible(cloud);
+  const link = (path,label,primary=false) => `<a class="btn-${primary ? 'primary':'secondary'}" href="${esc(GA_PATH(path))}">${esc(label)}</a>`;
+  function notice(title,message,actions='') { V.innerHTML = `<section class="card role-entry"><h2>${esc(title)}</h2><p>${esc(message)}</p><div class="row">${actions}</div></section>`; }
+  function menu(open,focus=false) {
+    document.body.classList.toggle('nav-open',open); $('#navToggle').setAttribute('aria-expanded',String(open));
+    if (focus) (open ? $('#tenantNav .active:not([hidden])') || $('#tenantNav a') : $('#navToggle')).focus();
   }
+  $('#navToggle').onclick = () => menu(!document.body.classList.contains('nav-open'),true);
+  // WebKit does not focus buttons on pointer activation. Give dialogs a return target.
+  V.addEventListener('click', e => {
+    e.target.closest('#addConn, #addInt, [data-trust], #invBtn, #mfaBtn, #viewSrc, [data-pr]')?.focus({ preventScroll: true });
+  }, true);
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape') return;
+    if (document.body.classList.contains('nav-open')) menu(false,true);
+    else if ($('#drawer.open')) $('#dClose').click();
+  });
+  function viewName() { return GA_REL(location.pathname).replace(/^\/app(?:\.html)?(?:\/|$)/,'').replace(/\/$/,'') || 'overview'; }
   async function route() {
-    clearTimers();
-    const v = viewName();
-    $$('.nav-item[data-view]').forEach((a) => a.classList.toggle('active', a.dataset.view === v));
-    $('#viewTitle').textContent = TITLES[v];
-    document.title = `${TITLES[v]} - GenAntiGravity`;
-    V.innerHTML = '<div class="loading">Loading…</div>';
+    if (document.body.dataset.session !== 'ready') return;
+    clearTimers(); menu(false);
+    const v = viewName(), token = ++routeSeq;
+    $$('.nav-item[data-view]').forEach(a => { a.classList.toggle('active',a.dataset.view === v); if (a.dataset.view === v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current'); });
+    $('#viewTitle').textContent = Object.hasOwn(TITLES,v) ? TITLES[v] : 'Workspace';
+    document.title = `${$('#viewTitle').textContent} - GenAntiGravity`;
     V.onclick = null; V.onchange = null;
-    const token = ++routeSeq;
-    try { await VIEWS[v](); } catch (e) { if (token === routeSeq) V.innerHTML = `<div class="card empty">⚠️ ${esc(e.message)}</div>`; }
-    refreshCounts();
+    if (!Object.hasOwn(TITLES,v) || !allowed(v)) { notice('View unavailable','This destination is not available in your workspace.',link('/app','Workspace overview')); return; }
+    V.innerHTML = '<div class="loading" role="status">Loading workspace records…</div>';
+    try {
+      if (['architect','resources','drift','deployments'].includes(v)) connections = (await api('/api/v1/app/connections')).connections;
+      if (token !== routeSeq) return;
+      await VIEWS[v]();
+      if (v !== 'overview' && token === routeSeq) refreshCounts();
+    } catch (e) { if (token === routeSeq) { notice('Workspace view unavailable',e.message,'<button class="btn-secondary" id="retry">Try again</button>'); $('#retry').onclick = route; } }
   }
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
-    if (!a || e.metaKey || e.ctrlKey || a.target) return;
-    if (!GA_REL(a.getAttribute('href')).startsWith('/app')) return;
-    e.preventDefault();
-    if (a.getAttribute('href') !== location.pathname) history.pushState(null, '', a.getAttribute('href'));
-    route();
+    if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || a.target) return;
+    const url = new URL(a.href);
+    if (url.origin !== location.origin || !/^\/app(?:\/|$)/.test(GA_REL(url.pathname))) return;
+    e.preventDefault(); history.pushState(null,'',url); route(); $('#viewTitle').focus();
   });
   addEventListener('popstate', route);
   const go = (path) => { history.pushState(null, '', GA_PATH(path)); route(); };
@@ -51,30 +73,44 @@
   // ------------------------------------------------------------------ overview
   const VIEWS = {};
   VIEWS.overview = async () => {
-    const d = await api('/api/v1/app/dashboard');
+    const seq = routeSeq, d = await api('/api/v1/app/dashboard'); if (seq !== routeSeq) return;
     const s = d.stats;
+    for (const [id,n] of [['#cDrift',s.openDrift],['#cApprovals',s.pendingApprovals]]) { $(id).hidden = !n; $(id).textContent = n; }
+    let title, text, actions;
+    if (can('admin')) {
+      title = 'Your tenant workspace'; text = 'Workspace records belong only to your organization. Tenant administration, platform runners and global policies are in platform operations.';
+      actions = link('/admin','Platform operations',true) + link('/app/deployments','Review workspace proposals');
+    } else if (can('approve')) {
+      title = 'Change review'; text = `${s.pendingApprovals} pending proposals in ${d.org.name}. Review the request, environment and approval history before deciding. Runner execution is simulated.`;
+      actions = link('/app/deployments?status=pending_approval','Review pending proposals',true) + link('/app/drift','Review drift');
+    } else if (can('evidence') && !can('architect')) {
+      title = 'Evidence review'; text = 'Review stored controls and download evidence for a selected framework. Reviewing scans and drift does not run new checks.';
+      actions = link('/app/compliance','Review and export evidence',true) + (can('audit') ? link('/app/audit-logs','Review tenant audit log') : '');
+    } else {
+      title = 'Design workspace'; text = 'Design a stack and validate its module settings.' + (can('export') ? ' Export generated code for your own review.' : '') + (ME.user.mode === 'scoped_deploy' ? ' Proposals require a matching locally verified scoped connection.' : ' Proposals are unavailable in this access mode.');
+      actions = (can('architect') ? link('/app/architect','Design a stack',true) : '') + link('/app/deployments','View workspace proposals');
+    }
     const cards = Object.entries(d.scorecards).filter(([k]) => !d.org.frameworks.length || d.org.frameworks.includes(k));
     V.innerHTML = `
-      <div class="view-head"><div><h2>Welcome back, ${esc(ME.user.firstName)} 👋</h2><p>${esc(d.org.name)} · ${esc(d.org.modeLabel)} · clouds: ${esc(d.org.clouds.join(', ').toUpperCase())}</p></div>
-        <div class="row">${can('architect') ? '<a class="btn-primary" href="/app/architect">🤖 Design new stack</a>' : ''}<a class="btn-secondary" href="/app/scanner">🔎 Run scan</a></div></div>
+      <section class="card role-entry"><div class="small muted">${esc(roleLabel(ME.user.role))} · ${esc(d.org.name)} · ${esc(d.org.modeLabel)}</div><h2>${esc(title)}</h2><p>${esc(text)}</p><div class="row">${actions}</div></section>
       <div class="grid g6">
         ${stat('Active environments', `${s.activeEnvironments}<span class="small muted">/${s.environments}</span>`, '')}
-        ${stat('Live resources', s.liveResources, '', `${s.managedResources} managed`)}
-        ${stat('Compliance posture', s.compliancePosture + '%', s.compliancePosture >= 90 ? 'green' : 'orange')}
+        ${stat('Inventory records', s.liveResources, '', `${s.managedResources} managed`)}
+        ${stat('Compliance posture', percent(s.compliancePosture), s.compliancePosture == null ? '' : s.compliancePosture >= 90 ? 'green' : 'orange')}
         ${stat('Open drift alerts', s.openDrift, s.openDrift ? 'red' : 'green')}
         ${stat('Pending approvals', s.pendingApprovals, s.pendingApprovals ? 'orange' : '')}
         ${stat('Module upgrades', s.upgradesAvailable, s.upgradesAvailable ? 'purple' : '')}
       </div>
       <div class="grid g2" style="margin-top:18px">
         <div class="card"><h3>🧾 Framework scorecards</h3>
-          ${cards.map(([k, c]) => `<div class="score-row"><span>${esc(c.name)}</span><div class="bar"><i class="${c.score >= 90 ? 'good' : ''}" style="width:${c.score}%"></i></div><b>${c.score}%</b></div>`).join('')}
+          ${cards.map(([k, c]) => `<div class="score-row"><span>${esc(c.name)}</span><div class="bar"><i class="${c.score >= 90 ? 'good' : ''}" style="width:${Number(c.score)||0}%"></i></div><b>${percent(c.score)}</b></div>`).join('')}
           <a href="/app/compliance" class="small" style="color:#f97316">Open Evidence Center →</a></div>
         <div class="card"><h3>✅ Recent deployments</h3>
-          ${d.recentDeployments.length ? `<table class="t"><tbody>${d.recentDeployments.map((x) => `<tr><td>${esc(x.title)}<div class="small muted">${esc(x.environment)} · ${ago(x.createdAt)}</div></td><td>${statusPill(x.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No deployments yet</div>'}
+          ${d.recentDeployments.length ? `<table class="t"><tbody>${d.recentDeployments.map((x) => `<tr><td><a class="proposal-link" href="${GA_PATH('/app/deployments?id='+encodeURIComponent(x.id))}">${esc(x.title)}</a><div class="small muted">${esc(x.environment)} · ${ago(x.createdAt)}</div></td><td>${statusPill(x.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No deployments yet</div>'}
         </div>
       </div>
-      <div class="card" style="margin-top:18px"><h3>⛓️ Recent activity</h3>
-        <table class="t"><tbody>${d.recentActivity.map((e) => `<tr><td class="mono">${esc(e.action)}</td><td>${esc(e.actor)}</td><td class="muted">${esc(e.target)}</td><td class="muted small">${ago(e.ts)}</td></tr>`).join('') || '<tr><td class="empty">No activity</td></tr>'}</tbody></table></div>`;
+      ${can('audit') ? `<div class="card" style="margin-top:18px"><h3>⛓️ Recent tenant activity</h3>
+        <table class="t"><tbody>${d.recentActivity.map((e) => `<tr><td class="mono">${esc(e.action)}</td><td>${esc(e.actor)}</td><td class="muted">${esc(e.target)}</td><td class="muted small">${ago(e.ts)}</td></tr>`).join('') || '<tr><td class="empty">No activity</td></tr>'}</tbody></table></div>` : ''}`;
   };
   const stat = (k, v, cls, sub = '') => `<div class="card stat"><div class="k">${k}</div><div class="v ${cls}">${v}</div>${sub ? `<div class="small muted">${sub}</div>` : ''}</div>`;
 
@@ -90,8 +126,8 @@
           <div class="msgs" id="msgs"></div>
           <div class="chips" id="chips"></div>
           <div class="composer">
-            <textarea class="input" id="prompt" placeholder="Describe your app: stack, cloud, environment, compliance…"></textarea>
-            <div class="row"><div class="row"><label class="btn-secondary btn-sm" style="cursor:pointer">📎 Upload<input type="file" id="file" hidden accept=".json,.yml,.yaml,.txt,Dockerfile,*"></label>
+            <textarea class="input" id="prompt" aria-label="Message to Architect" placeholder="Describe your app: stack, cloud, environment, compliance…"></textarea>
+            <div class="row"><div class="row"><button type="button" class="btn-secondary btn-sm" id="uploadBtn">📎 Upload</button><input type="file" id="file" hidden accept=".json,.yml,.yaml,.txt,Dockerfile,*">
               <span class="upload-name" id="uploadName"></span></div>
               <div class="row"><button class="btn-secondary btn-sm" id="resetChat">New</button><button class="btn-primary btn-sm" id="send">Send ➤</button></div></div>
           </div>
@@ -102,10 +138,10 @@
             <span class="spacer" style="flex:1"></span>
             <button class="btn-secondary btn-sm" id="revalidate" disabled>Re-validate</button>
             ${can('export') ? '<button class="btn-secondary btn-sm" id="export" disabled>⬇ Export Code (.zip)</button>' : ''}
-            ${can('propose') ? '<button class="btn-primary btn-sm" id="propose" disabled>Create Proposal →</button>' : ''}
+            ${can('propose') && ME.user.mode === 'scoped_deploy' ? '<button class="btn-primary btn-sm" id="propose" disabled>Create Proposal →</button>' : ''}<span class="small muted" id="proposalHint"></span>
           </div>
           <div class="flow" id="flow"><svg id="edges"></svg></div>
-          <div class="drawer" id="drawer"><div class="drawer-head"><strong id="dTitle" style="color:#f9fafb"></strong><button class="x" id="dClose">×</button></div><div class="drawer-body" id="dBody"></div></div>
+          <div class="drawer" id="drawer" role="region" aria-labelledby="dTitle" hidden><div class="drawer-head"><strong id="dTitle" style="color:#f9fafb"></strong><button class="x" id="dClose" aria-label="Close topology inspector">×</button></div><div class="drawer-body" id="dBody"></div></div>
         </div>
       </div>`;
     const chips = ['Node API with Postgres and Redis on AWS prod for HIPAA', 'Django app with file uploads for Indian users on GCP, DPDP', 'Kubernetes + Postgres on Azure staging for GDPR'];
@@ -113,6 +149,7 @@
     $('#chips').onclick = (e) => { const b = e.target.closest('.chip'); if (b) { $('#prompt').value = b.textContent; send(); } };
     $('#send').onclick = send;
     $('#prompt').addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } });
+    $('#uploadBtn').onclick = () => $('#file').click();
     $('#file').onchange = async (e) => {
       const f = e.target.files[0];
       if (!f) return;
@@ -121,7 +158,12 @@
       $('#uploadName').textContent = `📄 ${f.name}`;
     };
     $('#resetChat').onclick = () => { Object.assign(A, { msgs: [], context: {}, sessionId: null, plan: null, graph: null, upload: null }); VIEWS.architect(); };
-    $('#dClose').onclick = () => { $('#drawer').classList.remove('open'); A.sel = null; drawFlow(); };
+    $('#dClose').onclick = () => {
+      const node = $('.fnode.sel');
+      $('#drawer').classList.remove('open'); $('#drawer').hidden = true;
+      A.sel = null;
+      if (node) { node.classList.remove('sel'); node.setAttribute('aria-expanded', 'false'); node.focus(); }
+    };
     $('#revalidate').onclick = revalidate;
     if ($('#export')) $('#export').onclick = async () => {
       try { await download('/api/v1/app/architect/export', 'genantigravity.zip', { spec: A.plan.spec }); toast('Code bundle downloaded'); } catch (e) { toast(e.message, 'err'); }
@@ -132,8 +174,8 @@
         toast('Proposal created, waiting for approval'); go('/app/deployments?id=' + d.id);
       } catch (e) { toast(e.message, 'err'); }
     };
-    if (!A.msgs.length) A.msgs.push({ role: 'ai', text: `Hi ${ME.user.firstName}! Tell me about the application you want to run: **cloud**, **environment**, **stack** (or upload package.json / Dockerfile / docker-compose.yml) and **compliance frameworks**. I'll pick pre-audited Golden Modules and fix every policy violation before you review.` });
-    renderChat(); renderCtx(); panZoom(); drawFlow();
+    if (!A.msgs.length) A.msgs.push({ role: 'ai', text: `${ME.user.firstName ? `Hi ${ME.user.firstName}` : 'Hello'}! Tell me about the application you want to run: **cloud**, **environment**, **stack** (or upload package.json / Dockerfile / docker-compose.yml) and **compliance frameworks**. Review the proposed modules, configuration and policy results before exporting or proposing a change.` });
+    A.sel = null; renderChat(); renderCtx(); panZoom(); drawFlow();
   };
 
   async function send() {
@@ -150,6 +192,7 @@
       if (r.ready) { A.plan = r.plan; A.graph = r.graph; layout(); }
       A.upload = null; $('#uploadName').textContent = '';
     } catch (e) { A.msgs.push({ role: 'ai', text: '⚠️ ' + e.message }); }
+    if (!$('#send')) return;
     $('#send').disabled = false;
     renderChat(); renderCtx(); drawFlow();
   }
@@ -171,6 +214,8 @@
     el.innerHTML = items.join('') || '<span class="small muted">No requirements collected yet</span>';
     const has = !!A.plan;
     ['#revalidate', '#export', '#propose'].forEach((s) => { if ($(s)) $(s).disabled = !has; });
+    if ($('#propose')) $('#propose').disabled = !has || !mayPropose(A.plan?.spec.cloud) || A.plan.summary.checksPassed !== A.plan.summary.checksTotal;
+    $('#proposalHint').textContent = ME.user.mode !== 'scoped_deploy' ? 'Proposals are unavailable in this access mode.' : !has ? 'Proposals require a validated design and matching scoped connection.' : !mayPropose(A.plan.spec.cloud) ? 'No locally verified scoped connection for this cloud.' : 'Approved runs use the simulated runner.';
     if (has) $('#topoMeta').textContent = `${A.plan.spec.cloud.toUpperCase()} · ${A.plan.spec.region} · ${A.plan.spec.environment} · ${A.plan.summary.checksPassed}/${A.plan.summary.checksTotal} checks passed`;
   }
   function layout() {
@@ -193,12 +238,13 @@
     if (!A.graph) { $('#edges').innerHTML = ''; return; }
     const o = A.offset;
     for (const n of A.graph.nodes) {
-      const el = document.createElement('div');
+      const el = document.createElement('button');
+      el.type = 'button'; el.setAttribute('aria-controls', 'drawer'); el.setAttribute('aria-expanded', String(A.sel === n.id));
       el.className = 'fnode' + (n.type === 'external' ? ' ext' : '') + (A.sel === n.id ? ' sel' : '');
       el.dataset.id = n.id;
       el.style.left = (n.position.x + o.x) + 'px'; el.style.top = (n.position.y + o.y) + 'px';
       const d = n.data;
-      el.innerHTML = `<div class="t">${d.icon || '🔹'} ${esc(d.label)}</div><div class="s">${d.module ? esc(d.module + '@' + d.version) : esc(d.kind)}</div>
+      el.innerHTML = `<span class="t">${d.icon || '🔹'} ${esc(d.label)}</span><span class="s">${d.module ? esc(d.module + '@' + d.version) : esc(d.kind)}</span>
         ${n.type === 'external' ? '' : `<span class="b ${d.compliant ? '' : 'bad'}" title="${d.checksPassed}/${d.checksTotal} checks">${d.compliant ? '✓' : d.checksTotal - d.checksPassed}</span>`}`;
       flow.appendChild(el);
       dragNode(el, n);
@@ -209,7 +255,10 @@
       const card = document.createElement('div');
       card.className = 'plan-card-mini';
       card.classList.toggle('collapsed', !A.planOpen);
-      card.onclick = () => { A.planOpen = !A.planOpen; card.classList.toggle('collapsed', !A.planOpen); };
+      card.tabIndex = 0; card.setAttribute('role', 'button'); card.setAttribute('aria-label', 'Deployment plan');
+      card.setAttribute('aria-expanded', String(A.planOpen));
+      card.onclick = () => { A.planOpen = !A.planOpen; card.classList.toggle('collapsed', !A.planOpen); card.setAttribute('aria-expanded', String(A.planOpen)); };
+      card.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); card.click(); } };
       card.innerHTML = `<h4>📋 Deployment Plan · ${s.checksPassed}/${s.checksTotal} ✓ <span class="tog"></span></h4><div>🧱 ${s.resources} Golden Module resources</div><div>🛡️ ${esc(s.network)}</div>
         <div>🔐 ${esc(s.encryption)}</div><div>🗝️ ${esc(s.secrets)}</div><div>📍 Residency: ${esc(s.residency)}</div>
         <div style="color:#4ade80">✓ ${s.checksPassed}/${s.checksTotal} policy checks passed${s.frameworks.length ? ' · ' + esc(s.frameworks.join(', ').toUpperCase()) : ''}</div>
@@ -231,6 +280,7 @@
   }
   function dragNode(el, n) {
     let sx, sy, ox, oy, moved;
+    el.onclick = e => { if (!e.detail || !moved) inspect(n); };
     el.addEventListener('pointerdown', (e) => {
       e.stopPropagation(); el.setPointerCapture(e.pointerId);
       sx = e.clientX; sy = e.clientY; ox = n.position.x; oy = n.position.y; moved = false;
@@ -241,7 +291,7 @@
         el.style.left = (n.position.x + A.offset.x) + 'px'; el.style.top = (n.position.y + A.offset.y) + 'px';
         drawEdges();
       };
-      el.onpointerup = () => { el.onpointermove = null; if (!moved) inspect(n); };
+      el.onpointerup = el.onpointercancel = () => { el.onpointermove = null; };
     });
   }
   function panZoom() {
@@ -254,7 +304,7 @@
   }
   function inspect(n) {
     A.sel = n.id;
-    $$('.fnode').forEach((el) => el.classList.toggle('sel', el.dataset.id === n.id));
+    $$('.fnode').forEach((el) => { const selected = el.dataset.id === n.id; el.classList.toggle('sel', selected); el.setAttribute('aria-expanded', String(selected)); });
     const d = n.data;
     $('#dTitle').textContent = `${d.icon || ''} ${d.label}`;
     if (n.type === 'external') { $('#dBody').innerHTML = '<p class="muted">External traffic enters only through HTTPS 443 on the network edge.</p>'; }
@@ -270,28 +320,32 @@
         <button class="btn-secondary btn-sm" id="viewSrc">View module source</button>`;
       $('#viewSrc').onclick = async () => { const s = await api(`/api/v1/app/modules/${d.module}/source`); modal(`${d.module} (OpenTofu)`, `<pre class="code">${esc(s.hcl)}</pre>`); };
     }
-    $('#drawer').classList.add('open');
+    $('#drawer').hidden = false; $('#drawer').classList.add('open');
+    $('#drawer').scrollIntoView({ block: 'start', behavior: 'instant' });
+    $('#dClose').focus({ preventScroll: true });
   }
 
   // ------------------------------------------------------------------ brownfield scanner
   VIEWS.scanner = async () => {
+    const seq = routeSeq;
     const [conns, scans] = await Promise.all([api('/api/v1/app/connections'), api('/api/v1/app/scans')]);
+    if (seq !== routeSeq) return;
     V.innerHTML = `
-      <div class="view-head"><div><h2>Brownfield Scanner</h2><p>Read-only gap scan of resources you already run. Nothing is changed in your cloud.</p></div></div>
+      <div class="view-head"><div><h2>Brownfield Scanner</h2><p>Review workspace scan records. New scans save results from an uploaded inventory or sample data; they do not contact your cloud.</p></div></div>
       <div class="grid g2">
-        <div class="card"><h3>🔎 New read-only scan</h3>
+        ${can('scan') ? `<div class="card"><h3>Analyze inventory</h3>
           <div class="grid g2"><div class="field"><label>Cloud</label><select class="input" id="scCloud">${Object.keys(META.clouds).map((c) => `<option value="${c}">${esc(META.clouds[c].name)}</option>`).join('')}</select></div>
           <div class="field"><label>Region</label><select class="input" id="scRegion"></select></div></div>
           <div class="field"><label>Connection</label><select class="input" id="scConn"><option value="">Sample inventory (no connection)</option>${conns.connections.map((c) => `<option value="${c.id}">${esc(c.name)} · ${esc(c.cloud)} · ${esc(c.mode)}</option>`).join('')}</select></div>
           <div class="field"><label>Or paste an inventory export (JSON array, optional)</label><textarea class="input" id="scInv" placeholder='[{"id":"db1","type":"postgres","name":"orders","config":{"public":true,"encryption_at_rest":false}}]'></textarea></div>
-          <button class="btn-primary" id="scRun">Run read-only scan</button></div>
+          <button class="btn-primary" id="scRun">Run inventory scan</button></div>` : ''}
         <div class="card"><h3>🕘 Previous scans</h3>
-          ${scans.scans.length ? `<table class="t"><thead><tr><th>When</th><th>Cloud</th><th>Findings</th><th>Score</th><th></th></tr></thead><tbody>${scans.scans.slice(0, 8).map((s) => `<tr><td>${ago(s.createdAt)}</td><td>${esc(s.cloud)}</td><td>${s.summary.findings} <span class="small muted">(${s.summary.bySeverity.critical} critical)</span></td><td>${s.summary.score}%</td><td><button class="btn-secondary btn-sm" data-open="${s.id}">Open</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No scans yet</div>'}</div>
+          ${scans.scans.length ? `<table class="t"><thead><tr><th>When</th><th>Cloud</th><th>Findings</th><th>Score</th><th></th></tr></thead><tbody>${scans.scans.slice(0, 8).map((s) => `<tr><td>${ago(s.createdAt)}</td><td>${esc(s.cloud)}<div class="small muted">${esc(s.provenance || 'unknown')}</div></td><td>${s.summary.findings} <span class="small muted">(${s.summary.bySeverity.critical} critical)</span></td><td>${percent(s.summary.score)}</td><td><button class="btn-secondary btn-sm" data-open="${s.id}">Open</button></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No scans yet</div>'}</div>
       </div>
       <div id="scanResult" style="margin-top:18px"></div>`;
     const fillRegions = () => { $('#scRegion').innerHTML = META.regions[$('#scCloud').value].map((r) => `<option>${r}</option>`).join(''); };
-    $('#scCloud').onchange = fillRegions; fillRegions();
-    $('#scRun').onclick = async () => {
+    if ($('#scCloud')) { $('#scCloud').onchange = fillRegions; fillRegions(); }
+    if ($('#scRun')) $('#scRun').onclick = async () => {
       let inventory;
       const raw = $('#scInv').value.trim();
       if (raw) { try { inventory = JSON.parse(raw); } catch (e) { toast('Inventory is not valid JSON', 'err'); return; } }
@@ -302,15 +356,16 @@
     };
     V.onclick = async (e) => { const b = e.target.closest('[data-open]'); if (b) showScan(await api('/api/v1/app/scans/' + b.dataset.open)); };
     const q = new URLSearchParams(location.search).get('id');
-    if (q) showScan(await api('/api/v1/app/scans/' + q));
+    if (q) showScan(await api('/api/v1/app/scans/' + encodeURIComponent(q))); 
   };
   function showScan(s) {
+    if (!$('#scanResult')) return;
     const sm = s.summary;
     $('#scanResult').innerHTML = `
       <div class="card"><div class="row" style="justify-content:space-between"><h3>Scan results · ${esc(s.cloud.toUpperCase())} ${esc(s.region)} <span class="pill gray">${esc(s.mode)}</span></h3>
         ${can('remediate') ? `<button class="btn-primary btn-sm" id="impBtn">Import into inventory</button>` : ''}</div>
-        <p class="small muted" style="margin-bottom:12px">Source: ${esc(s.source)} · ${ago(s.createdAt)}</p>
-        <div class="grid g4" style="margin-bottom:16px">${stat('Score', sm.score + '%', sm.score >= 90 ? 'green' : 'orange')}${stat('Critical', sm.bySeverity.critical, sm.bySeverity.critical ? 'red' : 'green')}${stat('High', sm.bySeverity.high, sm.bySeverity.high ? 'orange' : '')}${stat('Medium', sm.bySeverity.medium, '')}</div>
+        <p class="small muted" style="margin-bottom:12px">Source: ${esc(s.provenance || 'unknown')} · ${esc(s.source)} · ${ago(s.createdAt)}</p>
+        <div class="grid g4" style="margin-bottom:16px">${stat('Score', percent(sm.score), sm.score >= 90 ? 'green' : 'orange')}${stat('Critical', sm.bySeverity.critical, sm.bySeverity.critical ? 'red' : 'green')}${stat('High', sm.bySeverity.high, sm.bySeverity.high ? 'orange' : '')}${stat('Medium', sm.bySeverity.medium, '')}</div>
         <table class="t"><thead><tr><th>Resource</th><th>Type</th><th>Checks</th><th>Findings</th></tr></thead><tbody>
         ${s.resources.map((r) => `<tr><td><b>${esc(r.name)}</b><div class="small muted">${esc(r.region)}</div></td><td>${esc(r.type)}</td><td>${r.passed}/${r.checks}</td>
           <td>${r.findings.length ? r.findings.map((f) => `<div style="margin-bottom:6px">${sevPill(f.severity)} <b class="mono">${esc(f.policyId)}</b> ${esc(f.title)}<div class="small muted">${esc(f.remediation)}</div></div>`).join('') : '<span class="pill green">✓ compliant</span>'}</td></tr>`).join('')}
@@ -324,7 +379,7 @@
   VIEWS.resources = async () => {
     const qs = new URLSearchParams(location.search);
     V.innerHTML = `
-      <div class="view-head"><div><h2>Live Resource Inventory</h2><p>Every resource across clouds with compliance badge, managed status and console link.</p></div>
+      <div class="view-head"><div><h2>Workspace inventory</h2><p>Stored resource records for this organization. Source labels distinguish uploaded, sample and simulated inventory.</p></div>
         <div class="row"><input class="input" id="rq" placeholder="Search name, type, region…" style="width:240px">
         <select class="input" id="rc" style="width:140px"><option value="">All clouds</option>${Object.keys(META.clouds).map((c) => `<option>${c}</option>`).join('')}</select>
         <select class="input" id="rm" style="width:150px"><option value="">Managed + unmanaged</option><option value="true">Managed</option><option value="false">Unmanaged</option></select>
@@ -333,17 +388,19 @@
     $('#rm').value = qs.get('managed') || '';
     const load = async () => {
       const p = new URLSearchParams({ q: $('#rq').value, cloud: $('#rc').value, managed: $('#rm').value, compliant: $('#rk').value });
-      const d = await api('/api/v1/app/resources?' + p);
-      if (!$('#rtable')) return;
+      const table = $('#rtable'); if (!table) return;
+      let d; try { d = await api('/api/v1/app/resources?' + p); }
+      catch (err) { if (table.isConnected) table.textContent = 'Inventory unavailable: ' + err.message; return; }
+      if (!table.isConnected) return;
       $('#rtable').innerHTML = d.resources.length ? `<table class="t"><thead><tr><th>Resource</th><th>Cloud / region</th><th>Env</th><th>Module</th><th>Status</th><th>Compliance</th><th></th></tr></thead><tbody>
-        ${d.resources.map((r) => `<tr><td><b>${esc(r.name)}</b><div class="small muted">${esc(r.type)}</div></td><td>${esc(r.cloud.toUpperCase())}<div class="small muted">${esc(r.region)}</div></td><td>${esc(r.environment || '—')}</td>
+        ${d.resources.map((r) => `<tr><td><b>${esc(r.name)}</b><div class="small muted">${esc(r.type)} · ${esc(r.provenance || 'unknown')}</div></td><td>${esc(r.cloud.toUpperCase())}<div class="small muted">${esc(r.region)}</div></td><td>${esc(r.environment || '—')}</td>
           <td class="mono">${esc(r.module)}${r.version ? '@' + esc(r.version) : ''}${r.upgradeAvailable ? ` <span class="pill purple">→ ${esc(r.latestVersion)}</span>` : ''}</td>
           <td>${r.managed ? '<span class="pill green">managed</span>' : '<span class="pill amber">unmanaged</span>'} ${r.drifted ? '<span class="pill red">drift</span>' : ''}<div class="small muted">${esc(r.health)}</div></td>
-          <td>${r.compliant ? `<span class="pill green">✓ ${r.checksPassed}/${r.checksTotal}</span>` : `<span class="pill red" title="${esc(r.failed.map((f) => f.policyId + ' ' + f.title).join('\n'))}">✗ ${r.checksPassed}/${r.checksTotal}</span>`}</td>
+          <td>${r.compliant == null ? 'Not assessed' : r.compliant ? `<span class="pill green">✓ ${r.checksPassed}/${r.checksTotal}</span>` : `<span class="pill red" title="${esc(r.failed.map((f) => f.policyId + ' ' + f.title).join('\n'))}">✗ ${r.checksPassed}/${r.checksTotal}</span>`}</td>
           <td><div class="row"><a class="btn-secondary btn-sm" href="${esc(r.consoleUrl)}" target="_blank" rel="noopener">Console ↗</a>
-            ${!r.managed && can('propose') ? `<button class="btn-primary btn-sm" data-adopt="${esc(r.id)}">Adopt &amp; fix</button>` : ''}
-            ${r.upgradeAvailable && can('propose') ? `<button class="btn-secondary btn-sm" data-up="${esc(r.id)}">Upgrade</button>` : ''}
-            ${r.managed && can('remediate') ? `<button class="btn-secondary btn-sm btn-danger" data-sim="${esc(r.id)}" title="Demo: simulate a risky console change">Simulate drift</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No resources match. Run a Brownfield scan or deploy a stack.</div>';
+            ${!r.managed && mayPropose(r.cloud) ? `<button class="btn-primary btn-sm" data-adopt="${esc(r.id)}">Adopt &amp; fix</button>` : ''}
+            ${r.upgradeAvailable && mayPropose(r.cloud) ? `<button class="btn-secondary btn-sm" data-up="${esc(r.id)}">Upgrade</button>` : ''}
+            ${r.managed && can('remediate') ? `<button class="btn-secondary btn-sm btn-danger" data-sim="${esc(r.id)}" title="Demo: simulate a risky console change">Simulate drift</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No inventory records match these filters.</div>';
     };
     ['#rq', '#rc', '#rm', '#rk'].forEach((s) => $(s).addEventListener('input', load));
     $('#rtable').onclick = async (e) => {
@@ -360,18 +417,20 @@
 
   // ------------------------------------------------------------------ compliance
   VIEWS.compliance = async () => {
+    const seq = routeSeq;
     const d = await api('/api/v1/app/compliance');
     const fws = Object.entries(d.scorecards);
+    if (seq !== routeSeq) return;
     V.innerHTML = `
-      <div class="view-head"><div><h2>Compliance &amp; Evidence Center</h2><p>Scorecards from live resource state. Evidence packs are timestamped and SHA-256 hashed.</p></div>
-        <div class="row">${can('evidence') ? `<select class="input" id="evFw" style="width:180px"><option value="">All frameworks</option>${fws.map(([k, c]) => `<option value="${k}">${esc(c.name)}</option>`).join('')}</select>
+      <div class="view-head"><div><h2>Compliance &amp; Evidence Center</h2><p>Scores use stored tenant inventory. Downloads include the selected framework’s records; audit-chain metadata describes the platform, not a tenant certification.</p></div>
+        <div class="row">${can('evidence') ? `<select class="input" aria-label="Evidence framework" id="evFw" style="width:180px"><option value="">All frameworks</option>${fws.map(([k, c]) => `<option value="${k}">${esc(c.name)}</option>`).join('')}</select>
           <button class="btn-primary btn-sm" data-ev="pdf">⬇ PDF evidence pack</button><button class="btn-secondary btn-sm" data-ev="csv">⬇ CSV</button><button class="btn-secondary btn-sm" data-ev="json">⬇ JSON</button>` : '<span class="small muted">Evidence export: Tech Lead or Security Auditor</span>'}</div></div>
       <div class="grid g3">${fws.map(([k, c]) => `<div class="card"><h3>${esc(c.name)} ${d.frameworks.includes(k) ? '<span class="pill green">in scope</span>' : ''}</h3>
-        <div class="stat" style="padding:0"><div class="v ${c.score >= 90 ? 'green' : 'orange'}">${c.score}%</div></div><div class="bar" style="margin:8px 0"><i class="${c.score >= 90 ? 'good' : ''}" style="width:${c.score}%"></i></div>
+        <div class="stat" style="padding:0"><div class="v ${c.score >= 90 ? 'green' : 'orange'}">${percent(c.score)}</div></div><div class="bar" style="margin:8px 0"><i class="${c.score >= 90 ? 'good' : ''}" style="width:${Number(c.score)||0}%"></i></div>
         <div class="small muted">${c.passed}/${c.total} control checks passing</div>
         ${c.failing.length ? `<details style="margin-top:10px"><summary class="small" style="cursor:pointer;color:#fdba74">${c.failing.length} failing</summary>${c.failing.slice(0, 10).map((f) => `<div class="small" style="margin-top:6px">${sevPill(f.severity)} <b class="mono">${esc(f.policyId)}</b> ${esc(f.resource)}</div>`).join('')}</details>` : ''}
         <div class="small muted" style="margin-top:10px">${c.controls.map(esc).join(' · ')}</div></div>`).join('')}</div>
-      <div class="card" style="margin-top:18px"><h3>🛡️ Policy gates (OPA / Checkov-equivalent)</h3><div class="table-wrap"><table class="t"><thead><tr><th>ID</th><th>Policy</th><th>Severity</th><th>Applies to</th><th>Frameworks</th><th>Status</th></tr></thead><tbody>
+      <div class="card" style="margin-top:18px"><h3>🛡️ Configured policy checks</h3><div class="table-wrap"><table class="t"><thead><tr><th>ID</th><th>Policy</th><th>Severity</th><th>Applies to</th><th>Frameworks</th><th>Status</th></tr></thead><tbody>
         ${d.policies.map((p) => `<tr><td class="mono">${esc(p.id)}</td><td>${esc(p.title)}<div class="small muted">${esc(p.remediation)}</div></td><td>${sevPill(p.severity)}</td><td class="small">${esc(p.appliesTo.join(', '))}</td><td class="small">${esc(p.frameworks.join(', '))}</td><td>${p.enabled ? '<span class="pill green">enforced</span>' : '<span class="pill gray">disabled</span>'}</td></tr>`).join('')}</tbody></table></div></div>`;
     $$('[data-ev]').forEach((b) => b.onclick = async () => {
       try { const r = await download(`/api/v1/app/compliance/evidence?format=${b.dataset.ev}&framework=${$('#evFw').value}`, `evidence.${b.dataset.ev}`); toast('Evidence pack downloaded · SHA-256 ' + (r.headers.get('X-Evidence-SHA256') || '').slice(0, 16) + '…'); } catch (e) { toast(e.message, 'err'); }
@@ -380,22 +439,25 @@
 
   // ------------------------------------------------------------------ drift & upgrades
   VIEWS.drift = async () => {
-    const d = await api('/api/v1/app/drift');
+    const seq = routeSeq;
+    const [d,inventory,tools] = await Promise.all([api('/api/v1/app/drift'), api('/api/v1/app/resources'), api('/api/v1/app/integrations')]);
+    const git = tools.integrations.some(i => i.kind === 'github' && i.enabled !== false);
+    if (seq !== routeSeq) return;
     V.innerHTML = `
-      <div class="view-head"><div><h2>Drift &amp; Day-2 Upgrades</h2><p>Expected (code) vs live state. Scheduled detection: <b>${esc(d.schedule)}</b>.</p></div>
-        <button class="btn-primary" id="detect">🔍 Detect drift now</button></div>
+      <div class="view-head"><div><h2>Drift &amp; Day-2 Upgrades</h2><p>Expected configuration versus stored workspace state. Configured schedule: <b>${esc(d.schedule)}</b>.</p></div>
+        ${can('scan') ? '<button class="btn-primary" id="detect">Detect drift now</button>' : '<span class="pill gray">Read-only review</span>'}</div>
       <div class="card"><h3>🧭 Drift events</h3>${d.drift.length ? d.drift.map((x) => `
         <div class="card" style="margin-bottom:12px;background:#020617"><div class="row" style="justify-content:space-between"><div><b>${esc(x.resource)}</b> <span class="small muted">${esc(x.cloud)} · ${ago(x.detectedAt)}</span></div>${statusPill(x.status)}</div>
           <table class="t diff" style="margin:10px 0"><thead><tr><th>Field</th><th>Expected</th><th>Live</th></tr></thead><tbody>${x.diff.map((f) => `<tr><td class="mono">${esc(f.field)}</td><td class="exp mono">${esc(JSON.stringify(f.expected))}</td><td class="live mono">${esc(JSON.stringify(f.live))}</td></tr>`).join('')}</tbody></table>
           ${x.pr ? `<div class="small muted">PR: ${esc(x.pr.status)} ${x.pr.url ? `<a href="${esc(x.pr.url)}" target="_blank" style="color:#f97316">${esc(x.pr.url)}</a>` : esc(x.pr.message || '')}</div>` : ''}
-          ${x.status === 'open' && can('remediate') ? `<div class="row" style="margin-top:8px"><button class="btn-primary btn-sm" data-revert="${x.id}">↩ Revert to expected</button><button class="btn-secondary btn-sm" data-pr="${x.id}">Codify via GitHub PR</button></div>` : ''}</div>`).join('') : '<div class="empty">No drift detected 🎉</div>'}</div>
-      <div class="card" style="margin-top:18px"><h3>⬆️ Golden Module upgrades</h3>${d.upgrades.length ? `<table class="t"><thead><tr><th>Resource</th><th>Module</th><th>Upgrade</th><th>Release notes</th><th></th></tr></thead><tbody>${d.upgrades.map((u) => `<tr><td>${esc(u.resource)}</td><td class="mono">${esc(u.module)}</td><td><span class="mono">${esc(u.from)} → ${esc(u.to)}</span></td><td class="small">${u.releaseNotes.map((n) => `<div><b>${esc(n.version)}</b> ${esc(n.notes)}</div>`).join('')}</td><td>${can('propose') ? `<button class="btn-primary btn-sm" data-up="${esc(u.resourceId)}">Create upgrade plan</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">All managed resources are on the latest Golden Module versions.</div>'}</div>`;
-    $('#detect').onclick = async () => { const r = await api('/api/v1/app/drift/detect', { body: {} }); toast(`${r.newDrift} new drift event(s)`); VIEWS.drift(); refreshCounts(); };
+          ${x.status === 'open' && can('remediate') ? `<div class="row" style="margin-top:8px"><button class="btn-primary btn-sm" data-revert="${x.id}">↩ Revert to expected</button><button class="btn-secondary btn-sm" data-pr="${x.id}" ${git ? '' : 'disabled'}>${git ? 'Request GitHub PR' : 'GitHub not configured'}</button></div>` : ''}</div>`).join('') : '<div class="empty">No drift events recorded.</div>'}</div>
+      <div class="card" style="margin-top:18px"><h3>⬆️ Golden Module upgrades</h3>${d.upgrades.length ? `<table class="t"><thead><tr><th>Resource</th><th>Module</th><th>Upgrade</th><th>Release notes</th><th></th></tr></thead><tbody>${d.upgrades.map((u) => `<tr><td>${esc(u.resource)}</td><td class="mono">${esc(u.module)}</td><td><span class="mono">${esc(u.from)} → ${esc(u.to)}</span></td><td class="small">${u.releaseNotes.map((n) => `<div><b>${esc(n.version)}</b> ${esc(n.notes)}</div>`).join('')}</td><td>${mayPropose(inventory.resources.find(r => r.id === u.resourceId)?.cloud) ? `<button class="btn-primary btn-sm" data-up="${esc(u.resourceId)}">Create upgrade plan</button>` : ''}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No available upgrades recorded.</div>'}</div>`;
+    if ($('#detect')) $('#detect').onclick = async () => { try { const r = await api('/api/v1/app/drift/detect', { body: {} }); toast(`${r.newDrift} new drift event(s)`); route(); } catch (err) { toast(err.message, 'err'); } };
     V.onclick = async (e) => {
       const b = e.target.closest('button');
       if (!b) return;
       try {
-        if (b.dataset.revert) { await api(`/api/v1/app/drift/${b.dataset.revert}/revert`, { body: {} }); toast('Live state reverted to expected'); VIEWS.drift(); refreshCounts(); }
+        if (b.dataset.revert) { await api(`/api/v1/app/drift/${b.dataset.revert}/revert`, { body: {} }); toast('Workspace record reverted to expected'); VIEWS.drift(); refreshCounts(); }
         if (b.dataset.pr) { const r = await api(`/api/v1/app/drift/${b.dataset.pr}/pr`, { body: {} }); toast(r.result.message || `PR ${r.result.status}`, r.result.status === 'blocked' ? 'err' : 'ok'); modal('Drift patch', `<p class="small muted" style="margin-bottom:8px">${esc(r.result.message || r.result.status)}</p><pre class="code">${esc(r.patch)}</pre>`); VIEWS.drift(); }
         if (b.dataset.up) { const d2 = await api('/api/v1/app/upgrades', { body: { resourceId: b.dataset.up } }); toast('Upgrade proposal created'); go('/app/deployments?id=' + d2.id); }
       } catch (err) { toast(err.message, 'err'); }
@@ -404,20 +466,25 @@
 
   // ------------------------------------------------------------------ deployments
   VIEWS.deployments = async () => {
+    const seq = routeSeq;
     const [deps, envs] = await Promise.all([api('/api/v1/app/deployments'), api('/api/v1/app/environments')]);
-    const sel = new URLSearchParams(location.search).get('id') || (deps.deployments[0] || {}).id;
+    const params = new URLSearchParams(location.search), ids = params.getAll('id');
+    const sel = ids.length === 1 && deps.deployments.some(x => x.id === ids[0]) ? ids[0] : null;
+    const pendingOnly = !ids.length && params.get('status') === 'pending_approval';
+    const rows = deps.deployments.filter(x => !pendingOnly || x.status === 'pending_approval');
+    if (seq !== routeSeq) return;
     V.innerHTML = `
-      <div class="view-head"><div><h2>Deployments, Approvals &amp; Rollback</h2><p>Every apply waits for a human. Production destroy needs two approvers.</p></div></div>
+      <div class="view-head"><div><h2>Deployments, Approvals &amp; Rollback</h2><p>Runs are simulated. Decisions and inventory changes are recorded in this workspace; no provider resources change.</p></div>${link(pendingOnly ? '/app/deployments' : '/app/deployments?status=pending_approval',pendingOnly ? 'View all runs' : 'Pending only')}</div>
       <div class="grid g2">
-        <div class="card table-wrap"><h3>📦 Proposals &amp; runs</h3>${deps.deployments.length ? `<table class="t"><thead><tr><th>Change</th><th>Env</th><th>Approvals</th><th>Status</th></tr></thead><tbody>
-          ${deps.deployments.map((x) => `<tr data-dep="${x.id}" style="cursor:pointer;${x.id === sel ? 'background:rgba(249,115,22,.06)' : ''}"><td><b>${esc(x.title)}</b><div class="small muted">${esc(x.action)} · ${esc(x.requestedBy)} · ${ago(x.createdAt)}</div></td><td>${esc(x.environment)}</td><td>${x.approvals.length}/${x.requiredApprovals}</td><td>${statusPill(x.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No proposals yet. Create one from the AI Architect.</div>'}</div>
-        <div class="card" id="depDetail"><div class="empty">Select a deployment</div></div>
+        <div class="card table-wrap"><h3>${pendingOnly ? 'Pending proposals' : 'Proposals &amp; runs'}</h3>${rows.length ? `<table class="t"><thead><tr><th>Change</th><th>Env</th><th>Approvals</th><th>Status</th></tr></thead><tbody>
+          ${rows.map((x) => `<tr style="${x.id === sel ? 'background:rgba(249,115,22,.06)' : ''}"><td><a class="proposal-link" href="${GA_PATH('/app/deployments?id=' + encodeURIComponent(x.id))}">${esc(x.title)}</a><div class="small mono">${esc(x.id)}</div><div class="small muted">${esc(x.action)} · ${esc(x.requestedBy)} · ${ago(x.createdAt)}</div></td><td>${esc(x.environment)}</td><td>${x.approvals.length}/${x.requiredApprovals}</td><td>${statusPill(x.status)}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No matching proposals.</div>'}</div>
+        <div class="card" id="depDetail"><div class="empty" role="status">${sel ? 'Loading selected proposal…' : ids.length ? 'Requested proposal unavailable in this workspace.' : 'Select a proposal to review it.'}</div></div>
       </div>
       <div class="card" style="margin-top:18px"><h3>🌐 Environments &amp; state versions</h3><table class="t"><thead><tr><th>Environment</th><th>Cloud</th><th>Status</th><th>Resources</th><th>State versions</th><th></th></tr></thead><tbody>
         ${envs.environments.map((e) => `<tr><td><b>${esc(e.name)}</b></td><td>${esc(e.cloud)}</td><td>${statusPill(e.status)}</td><td>${e.resources}</td><td>${e.stateVersions}</td>
-          <td><div class="row">${can('propose') && e.stateVersions > 1 ? `<button class="btn-secondary btn-sm" data-rb="${e.id}">↩ Rollback</button>` : ''}${can('propose') && e.status === 'active' ? `<button class="btn-secondary btn-sm btn-danger" data-destroy="${e.id}" data-stage="${e.stage}">Destroy</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
+          <td><div class="row">${mayPropose(e.cloud) && e.stateVersions > 1 ? `<button class="btn-secondary btn-sm" data-rb="${e.id}">↩ Rollback</button>` : ''}${mayPropose(e.cloud) && e.status === 'active' ? `<button class="btn-secondary btn-sm btn-danger" data-destroy="${e.id}" data-stage="${e.stage}">Destroy</button>` : ''}</div></td></tr>`).join('')}</tbody></table></div>`;
     V.onclick = async (e) => {
-      const row = e.target.closest('[data-dep]');
+
       const b = e.target.closest('button');
       try {
         if (b && b.dataset.rb) { const d = await api(`/api/v1/app/environments/${b.dataset.rb}/rollback`, { body: {} }); toast('Rollback proposal created'); go('/app/deployments?id=' + d.id); return; }
@@ -432,31 +499,48 @@
           toast(b.dataset.approve ? 'Approved' : 'Rejected'); go('/app/deployments?id=' + id); return;
         }
       } catch (err) { toast(err.message, 'err'); return; }
-      if (row) { history.replaceState(null, '', GA_PATH('/app/deployments?id=' + row.dataset.dep)); detail(row.dataset.dep); $$('[data-dep]').forEach((r) => r.style.background = r === row ? 'rgba(249,115,22,.06)' : ''); }
     };
-    if (sel) detail(sel);
+    if (sel) await detail(sel, seq);
   };
-  async function detail(id) {
+  function changeSummary(x, inventory) {
+    if (x.status !== 'pending_approval') return `<pre class="code">${esc(JSON.stringify(x.spec.resources,null,2))}</pre>`;
+    const current = inventory.filter(r => r.environmentId === x.environmentId && r.source === 'portal');
+    const proposed = x.action === 'destroy' ? [] : x.spec.resources;
+    const paired = new Set();
+    const row = (label,name,before,after) => `<details><summary>${esc(label)} · ${esc(name)}</summary><div class="grid g2"><div>Workspace record<pre class="code">${esc(before ? JSON.stringify(before,null,2) : 'No record')}</pre></div><div>Proposed<pre class="code">${esc(after ? JSON.stringify(after,null,2) : 'Remove record')}</pre></div></div></details>`;
+    const snapshot = (r,config) => ({name:r.name,module:r.module,version:r.version,config});
+    const lines = proposed.map(r => {
+      const old = current.find(item => item.id === `${x.environmentId}-${r.id}`) || (x.adoptResourceId && inventory.find(item => item.id === x.adoptResourceId && r.id === item.id));
+      if (old) paired.add(old.id);
+      return row(old ? 'Compare' : 'Add', r.name, old && snapshot(old,old.live), snapshot(r,r.config));
+    });
+    if (x.action !== 'remediate') current.filter(r => !paired.has(r.id)).forEach(r => lines.push(row('Remove',r.name,snapshot(r,r.live),null)));
+    return '<p class="small muted">Compared with current stored inventory, not a live provider plan.</p>' + (lines.join('') || '<p>No matching records.</p>');
+  }
+  async function detail(id, seq) {
     clearTimers();
-    const x = await api('/api/v1/app/deployments/' + id);
-    if (!$('#depDetail')) return;
+    const [x, inv] = await Promise.all([api('/api/v1/app/deployments/' + encodeURIComponent(id)), api('/api/v1/app/resources')]);
+    if (seq !== routeSeq || x.id !== id || !$('#depDetail')) return;
     const mine = x.requestedBy === ME.user.email;
     const already = x.approvals.some((a) => a.by === ME.user.email);
-    const canAct = can('approve') && x.status === 'pending_approval' && !already && !(x.stage === 'prod' && mine);
+    const canAct = can('approve') && x.status === 'pending_approval' && eligible(x.spec.cloud,x.connectionId) && !already && !(x.stage === 'prod' && mine);
     $('#depDetail').innerHTML = `
       <div class="row" style="justify-content:space-between"><h3>${esc(x.title)}</h3>${statusPill(x.status)}</div>
-      <div class="kv small"><div>Action</div><div>${esc(x.action)}</div><div>Environment</div><div>${esc(x.environment)} (${esc(x.stage)})</div><div>Cloud / region</div><div>${esc(x.spec.cloud)} · ${esc(x.spec.region)}</div>
-        <div>Policy gate</div><div>${x.checks.passed}/${x.checks.total} passed</div><div>Runner</div><div>${esc(x.runner)}</div><div>Requested by</div><div>${esc(x.requestedBy)}</div>
+      <div class="kv small"><div>Proposal ID</div><div>${esc(x.id)}</div><div>Action</div><div>${esc(x.action)}</div><div>Environment</div><div>${esc(x.environment)} (${esc(x.stage)})</div><div>Cloud / region</div><div>${esc(x.spec.cloud)} · ${esc(x.spec.region)}</div>
+        <div>Policy gate</div><div>${x.checks.passed}/${x.checks.total} passed</div><div>Runner</div><div>${esc(x.runner)} · simulated</div><div>Requested by</div><div>${esc(x.requestedBy)}</div>
         <div>Approvals</div><div>${x.approvals.length}/${x.requiredApprovals} ${x.approvals.map((a) => esc(a.by)).join(', ')}</div></div>
-      <details style="margin-bottom:10px"><summary class="small" style="cursor:pointer;color:#fdba74">${x.spec.resources.length} resources in plan</summary>${x.spec.resources.map((r) => `<div class="small mono" style="margin-top:4px">+ ${esc(r.module)}@${esc(r.version)} → ${esc(r.name)}</div>`).join('')}</details>
+      <details style="margin-bottom:10px" open><summary>Requested resource changes</summary>${changeSummary(x,inv.resources)}</details>
       ${canAct ? `<div class="field"><input class="input" id="apReason" placeholder="Approval note (optional)"></div><div class="row" style="margin-bottom:12px"><button class="btn-primary btn-sm btn-green" data-approve="${x.id}">✓ Approve${x.requiredApprovals > 1 ? ` (${x.approvals.length + 1}/${x.requiredApprovals})` : ''}</button><button class="btn-secondary btn-sm btn-danger" data-reject="${x.id}">✗ Reject</button></div>` : ''}
-      ${x.status === 'pending_approval' && !canAct ? `<p class="small muted" style="margin-bottom:10px">${!can('approve') ? 'Waiting for a Tech Lead to approve.' : already ? 'You already approved. Waiting for another approver.' : 'Production changes must be approved by someone other than the requester.'}</p>` : ''}
+      ${x.status === 'pending_approval' && !canAct ? `<p class="small muted" style="margin-bottom:10px">${!can('approve') ? 'Waiting for a Tech Lead to approve.' : !eligible(x.spec.cloud,x.connectionId) ? 'Approval unavailable: check the workspace mode and original scoped connection.' : already ? 'You already approved. Waiting for another approver.' : 'Production changes must be approved by someone other than the requester.'}</p>` : ''}
       <div class="small muted" style="margin-bottom:6px">Runner logs ${['queued', 'running'].includes(x.status) ? '<span class="pill purple">streaming</span>' : ''}</div>
       <div class="logbox" id="logbox">${x.logs.map(logLine).join('') || '<span class="muted">Logs appear after approval.</span>'}</div>`;
     if (['queued', 'running'].includes(x.status)) {
       let next = x.logs.length;
       timers.push(setInterval(async () => {
-        const l = await api(`/api/v1/app/deployments/${id}/logs?offset=${next}`);
+        let l;
+        try { l = await api(`/api/v1/app/deployments/${encodeURIComponent(id)}/logs?offset=${next}`); }
+        catch (err) { if (seq === routeSeq) { clearTimers(); toast('Log updates stopped: ' + err.message,'err'); } return; }
+        if (seq !== routeSeq) return;
         const box = $('#logbox'); if (!box) return;
         if (l.lines.length) { box.insertAdjacentHTML('beforeend', l.lines.map(logLine).join('')); box.scrollTop = box.scrollHeight; next = l.next; }
         if (!['queued', 'running'].includes(l.status)) { clearTimers(); toast(`Deployment ${l.status}`, l.status === 'succeeded' ? 'ok' : 'err'); VIEWS.deployments(); refreshCounts(); }
@@ -484,18 +568,20 @@
     aws_role: [['roleArn', 'Role ARN', 'arn:aws:iam::123456789012:role/Deploy']], gcp_wif: [['provider', 'WIF provider', 'projects/…']], azure_mi: [['clientId', 'Client ID', '']],
   };
   VIEWS.integrations = async () => {
+    const seq = routeSeq;
     const [c, i] = await Promise.all([api('/api/v1/app/connections'), api('/api/v1/app/integrations')]);
     const edit = can('integrations');
+    if (seq !== routeSeq) return;
     V.innerHTML = `
-      <div class="view-head"><div><h2>Integrations</h2><p>Cloud identities without static keys, secret references only, plus approvals, Git and alerting.</p></div></div>
+      <div class="view-head"><div><h2>Integrations</h2><p>Connection verification checks local configuration only. Provider access and external delivery are not confirmed.</p></div></div>
       <div class="card"><div class="row" style="justify-content:space-between"><h3>☁️ Cloud connections</h3>${edit ? '<button class="btn-primary btn-sm" id="addConn">+ Connect cloud</button>' : ''}</div>
         ${c.connections.length ? `<table class="t"><thead><tr><th>Name</th><th>Cloud</th><th>Mode</th><th>Identity</th><th>Status</th><th></th></tr></thead><tbody>${c.connections.map((x) => `<tr><td><b>${esc(x.name)}</b><div class="small muted">${ago(x.createdAt)}</div></td><td>${esc(x.cloud)}</td><td>${x.mode === 'read_only' ? '<span class="pill green">read-only</span>' : '<span class="pill orange">scoped deploy</span>'}</td>
           <td class="mono small">${Object.entries(x.identity).filter(([k]) => !['trustPolicy'].includes(k)).map(([k, v]) => `${esc(k)}: ${esc(typeof v === 'object' ? JSON.stringify(v) : v)}`).join('<br>')}${x.identity.trustPolicy ? `<br><a href="#" data-trust="${x.id}" style="color:#f97316">View trust policy</a>` : ''}</td>
-          <td>${statusPill(x.status)}</td><td><div class="row">${edit && x.status !== 'verified' ? `<button class="btn-primary btn-sm" data-verify="${x.id}">Verify</button>` : ''}${edit ? `<button class="btn-secondary btn-sm btn-danger" data-delconn="${x.id}">Remove</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No cloud connected yet. Start with a read-only role.</div>'}</div>
+          <td>${statusPill(x.status)}</td><td><div class="row">${edit && x.status !== 'verified' ? `<button class="btn-primary btn-sm" data-verify="${x.id}">Verify locally</button>` : ''}${edit ? `<button class="btn-secondary btn-sm btn-danger" data-delconn="${x.id}">Remove</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No cloud connected yet. Start with a read-only role.</div>'}</div>
       <div class="card" style="margin-top:18px"><div class="row" style="justify-content:space-between"><h3>🔌 Tools &amp; notifications</h3>${edit ? '<button class="btn-primary btn-sm" id="addInt">+ Add integration</button>' : ''}</div>
         ${i.integrations.length ? `<table class="t"><thead><tr><th>Name</th><th>Type</th><th>Config (references only)</th><th>Last event</th><th></th></tr></thead><tbody>${i.integrations.map((x) => `<tr><td><b>${esc(x.name)}</b></td><td>${esc(i.kinds[x.kind])}</td><td class="mono small">${Object.entries(x.config).map(([k, v]) => `${esc(k)}: ${esc(Array.isArray(v) ? v.join(', ') : v)}`).join('<br>')}</td>
           <td class="small">${x.lastEvent ? `${esc(x.lastEvent.event)}<div class="muted">${esc(x.lastEvent.status)} · ${ago(x.lastEvent.ts)}</div>` : '<span class="muted">—</span>'}</td>
-          <td><div class="row">${edit ? `<button class="btn-secondary btn-sm" data-test="${x.id}">Test</button><button class="btn-secondary btn-sm btn-danger" data-delint="${x.id}">Remove</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No integrations yet</div>'}</div>`;
+          <td><div class="row">${edit ? `${['slack','teams','jira','pagerduty'].includes(x.kind) && x.enabled !== false ? `<button class="btn-secondary btn-sm" data-test="${x.id}">Queue test</button>` : '<span class="small muted">Test unavailable</span>'}<button class="btn-secondary btn-sm btn-danger" data-delint="${x.id}">Remove</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">No integrations yet</div>'}</div>`;
     if ($('#addConn')) $('#addConn').onclick = () => connModal();
     if ($('#addInt')) $('#addInt').onclick = () => intModal(i.kinds);
     V.onclick = async (e) => {
@@ -504,9 +590,9 @@
       const b = e.target.closest('button');
       if (!b) return;
       try {
-        if (b.dataset.verify) { await api(`/api/v1/app/connections/${b.dataset.verify}/verify`, { body: {} }); toast('Connection verified'); }
+        if (b.dataset.verify) { await api(`/api/v1/app/connections/${b.dataset.verify}/verify`, { body: {} }); toast('Local configuration verified; provider access not tested'); }
         else if (b.dataset.delconn) { if (!confirm('Remove this connection?')) return; await api(`/api/v1/app/connections/${b.dataset.delconn}`, { method: 'DELETE' }); toast('Removed'); }
-        else if (b.dataset.test) { await api(`/api/v1/app/integrations/${b.dataset.test}/test`, { body: {} }); toast('Test event sent'); setTimeout(VIEWS.integrations, 1500); return; }
+        else if (b.dataset.test) { await api(`/api/v1/app/integrations/${b.dataset.test}/test`, { body: {} }); toast('Test queued. Check Last event for the delivery result.'); route(); return; }
         else if (b.dataset.delint) { if (!confirm('Remove this integration?')) return; await api(`/api/v1/app/integrations/${b.dataset.delint}`, { method: 'DELETE' }); toast('Removed'); }
         else return;
         VIEWS.integrations();
@@ -550,13 +636,15 @@
   // ------------------------------------------------------------------ audit logs
   VIEWS['audit-logs'] = async () => {
     if (!can('audit')) { V.innerHTML = '<div class="card empty">The audit log is available to Tech Leads and Security Auditors.</div>'; return; }
-    V.innerHTML = `<div class="view-head"><div><h2>Immutable Audit Logs</h2><p>Append-only, SHA-256 hash-chained. Any edit breaks the chain.</p></div>
+    V.innerHTML = `<div class="view-head"><div><h2>Immutable Audit Logs</h2><p>Tenant activity only. Chain verification covers the platform log.</p></div>
       <div class="row"><span id="chain"></span><input class="input" id="aq" placeholder="Search actions, users, targets…" style="width:280px"></div></div>
       <div class="card table-wrap" id="atable"><div class="loading">Loading…</div></div>`;
     const load = async () => {
-      const d = await api('/api/v1/app/audit-logs?limit=500&q=' + encodeURIComponent($('#aq').value));
-      if (!$('#atable')) return;
-      $('#chain').innerHTML = d.chain.valid ? `<span class="pill green">⛓️ chain valid · ${d.chain.entries} entries</span>` : `<span class="pill red">chain broken at #${d.chain.brokenAt}</span>`;
+      const table = $('#atable'); if (!table) return;
+      let d; try { d = await api('/api/v1/app/audit-logs?limit=500&q=' + encodeURIComponent($('#aq').value)); }
+      catch (err) { if (table.isConnected) { $('#chain').textContent = ''; table.textContent = 'Audit records unavailable: ' + err.message; } return; }
+      if (!table.isConnected) return;
+      $('#chain').innerHTML = d.chain.valid ? `<span class="pill green">⛓️ platform chain valid · ${d.chain.entries} entries</span>` : `<span class="pill red">chain broken at #${d.chain.brokenAt}</span>`;
       $('#atable').innerHTML = d.entries.length ? `<table class="t"><thead><tr><th>#</th><th>Time</th><th>Actor</th><th>Action</th><th>Target</th><th>Details</th><th>Hash</th></tr></thead><tbody>${d.entries.map((e) => `<tr><td class="muted">${e.seq}</td><td class="small">${new Date(e.ts).toLocaleString()}</td><td>${esc(e.actor)}</td><td class="mono">${esc(e.action)}</td><td class="small">${esc(e.target)}</td><td class="mono small" style="max-width:280px">${esc(JSON.stringify(e.details))}</td><td class="mono small muted" title="${esc(e.hash)}">${esc(e.hash.slice(0, 10))}…</td></tr>`).join('')}</tbody></table>` : '<div class="empty">No entries</div>';
     };
     let t; $('#aq').oninput = () => { clearTimeout(t); t = setTimeout(load, 300); };
@@ -565,9 +653,11 @@
 
   // ------------------------------------------------------------------ settings & RBAC
   VIEWS.settings = async () => {
+    const seq = routeSeq;
     const [s, u] = await Promise.all([api('/api/v1/app/settings'), api('/api/v1/app/users')]);
     const o = s.org, edit = can('settings'), mu = can('manage_users');
     const sso = o.sso || {};
+    if (seq !== routeSeq) return;
     V.innerHTML = `
       <div class="view-head"><div><h2>Settings &amp; RBAC</h2><p>Organization, access mode, SSO, users and roles.</p></div></div>
       <div class="grid g2">
@@ -634,20 +724,26 @@
   }
 
   // ------------------------------------------------------------------ boot
-  async function boot(again) {
-    ME = await GA.session();
-    if (!ME) return;
-    const u = ME.user;
-    if (!u.orgId || !u.onboarded) { if (u.role === 'super_admin' && !u.orgId) location.href = GA_PATH('/admin'); else location.href = GA_PATH('/onboarding'); return; }
-    META = META || await (await fetch('/api/v1/app/meta')).json();
-    $('#userName').textContent = `${u.firstName} ${u.lastName}`.trim() || u.email;
-    $('#userRole').textContent = roleLabel(u.role);
-    $('#avatar').textContent = (u.firstName || u.email)[0].toUpperCase();
-    $('#orgName').textContent = u.organization || '';
-    $('#orgMode').textContent = META.modes[u.mode] || '';
-    $('#modePill').hidden = false; $('#modePill').textContent = META.modes[u.mode] || '';
-    $('#adminLink').hidden = u.role !== 'super_admin';
-    if (!again) { $('#logoutBtn').onclick = GA.logout; route(); }
+  async function boot() {
+    document.body.dataset.session = 'loading'; $('#logoutBtn').onclick = GA.logout;
+    try {
+      ME = await GA.session({reportErrors:true}); if (!ME) return;
+      const u = ME.user;
+      $('#userName').textContent = `${u.firstName || ''} ${u.lastName || ''}`.trim() || u.email;
+      $('#userRole').textContent = roleLabel(u.role);
+      $('#avatar').textContent = (u.firstName || u.email)[0].toUpperCase();
+      $('#orgName').textContent = u.organization || 'No tenant workspace';
+      $('#adminLink').hidden = !can('admin');
+      if (u.suspended || (!u.orgId && can('admin'))) {
+        notice(u.suspended ? 'Tenant workspace suspended' : 'No tenant workspace assigned', can('admin') ? 'Platform operations remain separate from a tenant workspace. Selecting a tenant there does not switch your membership.' : 'Contact your organization administrator for access.', can('admin') ? link('/admin','Open platform operations',true) : ''); return;
+      }
+      if (!u.orgId || !u.onboarded) { location.replace(GA_PATH('/onboarding') + '?next=' + encodeURIComponent(GA_REL(location.pathname) + location.search + location.hash)); return; }
+      META = await api('/api/v1/app/meta');
+      $('#orgMode').textContent = META.modes[u.mode] || 'Unknown access mode';
+      $('#modePill').textContent = $('#orgMode').textContent; $('#modePill').hidden = false;
+      $$('.nav-item[data-view]').forEach(a => { a.hidden = !allowed(a.dataset.view); });
+      document.body.dataset.session = 'ready'; await route();
+    } catch (e) { notice('Workspace access unavailable',e.message,'<button class="btn-secondary" id="retrySession">Check access again</button>'); $('#retrySession').onclick = boot; }
   }
   boot();
 })();

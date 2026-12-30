@@ -3,7 +3,10 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GenAntiGravity - AI-Powered DevOps Platform</title>
+    <title>GenAntiGravity | Guided cloud infrastructure planning</title>
+    <meta name="description" content="Build and review a policy-checked cloud infrastructure plan with encryption, least-privilege IAM and private networking.">
+    <link rel="stylesheet" href="/genantigravity/assets/neo.css">
+    <link rel="stylesheet" href="/genantigravity/assets/home-provision.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
 
@@ -18,107 +21,19 @@
             line-height: 1.6;
         }
 
-        /* Navigation */
-        .navbar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 20px 40px;
-            background: rgba(15, 23, 42, 0.92);
-            backdrop-filter: blur(14px);
-            box-shadow: 0 2px 14px rgba(15, 23, 42, 0.6);
-            position: sticky;
-            top: 0;
-            z-index: 100;
-        }
-
-        .navbar-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            text-decoration: none;
-            color: #f9fafb;
-        }
-
-        .brand-icon {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: white;
-            font-weight: 800;
-            font-size: 1.2em;
-        }
-
-        .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
-        .brand-title { font-size: 1.2em; font-weight: 700; }
-        .brand-subtitle { font-size: 0.7em; color: #FF6B35; margin-top: 2px; font-weight: 600; }
-
-        .navbar-links {
-            display: flex;
-            gap: 30px;
-            list-style: none;
-        }
-
-        .navbar-link {
-            text-decoration: none;
-            color: #e5e7eb;
-            font-weight: 500;
-            transition: color 0.3s ease;
-            position: relative;
-        }
-
-        .navbar-link:hover {
-            color: #FF6B35;
-        }
-
-        .navbar-link::after {
-            content: '';
-            position: absolute;
-            bottom: -5px;
-            left: 0;
-            width: 0;
-            height: 3px;
-            background: linear-gradient(90deg, #f97316, #f97316, #a855f7);
-            transition: width 0.3s ease;
-        }
-
-        .navbar-link:hover::after {
-            width: 100%;
-        }
-
-        .cta-button {
-            padding: 12px 24px;
-            background: radial-gradient(circle at 0% 0%, #f97316 0%, #f97316 35%, #a855f7 100%);
-            color: #0b1120;
-            border: none;
-            border-radius: 999px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-decoration: none;
-            box-shadow: 0 12px 30px rgba(236, 72, 153, 0.55);
-        }
-
-        .cta-button:hover {
-            transform: translateY(-2px) scale(1.02);
-            box-shadow: 0 18px 40px rgba(236, 72, 153, 0.75);
-        }
-
         /* Video Header */
         .video-header {
             position: relative;
             width: 100%;
-            max-height: 420px;
+            min-height: min(420px, 56.25vw);
             overflow: hidden;
             background: #020617;
             border-bottom: 1px solid rgba(15, 23, 42, 0.8);
         }
 
         .video-header-media {
+            position: absolute;
+            inset: 0;
             width: 100%;
             height: 100%;
             object-fit: cover;
@@ -126,8 +41,8 @@
         }
 
         .video-header-overlay {
-            position: absolute;
-            inset: 0;
+            position: relative;
+            min-height: inherit;
             display: flex;
             flex-direction: column;
             align-items: center;
@@ -652,7 +567,8 @@
         .tool-pill { font-family: Consolas, monospace; font-size: 0.74em; padding: 4px 8px; border-radius: 6px; background: rgba(168, 85, 247, 0.12); color: #d8b4fe; border: 1px solid rgba(168, 85, 247, 0.3); opacity: 0; transition: opacity 0.35s ease; }
         .tool-pill.on { opacity: 1; }
         .tool-pill.on::before { content: '✓ '; color: #4ade80; }
-        .topo { position: relative; height: 360px; border-radius: 14px; border: 1px solid #1f2937; overflow: hidden;
+        .topo { position: relative; height: 22.5rem; }
+        .topo-surface { margin-top: 16px; border-radius: 14px; border: 1px solid #1f2937;
                 background-color: #020617; background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px); background-size: 18px 18px; }
         .topo svg { position: absolute; inset: 0; width: 100%; height: 100%; }
         .topo .edge { stroke: rgba(249, 115, 22, 0.6); stroke-width: 1.6; fill: none; stroke-dasharray: 5 5; animation: edgeDash 1.2s linear infinite; }
@@ -786,56 +702,42 @@
     </style>
     <script src="/genantigravity/assets/config.js"></script>
 </head>
-<body>
-    <!-- Navigation -->
-    <nav class="navbar">
-        <a href="/genantigravity/" class="navbar-brand">
-            <div class="brand-icon">G</div>
-            <div class="brand-text">
-                <div class="brand-title">GenAntiGravity</div>
-                <div class="brand-subtitle">AI-Powered DevOps</div>
-            </div>
-        </a>
-        <ul class="navbar-links">
-            <li><a href="/genantigravity/" class="navbar-link">Home</a></li>
-            <li><a href="/genantigravity/features.html" class="navbar-link">Features</a></li>
-            <li><a href="/genantigravity/pricing" class="navbar-link">Pricing</a></li>
-            <li><a href="/genantigravity/aws-services.html" class="navbar-link">AWS</a></li>
-            <li><a href="/genantigravity/gcp-services.html" class="navbar-link">GCP</a></li>
-            <li><a href="/genantigravity/azure-services.html" class="navbar-link">Azure</a></li>
-            <li><a href="/genantigravity/security.html" class="navbar-link">Security</a></li>
-            <li><a href="/genantigravity/blog.html" class="navbar-link">Blog</a></li>
-            <li><a href="/genantigravity/learning.html" class="navbar-link">Learning</a></li>
-            <li><a href="/genantigravity/about.html" class="navbar-link">About</a></li>
-        </ul>
-        <a href="/genantigravity/login" class="cta-button" id="navLoginBtn">Login</a>
+<body class="public-home">
+    <nav data-public-nav aria-label="Primary">
+        <a class="navbar-brand" href="/genantigravity/">GenAntiGravity</a>
+        <a href="/genantigravity/features.html">Features</a>
+        <a href="/genantigravity/aws-services.html">AWS</a>
+        <a href="/genantigravity/azure-services.html">Microsoft Azure</a>
+        <a href="/genantigravity/gcp-services.html">Google Cloud</a>
+        <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a>
+        <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a>
+        <a href="/genantigravity/security.html">Security</a>
+        <a href="/genantigravity/pricing">Pricing</a>
+        <a href="/genantigravity/about.html">About</a>
+        <a href="/genantigravity/blog.html">Blog</a>
+        <a href="/genantigravity/learning.html">Learning center</a>
+        <a href="/genantigravity/documentation.html">Documentation</a>
+        <a href="/genantigravity/login">Log in</a>
     </nav>
-
+    <main id="main-content">
     <!-- Video Header -->
     <section class="video-header">
-        <video class="video-header-media" src="myuniqueheader.mp4" autoplay muted loop playsinline></video>
+        <video class="video-header-media" src="myuniqueheader.mp4" muted loop playsinline aria-hidden="true"></video>
         <div class="video-header-overlay">
-            <div class="video-eyebrow">AI-powered DevOps platform</div>
-            <div class="video-title">
-                Learn Faster.
-                <span class="video-rotate">
-                    <span id="video-rotate-text" class="video-rotate-text"></span>
-                </span>
-            </div>
-            <p class="video-subtitle">Bring AWS, GCP, and Azure infrastructure to life with smart automation, guardrails, and repeatable DevOps blueprints.</p>
-            <a href="/genantigravity/signup" class="btn-primary">Register &amp; Launch Workspace</a>
+            <div class="video-eyebrow">Cloud architecture workspace</div>
+            <div class="video-title">Learn Faster. <span class="video-rotate"><span id="video-rotate-text" class="video-rotate-text fade-in">Design a stack.</span></span></div>
+            <p class="video-subtitle">Start with an app description. See the network, compute and storage modules it needs, then inspect the checks behind the proposal.</p>
+            <a href="#live-demo" class="btn-primary">Explore the architect demo</a>
+            <button type="button" class="hero-motion" hidden>Pause motion</button>
         </div>
     </section>
 
     <!-- Hero Section -->
     <section class="hero">
         <div class="hero-content">
-            <h1>Simplify Cloud <span class="gradient-text">Infrastructure</span> Deployment</h1>
-            <p>GenAntiGravity turns plain-English requirements into secure, compliant infrastructure on AWS, GCP, Azure, OCI and DigitalOcean. Pre-audited OpenTofu Golden Modules, SOC 2 / ISO 27001 / HIPAA / GDPR / India DPDP policy gates, and a human approval before anything is applied.</p>
-            <div class="hero-buttons">
-                <a href="/genantigravity/signup" class="btn-primary">Get Started</a>
-                <a href="#live-demo" class="btn-secondary" style="text-decoration:none;display:inline-block">Try Live Demo</a>
-            </div>
+            <h1>Review your <span class="gradient-text">cloud architecture</span> before deployment</h1>
+            <p>Which resources need private networking? Where should data live? GenAntiGravity maps requirements to versioned modules and checks their settings. Your team decides what to take into its own pipeline.</p>
+            <div class="hero-buttons"><a href="/genantigravity/features.html" class="btn-primary">Explore features</a><a href="/genantigravity/pricing" class="btn-secondary">Compare plans</a></div>
         </div>
         <div class="hero-image">
             <div class="hero-visual" aria-hidden="true">
@@ -863,198 +765,116 @@
         </div>
     </section>
 
-    <!-- Who Section -->
-    <section class="features" style="padding-top: 70px;">
-        <div class="section-title">
-            <h2>Who is GenAntiGravity for?</h2>
-            <p>From solo builders to platform teams, we help you ship reliable cloud infrastructure, fast.</p>
-        </div>
-        <div class="features-grid">
-            <div class="feature-card" style="background: #0b1120; border-color: #4ade80;">
-                <div class="feature-icon" style="background: #16a34a33;">👩‍🎓</div>
-                <h3>Individual Developers</h3>
-                <p>Launch full cloud stacks for side-projects and learning without wrestling with low-level configs.</p>
+    <!-- Single-click provisioning highlight -->
+    <section class="prov" id="provision" aria-labelledby="prov-heading">
+        <div class="prov-wrap">
+            <div class="prov-top">
+                <div class="prov-copy">
+                    <h2 id="prov-heading">Plan secure cloud infrastructure in one guided flow</h2>
+                    <p class="prov-lede">Skip the complex infrastructure setup. Describe your application and one click builds a complete plan from approved building blocks, with encryption, least-privilege access and private networking already configured.</p>
+                    <p class="prov-sub">Every plan passes the policy engine before anyone can approve it. Runs are simulated and do not change your cloud account.</p>
+                    <div class="prov-actions">
+                        <a href="/genantigravity/signup" class="btn-primary">Start planning</a>
+                        <a href="/genantigravity/features.html" class="btn-secondary">See how planning works</a>
+                    </div>
+                </div>
+                <figure class="prov-console" aria-labelledby="prov-console-cap">
+                    <p class="prov-prompt"><q>Python API with PostgreSQL and Redis for EU customers on AWS</q><span class="prov-click" aria-hidden="true">One click</span></p>
+                    <ol class="prov-stages">
+                        <li class="prov-stage"><span class="prov-dot" aria-hidden="true">1</span><div><h3>Plan built from approved building blocks</h3><p>Network, containers or Kubernetes, PostgreSQL, Redis and object storage, placed in the region you choose.</p></div></li>
+                        <li class="prov-stage"><span class="prov-dot" aria-hidden="true">2</span><div><h3>Security checks run and fix settings</h3><p>The policy engine checks every resource and corrects common gaps automatically.</p>
+                            <ul class="prov-checks" aria-label="Checks applied to this plan"><li>Encryption</li><li>TLS</li><li>Private network</li><li>Least-privilege IAM</li><li>Backups</li><li>Audit logging</li></ul></div></li>
+                        <li class="prov-stage"><span class="prov-dot" aria-hidden="true">3</span><div><h3>Your team reviews and approves</h3><p>Production changes need an approver other than the requester. Every decision is recorded in the audit log.</p></div></li>
+                        <li class="prov-stage"><span class="prov-dot" aria-hidden="true">4</span><div><h3>The approved plan is simulated</h3><p>Only the approved plan runs in simulation, and the result is recorded in the workspace.</p></div></li>
+                    </ol>
+                    <figcaption id="prov-console-cap">Review the plan and its checks before taking it to your own deployment process.</figcaption>
+                </figure>
             </div>
-            <div class="feature-card" style="background: #0b1120; border-color: #a855f7; animation: cardDrift 11s ease-in-out infinite alternate;">
-                <div class="feature-icon" style="background: #a855f733;">👨‍💻</div>
-                <h3>DevOps &amp; SRE Teams</h3>
-                <p>Standardize golden templates across AWS, GCP, and Azure while keeping guardrails and compliance.</p>
+
+            <div class="prov-guard">
+                <h3>Security is configured before you review the plan</h3>
+                <p>These controls are built into every plan on AWS, Microsoft Azure, Google Cloud, Oracle Cloud (OCI) and Alibaba Cloud.</p>
+                <ul class="prov-controls fx-grid-glow">
+                    <li class="prov-control"><h4>Encryption everywhere</h4><p>Data stores and buckets are encrypted at rest, and connections require TLS.</p><code>ENC-001</code><code>ENC-002</code></li>
+                    <li class="prov-control"><h4>Least-privilege IAM</h4><p>No wildcard permissions and no long-lived static keys. Secrets are referenced, never written into the plan.</p><code>IAM-001</code><code>SEC-001</code></li>
+                    <li class="prov-control"><h4>Network security</h4><p>Databases stay private inside a VPC or VNet, and admin ports such as SSH and RDP are never open to the internet.</p><code>NET-001</code><code>NET-002</code><code>NET-003</code></li>
+                    <li class="prov-control"><h4>Policy enforcement</h4><p>Every plan is checked against the same policies before it reaches an approver. Workspace roles control who can request, review and approve.</p></li>
+                    <li class="prov-control"><h4>Audit logging</h4><p>Resource logging is on by default, and the workspace keeps a tamper-evident log of every request, approval and run.</p><code>LOG-001</code></li>
+                    <li class="prov-control"><h4>Cloud best practices</h4><p>Backups of at least 7 days, high availability for production data stores and deletion protection in production.</p><code>BKP-001</code><code>HA-001</code><code>DEL-001</code></li>
+                </ul>
             </div>
-            <div class="feature-card" style="background: #0b1120; border-color: #f97316; animation: cardDrift 13s ease-in-out infinite alternate-reverse;">
-                <div class="feature-icon" style="background: #f9731633;">🚀</div>
-                <h3>Startups</h3>
-                <p>Go from idea to production-ready infra in days, not weeks, with opinionated defaults that scale.</p>
+
+            <div class="prov-clouds">
+                <h3>One experience across five cloud providers</h3>
+                <p>Use the same guided flow on each provider.</p>
+                <ul class="prov-cloud-list">
+                    <li><a href="/genantigravity/aws-services.html"><span>AWS</span></a></li>
+                    <li><a href="/genantigravity/azure-services.html"><span>Microsoft Azure</span></a></li>
+                    <li><a href="/genantigravity/gcp-services.html"><span>Google Cloud</span></a></li>
+                    <li><a href="/genantigravity/oci-services.html"><span>Oracle Cloud (OCI)</span></a></li>
+                    <li><a href="/genantigravity/alibaba-services.html"><span>Alibaba Cloud</span></a></li>
+                </ul>
+                <p class="prov-cloud-note">Every provider uses the same approved building blocks, policy checks and approval flow.</p>
             </div>
         </div>
     </section>
-
-    <!-- Features Section -->
-    <section class="features">
-        <div class="section-title">
-            <h2>Why Choose GenAntiGravity?</h2>
-            <p>Modern DevOps platform with AI guidance for seamless cloud infrastructure management</p>
-        </div>
-        <div class="features-grid">
-            <div class="feature-card">
-                <div class="feature-icon">⚡</div>
-                <h3>One-Click Deployment</h3>
-                <p>Deploy fully configured AWS, GCP, or Azure infrastructure with a single click. No complex configurations needed.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🤖</div>
-                <h3>AI-Powered Guidance</h3>
-                <p>An AI architect turns plain-English requirements or an uploaded package.json / Dockerfile into a compliant, pre-audited plan.</p>
-            </div>
-            <div class="feature-card">
-                <div class="feature-icon">🔒</div>
-                <h3>Security First</h3>
-                <p>Built-in compliance, encryption, and security best practices ensure your infrastructure meets industry standards.</p>
-            </div>
-        </div>
-    </section>
-
 
     <!-- Live AI Architect demo (real engine, no login) -->
     <section class="demo-section" id="live-demo">
         <div class="section-title">
-            <span class="section-eyebrow">Live demo · no login</span>
-            <h2>Watch the AI Architect design a compliant stack</h2>
-            <p>Pick a preset or type your own app. The real engine selects Golden Modules, runs the policy gate, auto-fixes issues and draws the topology.</p>
+            <span class="section-eyebrow">Interactive demo · no login</span>
+            <h2>See how a requirement changes the plan</h2>
+            <p>Choose an example or describe an app without sharing sensitive details. The architect API builds a proposal and checks its settings. This demo does not connect to a cloud account.</p>
         </div>
         <div class="demo-wrap" id="demoWidget">
             <div class="demo-panel">
                 <h3>🤖 AI Infrastructure Architect</h3>
-                <p class="muted">Uses only approved modules. Never writes raw HCL. Never asks for secrets.</p>
+                <p class="muted">Include a provider, an app component and a data requirement.</p>
                 <div class="preset-list" id="presetList"></div>
                 <form class="demo-form" id="demoForm" autocomplete="off">
                     <input id="demoInput" type="text" placeholder="e.g. Python API with Postgres for EU customers on GCP" aria-label="Describe your app">
                     <button type="submit" class="btn-primary">Design</button>
                 </form>
-                <div class="demo-reply" id="demoReply">Choose a preset to start.</div>
+                <div class="demo-reply" id="demoReply" role="status">Choose a preset to start.</div>
                 <div class="tool-row" id="toolRow"></div>
             </div>
             <div class="demo-panel">
                 <h3>🗺️ Live topology</h3>
-                <p class="muted">Green badge = every policy check for that resource passed.</p>
-                <div class="topo" id="topo" style="margin-top:16px"><svg id="topoEdges" preserveAspectRatio="none"></svg></div>
+                <p class="muted">A check mark means the resource passed the configured rules. It does not certify the application.</p>
+                <div class="topology-scroll" tabindex="0" role="region" aria-label="Proposal topology, scroll horizontally to explore"><div class="topo-surface"><div class="topo" id="topo"><svg id="topoEdges" aria-hidden="true" preserveAspectRatio="none"></svg></div></div></div>
                 <div class="topo-foot"><span id="topoMeta">—</span><span class="score" id="topoScore"></span></div>
             </div>
         </div>
     </section>
 
-    <!-- How it works -->
-    <section class="features">
-        <div class="section-title">
-            <span class="section-eyebrow">How it works</span>
-            <h2>From plain English to an approved plan</h2>
-            <p>The AI reasons; the execution layer only runs pre-audited modules behind hard policy gates.</p>
-        </div>
-        <div class="steps-grid">
-            <div class="step-card"><div class="step-num">1</div><h3>Describe or upload</h3><p>Tell us cloud, environment and stack, or upload package.json, a Dockerfile or docker-compose.yml.</p><code>list_approved_modules()</code></div>
-            <div class="step-card"><div class="step-num">2</div><h3>Golden Modules only</h3><p>Versioned OpenTofu modules for network, containers, Kubernetes, PostgreSQL, Redis and storage.</p><code>validate_architecture_spec()</code></div>
-            <div class="step-card"><div class="step-num">3</div><h3>Policy gate auto-fix</h3><p>15 OPA/Checkov-style rules for your frameworks. Violations are fixed and re-checked before you see the plan.</p><code>run_compliance_check()</code></div>
-            <div class="step-card"><div class="step-num">4</div><h3>Approve, deploy or export</h3><p>Review the topology, approve the proposal, or download the code as a .zip / GitHub PR.</p><code>create_deployment_proposal()</code></div>
-        </div>
-    </section>
-
-    <!-- Portal features -->
     <section class="features" id="features">
-        <div class="section-title">
-            <span class="section-eyebrow">Inside the portal</span>
-            <h2>Everything from "we need a database" to auditor sign-off</h2>
-            <p>Built for teams without a dedicated cloud security architect.</p>
-        </div>
-        <div class="features-grid four">
-            <div class="feature-card left"><div class="feature-icon">🧠</div><h3>AI Architect</h3><p>Split-screen chat + live topology canvas with a node inspector for module, version and policy results.</p><span class="feature-path">/app/architect</span></div>
-            <div class="feature-card left"><div class="feature-icon">🔎</div><h3>Brownfield Scanner</h3><p>Read-only scan of what you already run: public databases, open buckets, admin ports, plaintext secrets.</p><span class="feature-path">/app/scanner</span></div>
-            <div class="feature-card left"><div class="feature-icon">🗂️</div><h3>Live Resource Inventory</h3><p>Cross-cloud searchable table with health, compliance badge, managed status and console links.</p><span class="feature-path">/app/resources</span></div>
-            <div class="feature-card left"><div class="feature-icon">🧾</div><h3>Compliance &amp; Evidence</h3><p>Framework scorecards and a one-click, timestamped, SHA-256 signed PDF / CSV evidence pack.</p><span class="feature-path">/app/compliance</span></div>
-            <div class="feature-card left"><div class="feature-icon">🧭</div><h3>Drift &amp; Day-2 Upgrades</h3><p>Expected vs live diff, one-click revert or GitHub PR, plus Golden Module version upgrades.</p><span class="feature-path">/app/drift</span></div>
-            <div class="feature-card left"><div class="feature-icon">✅</div><h3>Approvals &amp; Rollback</h3><p>Streaming OpenTofu logs, approval gate, state rollback and dual approval for production destroy.</p><span class="feature-path">/app/deployments</span></div>
-            <div class="feature-card left"><div class="feature-icon">🔌</div><h3>Integrations</h3><p>AWS External ID roles, GCP Workload Identity, Azure Managed Identity, Slack/Teams, GitHub/GitLab, Jira, PagerDuty.</p><span class="feature-path">/app/integrations</span></div>
-            <div class="feature-card left"><div class="feature-icon">🔐</div><h3>Audit Log &amp; RBAC</h3><p>Hash-chained audit log. Roles: Developer, Tech Lead / DevOps, Security / Compliance Auditor.</p><span class="feature-path">/app/audit-logs</span></div>
+        <div class="section-title"><h2>From design to review</h2><p>Keep the proposal, its checks and the resulting code together.</p></div>
+        <div class="steps-grid flow-steps">
+            <article class="step-card"><div class="step-num">1</div><h3>Describe the workload</h3><p>Start with a request or a supported project file, such as a Dockerfile. Name the cloud and components you need.</p></article>
+            <article class="step-card"><div class="step-num">2</div><h3>Inspect the modules</h3><p>Follow the topology from the network to the data store. Check the selected module versions and region.</p></article>
+            <article class="step-card"><div class="step-num">3</div><h3>Review the findings</h3><p>See which rules apply to your proposal and inspect suggested changes to settings such as encryption and backups.</p></article>
+            <article class="step-card"><div class="step-num">4</div><h3>Export for review</h3><p>Download the workspace proposal as a code bundle. Review it in your pipeline before using any cloud credentials.</p></article>
         </div>
     </section>
-
-    <!-- Platforms Section -->
     <section class="platforms">
-        <div class="section-title">
-            <h2>Multi-Cloud Support</h2>
-            <p>Deploy and manage infrastructure across leading cloud providers</p>
-        </div>
+        <div class="section-title"><h2>Explore the cloud service guides</h2><p>See how the same application maps to services on each of the five major cloud providers.</p></div>
         <div class="platforms-grid">
-            <div class="platform-card">
-                <div class="platform-icon">☁️</div>
-                <div class="platform-content">
-                    <h3>Amazon Web Services</h3>
-                    <p>Deploy EC2 instances, VPC networks, RDS databases, and more with automated configuration and monitoring.</p>
-                </div>
-            </div>
-            <div class="platform-card">
-                <div class="platform-icon">🔵</div>
-                <div class="platform-content">
-                    <h3>Google Cloud Platform</h3>
-                    <p>Leverage GCP's powerful Compute Engine, Kubernetes, Cloud Run, and Storage services with simplified setup.</p>
-                </div>
-            </div>
-            <div class="platform-card">
-                <div class="platform-icon">🔷</div>
-                <div class="platform-content">
-                    <h3>Microsoft Azure</h3>
-                    <p>Access Azure's comprehensive suite including VMs, AKS, Functions, and SQL databases with ease.</p>
-                </div>
-            </div>
-            <div class="platform-card">
-                <div class="platform-icon">🟥</div>
-                <div class="platform-content">
-                    <h3>Oracle Cloud (Preview)</h3>
-                    <p>VCN, Container Instances, OKE, PostgreSQL and Object Storage golden modules with private networking by default.</p>
-                </div>
-            </div>
-            <div class="platform-card">
-                <div class="platform-icon">🌊</div>
-                <div class="platform-content">
-                    <h3>DigitalOcean (Preview)</h3>
-                    <p>VPC, App Platform, DOKS, managed Postgres/Redis and Spaces with trusted sources and TLS enforced.</p>
-                </div>
-            </div>
-            <div class="platform-card">
-                <div class="platform-icon">🔄</div>
-                <div class="platform-content">
-                    <h3>Multi-Cloud Management</h3>
-                    <p>Manage infrastructure across multiple cloud providers from a single unified dashboard.</p>
-                </div>
-            </div>
+            <a class="platform-card" href="/genantigravity/aws-services.html"><div class="platform-icon" aria-hidden="true">☁</div><div class="platform-content"><h3>Amazon Web Services</h3><p>Trace a workload through a VPC, container compute and a private database.</p></div></a>
+            <a class="platform-card" href="/genantigravity/gcp-services.html"><div class="platform-icon" aria-hidden="true">◇</div><div class="platform-content"><h3>Google Cloud</h3><p>Explore container services, network boundaries and regional data storage.</p></div></a>
+            <a class="platform-card" href="/genantigravity/azure-services.html"><div class="platform-icon" aria-hidden="true">◈</div><div class="platform-content"><h3>Microsoft Azure</h3><p>Map the proposal to a virtual network, compute and managed PostgreSQL.</p></div></a>
+            <a class="platform-card" href="/genantigravity/oci-services.html"><div class="platform-icon" aria-hidden="true">◎</div><div class="platform-content"><h3>Oracle Cloud (OCI)</h3><p>Plans for a VCN, OKE, OCI PostgreSQL and Object Storage in four regions.</p></div></a>
+            <a class="platform-card" href="/genantigravity/alibaba-services.html"><div class="platform-icon" aria-hidden="true">◆</div><div class="platform-content"><h3>Alibaba Cloud</h3><p>See the VPC, ACK and OSS building blocks and what is checked.</p></div></a>
         </div>
     </section>
-
-
     <!-- Compliance presets -->
     <section class="features" id="compliance">
         <div class="section-title">
             <span class="section-eyebrow">Compliance presets</span>
             <h2>Pick a framework. The guardrails follow.</h2>
-            <p>Each preset maps controls to concrete policy gates, including data residency for GDPR and the India DPDP Act.</p>
+            <p>Explore the technical controls associated with each preset. A passing proposal is not a certification or a legal assessment.</p>
         </div>
         <div class="fw-tabs" id="fwTabs"></div>
         <div class="fw-panel" id="fwPanel"></div>
-    </section>
-
-    <!-- Trust transparency -->
-    <section class="platforms" id="trust">
-        <div class="section-title">
-            <span class="section-eyebrow">Trust transparency</span>
-            <h2>Built so your CTO can say yes</h2>
-            <p>You choose how much access we get. Most teams start read-only.</p>
-        </div>
-        <div class="features-grid">
-            <div class="feature-card"><div class="feature-icon">🗝️</div><h3>Zero Static Root Keys</h3><p>Connect with an IAM role + External ID, GCP Workload Identity or Azure Managed Identity. Static keys are rejected.</p></div>
-            <div class="feature-card"><div class="feature-icon">👁️</div><h3>Read-Only Audit Mode First</h3><p>Start with a SecurityAudit role. Scan, score and export evidence before allowing a single write.</p></div>
-            <div class="feature-card"><div class="feature-icon">📦</div><h3>Export Code Only Option</h3><p>Keep execution in your own pipeline. Download the compliant OpenTofu bundle or get a pull request.</p></div>
-            <div class="feature-card"><div class="feature-icon">🧱</div><h3>AI Never Writes Raw HCL</h3><p>The model only picks approved, versioned modules. Every plan passes the policy gate before and after approval.</p></div>
-            <div class="feature-card"><div class="feature-icon">🧑‍⚖️</div><h3>Humans Approve Every Apply</h3><p>Prod changes need someone other than the requester. Prod destroy needs two approvers.</p></div>
-            <div class="feature-card"><div class="feature-icon">⛓️</div><h3>Tamper-Evident Audit Log</h3><p>Every login, plan, approval, export and drift action is appended to a verifiable SHA-256 hash chain.</p></div>
-        </div>
     </section>
 
     <!-- Pricing -->
@@ -1062,115 +882,53 @@
         <div class="section-title">
             <span class="section-eyebrow">Plans</span>
             <h2>Simple plans in INR or USD</h2>
-            <p>Monthly or annual billing. Annual saves 20%. Every plan includes the AI Architect, Golden Modules and policy gates.</p>
+            <p>Compare four paid workspace plans. Annual prices are shown as monthly equivalents with the yearly total below. Selecting a plan opens signup, not checkout.</p>
             <div class="plan-switches" style="margin-top:6px">
                 <div class="billing-switch" data-switch="currency"><button class="active" data-currency="inr">₹ INR</button><button data-currency="usd">$ USD</button></div>
-                <div class="billing-switch" data-switch="cycle"><button class="active" data-cycle="m">Monthly</button><button data-cycle="y">Annual <span class="save">save 20%</span></button></div>
+                <div class="billing-switch" data-switch="cycle"><button class="active" data-cycle="m">Monthly</button><button data-cycle="y">Annual <span class="save">20% lower</span></button></div>
             </div>
         </div>
         <div class="plans-grid four" data-plans></div>
-        <ul class="plan-facts"><li>No free plan</li><li>No free trial</li><li>Billed in INR or USD</li><li>Annual billing saves 20%</li></ul>
+        <ul class="plan-facts"><li>INR and USD pricing</li><li>Monthly and annual options</li><li>No payment collected at signup</li></ul>
         <p style="text-align:center;margin-top:26px"><a href="/genantigravity/pricing" class="btn-secondary" style="text-decoration:none;display:inline-block">Compare all plan features →</a></p>
     </section>
 
-    <!-- FAQ -->
     <section class="features" id="faq">
-        <div class="section-title"><span class="section-eyebrow">FAQ</span><h2>Questions CTOs ask first</h2></div>
+        <div class="section-title"><h2>Before you connect a workspace</h2></div>
         <div class="faq-list">
-            <details><summary>Do you need access keys to my cloud account?</summary><p>No. You create a role (AWS External ID), a Workload Identity pool (GCP) or a Managed Identity (Azure). Static access keys and plaintext secrets are rejected by the API.</p></details>
-            <details><summary>Can the AI break my production environment?</summary><p>The AI cannot run anything. It only selects approved modules and settings. The policy gate runs again after approval, and production changes need someone other than the requester to approve.</p></details>
-            <details><summary>We already have resources running. Is this only for new infrastructure?</summary><p>Start with the Brownfield Scanner in read-only mode, import what it finds, then adopt each resource under its Golden Module with every fix applied as a reviewable proposal.</p></details>
-            <details><summary>Can we keep our own CI/CD?</summary><p>Yes. Choose Export Code Only mode and get the compliant OpenTofu bundle as a .zip or pull request. Nothing is applied by the portal.</p></details>
-            <details><summary>What does GenAntiGravity focus on?</summary><p>Security, compliance and Well-Architected provisioning: approved modules, policy gates, approvals, drift control and auditor evidence.</p></details>
+            <details><summary>Where do the scanner findings come from?</summary><p>The workspace can check sample or supplied inventory against its policies. Sample findings describe example resources, not resources discovered in your account.</p></details>
+            <details><summary>Does approving a proposal deploy it?</summary><p>No. Approval unlocks the run step. Only an approved plan can run, and every run and its results are recorded in the workspace.</p></details>
+            <details><summary>Can I review code in my own pipeline?</summary><p>Yes. Export the proposal as a ZIP from the signed-in architect. Opening a GitHub pull request also requires a configured integration. <a href="/genantigravity/documentation.html">Read the workspace documentation</a>.</p></details>
         </div>
     </section>
-
-    <!-- CTA -->
-    <section class="features" style="padding-top:20px">
-        <div class="cta-band">
-            <h2>See your real compliance gaps today</h2>
-            <p>Connect a read-only role, run the Brownfield Scanner and download your first evidence pack.</p>
-            <div class="hero-buttons"><a href="/genantigravity/pricing" class="btn-primary">See plans</a><a href="/genantigravity/login" class="btn-secondary" style="text-decoration:none">Log in</a></div>
-        </div>
-    </section>
-
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="footer-content">
-            <div class="footer-section">
-                <h4>Product</h4>
-                <ul>
-                    <li><a href="#features">Features</a></li>
-                    <li><a href="/genantigravity/pricing">Pricing</a></li>
-                    <li><a href="#live-demo">Live Demo</a></li>
-                    <li><a href="/genantigravity/app">Client Portal</a></li>
-                    <li><a href="/genantigravity/security.html">Security</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>Company</h4>
-                <ul>
-                    <li><a href="/genantigravity/about.html">About Us</a></li>
-                    <li><a href="/genantigravity/blog.html">Blog</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>Resources</h4>
-                <ul>
-                    <li><a href="/genantigravity/learning.html">Learning Center</a></li>
-                    <li><a href="/genantigravity/documentation.html">Documentation</a></li>
-                </ul>
-            </div>
-            <div class="footer-section">
-                <h4>Connect</h4>
-                <ul>
-                    <li><a href="https://twitter.com">Twitter</a></li>
-                    <li><a href="https://linkedin.com">LinkedIn</a></li>
-                    <li><a href="https://github.com">GitHub</a></li>
-                    <li><a href="https://discord.com">Discord</a></li>
-                </ul>
-            </div>
-        </div>
-        <div class="footer-bottom">
-            <p>&copy; 2026 GenAntiGravity. All rights reserved. | <a href="#privacy" style="color: #9ca3af;">Privacy Policy</a> | <a href="#terms" style="color: #9ca3af;">Terms of Service</a></p>
-        </div>
+    </main>
+    <footer data-public-footer>
+        <a href="/genantigravity/">GenAntiGravity</a> &middot; <a href="/genantigravity/features.html">Features</a> &middot; <a href="/genantigravity/aws-services.html">AWS</a> &middot; <a href="/genantigravity/azure-services.html">Microsoft Azure</a> &middot; <a href="/genantigravity/gcp-services.html">Google Cloud</a> &middot; <a href="/genantigravity/oci-services.html">Oracle Cloud (OCI)</a> &middot; <a href="/genantigravity/alibaba-services.html">Alibaba Cloud</a> &middot; <a href="/genantigravity/security.html">Security</a> &middot; <a href="/genantigravity/pricing">Pricing</a> &middot; <a href="/genantigravity/about.html">About</a> &middot; <a href="/genantigravity/blog.html">Blog</a> &middot; <a href="/genantigravity/learning.html">Learning center</a> &middot; <a href="/genantigravity/documentation.html">Documentation</a> &middot; <a href="/genantigravity/login">Log in</a>
     </footer>
-
     <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var phrases = [
-                'Automate Everything.',
-                'Scale Smarter.',
-                'Secure Everything.',
-                'Monitor Everything.',
-                'Ship Safer.',
-                'Deploy Safely.',
-                'Recover Faster.',
-                'Scan Brownfield.',
-                'Standardize Workflows.',
-                'Remove Toil.',
-                'Predict Incidents.',
-                'Enforce Guardrails.',
-                'Export Code Anytime.',
-                'Observe Everything.',
-                'Audit Automatically.',
-                'Compliance on Autopilot.'
-            ];
-            var target = document.getElementById('video-rotate-text');
-            if (!target) return;
-
-            var index = 0;
-            function showNext() {
-                target.classList.remove('fade-in');
-                void target.offsetWidth;
-                target.textContent = phrases[index];
-                target.classList.add('fade-in');
-                index = (index + 1) % phrases.length;
-            }
-
-            showNext();
-            setInterval(showNext, 2600);
-        });
+        const video = document.querySelector('.video-header-media');
+        const motionButton = document.querySelector('.hero-motion');
+        const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+        const phrase = document.querySelector('#video-rotate-text');
+        const words = ['Design a stack.', 'Check the policy.', 'Review the code.'];
+        let interval, position = 0;
+        function setMotion(on) {
+            clearInterval(interval);
+            document.body.classList.toggle('motion-paused', !on);
+            motionButton.textContent = on ? 'Pause motion' : 'Play motion';
+            if (!on) { video.pause(); return; }
+            video.play().catch(() => { if (!video.paused) return; setMotion(false); });
+            interval = setInterval(() => {
+                phrase.classList.remove('fade-in');
+                phrase.textContent = words[++position % words.length];
+                void phrase.offsetWidth;
+                phrase.classList.add('fade-in');
+            }, 3000);
+        }
+        motionButton.hidden = false;
+        setMotion(!motionPreference.matches);
+        motionPreference.addEventListener('change', () => setMotion(!motionPreference.matches));
+        motionButton.addEventListener('click', () => setMotion(document.body.classList.contains('motion-paused')));
     </script>
     <script src="/genantigravity/assets/home-demo.js"></script>
 </body>
